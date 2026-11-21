@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rational Method Peak Flow | Field &amp; Signal</title><meta name="description" content="Rational Method (Q = CiA) peak-flow calculator with composite runoff coefficient, TR-55 and Kirpich time of concentration and IDF intensity. By Matthew Longoria, M. Eng., EIT."><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="calc.css"><style>@media(max-width:600px){#area-table thead{display:none}#areas tr{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}#areas td{border:0;padding:0}#areas td:first-child{grid-column:1/-1}#areas input,#areas select{min-width:0!important}}</style></head><body><a class="skip" href="#main">Skip to calculator</a><div class="wrap"><header class="site-header"><a class="brand" href="index.html">F/S · Field &amp; Signal<small>Matthew Longoria, M. Eng., EIT</small></a><nav aria-label="Navigation"><a href="tools.html#calculators">All calculators</a><a href="Matthew_Longoria_Resume.pdf">Résumé</a><a href="mailto:matthewalongoria@gmail.com">Contact</a></nav></header><main id="main">
+<p class="eyebrow">Hydrology · Free browser calculator</p><h1>Rational Method peak flow.</h1><p class="lead">Estimate peak runoff for a small drainage area: composite runoff coefficient, time of concentration by TR-55 segments or Kirpich, rainfall intensity from IDF coefficients, then Q = C·i·A.</p>
+<div class="layout"><form id="form" class="card" novalidate>
+<fieldset><legend>1 · Drainage area and runoff coefficient</legend>
+<div class="scroll"><table id="area-table"><thead><tr><th scope="col">Land use</th><th scope="col" class="num">C</th><th scope="col" class="num">Area (ac)</th><th scope="col"><span class="small">Remove</span></th></tr></thead><tbody id="areas"></tbody></table></div>
+<div class="actions"><button type="button" class="secondary" id="add-area">Add sub-area</button></div>
+<label>Design storm<select id="freq"><option value="1.0">2-year (Cf 1.00)</option><option value="1.0">5-year (Cf 1.00)</option><option value="1.0">10-year (Cf 1.00)</option><option value="1.1">25-year (Cf 1.10)</option><option value="1.2">50-year (Cf 1.20)</option><option value="1.25">100-year (Cf 1.25)</option></select><span class="hint">Frequency factor Cf; C·Cf is capped at 1.0</span></label>
+</fieldset>
+<fieldset><legend>2 · Time of concentration</legend>
+<label>Method<select id="tcm"><option value="tr55">TR-55 segments (sheet, shallow, channel)</option><option value="kirpich">Kirpich (1940)</option><option value="direct">Enter Tc directly</option></select></label>
+<div id="tc-tr55"><h3>Sheet flow</h3><div class="fields">
+<label>Manning's n (sheet)<select id="sn"><option value="0.011">Smooth surface (0.011)</option><option value="0.15">Short grass prairie (0.15)</option><option value="0.24" selected>Dense grass (0.24)</option><option value="0.41">Bermuda grass (0.41)</option><option value="0.40">Woods, light underbrush (0.40)</option></select></label>
+<label>Length (ft)<input id="sL" type="number" step="any" value="100"><span class="hint">TR-55 limit 300 ft; NRCS now recommends ≤ 100 ft</span></label>
+<label>2-yr, 24-hr rainfall P₂ (in)<input id="sP" type="number" step="any" value="4.0"><span class="hint">From NOAA Atlas 14 for the site</span></label>
+<label>Slope (ft/ft)<input id="sS" type="number" step="any" value="0.01"></label></div>
+<h3>Shallow concentrated flow</h3><div class="fields">
+<label>Surface<select id="cs"><option value="16.1345">Unpaved</option><option value="20.3282">Paved</option></select></label>
+<label>Length (ft)<input id="cL" type="number" step="any" value="600"><span class="hint">0 to skip</span></label>
+<label>Slope (ft/ft)<input id="cS" type="number" step="any" value="0.02"></label></div>
+<h3>Channel or pipe flow</h3><div class="fields">
+<label>Length (ft)<input id="hL" type="number" step="any" value="1200"><span class="hint">0 to skip</span></label>
+<label>Velocity (ft/s)<input id="hV" type="number" step="any" value="4"><span class="hint">From Manning's equation at bank-full or full flow</span></label></div></div>
+<div id="tc-kirpich" hidden class="fields"><label>Flow-path length L (ft)<input id="kL" type="number" step="any" value="1900"></label><label>Average slope S (ft/ft)<input id="kS" type="number" step="any" value="0.015"></label></div>
+<div id="tc-direct" hidden class="fields"><label>Tc (min)<input id="dT" type="number" step="any" value="15"></label></div>
+<label>Minimum Tc (min)<input id="tmin" type="number" step="any" value="10"><span class="hint">Many Texas criteria manuals set 10 min; use 0 for none</span></label>
+</fieldset>
+<fieldset><legend>3 · Rainfall intensity</legend>
+<label>Source<select id="im"><option value="idf">IDF equation i = b / (Tc + d)^e</option><option value="direct">Enter intensity directly</option></select></label>
+<div id="i-idf" class="fields"><label>b<input id="ib" type="number" step="any" value="80"></label><label>d (min)<input id="id" type="number" step="any" value="10"></label><label>e<input id="ie" type="number" step="any" value="0.8"></label></div>
+<p class="small" id="i-note">Default coefficients are illustrative, not from any agency. Use the county coefficients in the TxDOT Hydraulic Design Manual or the local criteria manual for the storm selected above.</p>
+<div id="i-direct" hidden class="fields"><label>Intensity i (in/hr)<input id="iv" type="number" step="any" value="5"></label></div>
+</fieldset>
+<div class="actions"><button type="submit">Calculate peak flow</button><button type="button" class="secondary" id="example">Load worked example</button></div>
+<div id="errors" role="alert"></div></form>
+<section class="result" aria-live="polite" aria-labelledby="r-title"><p class="eyebrow" id="r-title">Peak flow</p><div id="out"><p>Enter the drainage area and press Calculate.</p></div></section></div>
+<section class="method" aria-labelledby="m-title"><p class="eyebrow">Method</p><h2 id="m-title">Equations used</h2><div class="grid">
+<div><h3>Rational Method</h3><p class="eq">Q = Cf · C · i · A
+C = Σ(Cⱼ·Aⱼ) / ΣAⱼ</p><p class="small">Q in cfs, i in in/hr, A in acres (1 ac·in/hr ≈ 1.008 cfs; the factor is taken as 1). Generally limited to areas under about 200 acres. Sources: TxDOT <em>Hydraulic Design Manual</em>, Ch. 4; FHWA HEC-22, Ch. 3. C values are typical ranges from ASCE Manual of Practice No. 37.</p></div>
+<div><h3>TR-55 travel time</h3><p class="eq">Sheet:   Tt = 0.007(nL)^0.8 / (P₂^0.5 · s^0.4)   [hr]
+Shallow: V = 16.1345√s (unpaved)
+         V = 20.3282√s (paved)   [ft/s]
+Channel: Tt = L / V
+Tc = Σ Tt</p><p class="small">Source: USDA NRCS, <em>Urban Hydrology for Small Watersheds</em>, TR-55 (1986), Ch. 3.</p></div>
+<div><h3>Kirpich</h3><p class="eq">Tc = 0.0078 · L^0.77 · S^-0.385   [min]</p><p class="small">L in ft along the longest flow path, S in ft/ft. Developed for small rural Tennessee watersheds (Kirpich, 1940). Urban areas usually need an adjustment.</p></div>
+<div><h3>Intensity</h3><p class="eq">i = b / (Tc + d)^e   [in/hr]</p><p class="small">The form TxDOT uses for county IDF coefficients. Intensity is evaluated at the duration equal to Tc.</p></div>
+</div><h3>Calculation steps</h3><pre class="steps" id="steps">Run a calculation to see each step.</pre></section>
+<p class="disclaimer">Educational and screening use only. It is not a substitute for the governing drainage criteria manual or for a design sealed by a licensed professional engineer. Example rainfall coefficients are illustrative. Nothing you enter leaves this page.</p>
+<footer>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT · <a href="tools.html#calculators">More calculators</a></footer></main></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const LAND=[['Downtown business',0.85,'0.70–0.95'],['Neighborhood business',0.60,'0.50–0.70'],['Single-family residential',0.40,'0.30–0.50'],['Multi-family residential',0.65,'0.60–0.75'],['Light industrial',0.65,'0.50–0.80'],['Heavy industrial',0.75,'0.60–0.90'],['Parks, cemeteries',0.18,'0.10–0.25'],['Asphalt or concrete pavement',0.85,'0.70–0.95'],['Roofs',0.85,'0.75–0.95'],['Lawn, sandy soil, flat (<2%)',0.08,'0.05–0.10'],['Lawn, heavy soil, flat (<2%)',0.15,'0.13–0.17'],['Lawn, heavy soil, steep (>7%)',0.30,'0.25–0.35'],['Custom',0.50,'']];
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+let rowId=0;
+function addArea(use=2,area=''){const tr=document.createElement('tr'),i=++rowId;const sel=document.createElement('select');sel.setAttribute('aria-label','Land use, sub-area '+i);LAND.forEach((l,k)=>{const o=document.createElement('option');o.value=k;o.textContent=l[0]+(l[2]?' ('+l[2]+')':'');sel.append(o)});sel.value=use;
+const c=document.createElement('input');c.type='number';c.step='any';c.value=LAND[use][1];c.className='c';c.setAttribute('aria-label','Runoff coefficient C, sub-area '+i);c.placeholder='C';c.style.minWidth='80px';
+const a=document.createElement('input');a.type='number';a.step='any';a.value=area;a.className='a';a.setAttribute('aria-label','Area in acres, sub-area '+i);a.placeholder='Area (ac)';a.style.minWidth='90px';
+const rm=document.createElement('button');rm.type='button';rm.className='secondary';rm.textContent='×';rm.setAttribute('aria-label','Remove sub-area '+i);rm.onclick=()=>{if($('areas').rows.length>1)tr.remove()};
+sel.onchange=()=>{c.value=LAND[sel.value][1]};const cells=[sel,c,a,rm].map(el=>{const td=document.createElement('td');td.append(el);return td});cells[1].className=cells[2].className='num';tr.append(...cells);$('areas').append(tr);return tr}
+function sync(){const m=$('tcm').value;$('tc-tr55').hidden=m!=='tr55';$('tc-kirpich').hidden=m!=='kirpich';$('tc-direct').hidden=m!=='direct';const im=$('im').value;$('i-idf').hidden=$('i-note').hidden=im!=='idf';$('i-direct').hidden=im!=='direct'}
+function num(el,lo,hi,label,errs){const v=Number(el.value),bad=el.value.trim()===''||!Number.isFinite(v)||v<lo||v>hi;el.setAttribute('aria-invalid',bad);if(bad)errs.push(label+' must be between '+lo+' and '+hi+'.');return v}
+function calc(e){if(e)e.preventDefault();document.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));const errs=[],warn=[],L=[];
+let sumA=0,sumCA=0;[...$('areas').rows].forEach((tr,k)=>{const C=num(tr.querySelector('.c'),0,1,'C for sub-area '+(k+1),errs),A=num(tr.querySelector('.a'),0.001,100000,'Area for sub-area '+(k+1),errs);sumA+=A;sumCA+=C*A;L.push('Sub-area '+(k+1)+': C = '+C+' × A = '+A+' ac → C·A = '+fmt(C*A,3))});
+let tc=0;const m=$('tcm').value;
+if(m==='tr55'){const n=Number($('sn').value),sL=num($('sL'),0,300,'Sheet-flow length',errs),P=num($('sP'),0.5,15,'P₂',errs),sS=num($('sS'),0.0005,0.5,'Sheet-flow slope',errs),cL=num($('cL'),0,50000,'Shallow-flow length',errs),cS=num($('cS'),0.0005,0.5,'Shallow-flow slope',errs),hL=num($('hL'),0,500000,'Channel length',errs),hV=num($('hV'),0.1,40,'Channel velocity',errs);
+if(!errs.length){const t1=sL>0?0.007*Math.pow(n*sL,0.8)/(Math.sqrt(P)*Math.pow(sS,0.4))*60:0,v2=Number($('cs').value)*Math.sqrt(cS),t2=cL/v2/60,t3=hL/hV/60;tc=t1+t2+t3;
+if(sL>100)warn.push('Sheet-flow length is over 100 ft. NRCS guidance (NEH 630, Ch. 15) now recommends 100 ft or less.');
+L.push('','Sheet:   Tt = 0.007 × ('+n+' × '+sL+')^0.8 / ('+P+'^0.5 × '+sS+'^0.4) = '+fmt(t1,2)+' min','Shallow: V = '+$('cs').value+' × √'+cS+' = '+fmt(v2,3)+' ft/s → Tt = '+cL+' / '+fmt(v2,3)+' / 60 = '+fmt(t2,2)+' min','Channel: Tt = '+hL+' / '+hV+' / 60 = '+fmt(t3,2)+' min','Tc = '+fmt(t1,2)+' + '+fmt(t2,2)+' + '+fmt(t3,2)+' = '+fmt(tc,2)+' min')}}
+else if(m==='kirpich'){const kL=num($('kL'),10,100000,'Kirpich length',errs),kS=num($('kS'),0.0002,0.5,'Kirpich slope',errs);if(!errs.length){tc=0.0078*Math.pow(kL,0.77)*Math.pow(kS,-0.385);L.push('','Kirpich: Tc = 0.0078 × '+kL+'^0.77 × '+kS+'^-0.385 = '+fmt(tc,2)+' min')}}
+else{tc=num($('dT'),1,1440,'Tc',errs);L.push('','Tc entered = '+fmt(tc,2)+' min')}
+const tmin=num($('tmin'),0,60,'Minimum Tc',errs);
+let i=NaN,tcu=tc;if(!errs.length&&tc<tmin){tcu=tmin;L.push('Tc below the '+tmin+'-min minimum → use Tc = '+tmin+' min')}
+if($('im').value==='idf'){const b=num($('ib'),1,1000,'b',errs),d=num($('id'),0,100,'d',errs),ee=num($('ie'),0.1,1.5,'e',errs);if(!errs.length){i=b/Math.pow(tcu+d,ee);L.push('','i = '+b+' / ('+fmt(tcu,2)+' + '+d+')^'+ee+' = '+fmt(i,3)+' in/hr')}}else{i=num($('iv'),0.01,50,'Intensity',errs);L.push('','i entered = '+i+' in/hr')}
+$('errors').innerHTML=errs.map(t=>'<p class="msg error">'+t+'</p>').join('');if(errs.length){$('out').innerHTML='<p>Fix the highlighted inputs.</p>';return}
+const C=sumCA/sumA,cf=Number($('freq').value),cc=Math.min(1,C*cf),Q=cc*i*sumA;
+const k0=L.indexOf('');L.splice(k0<0?L.length:k0,0,'Composite C = '+fmt(sumCA,3)+' / '+fmt(sumA,3)+' = '+fmt(C,3));
+L.push('','Cf × C = '+cf+' × '+fmt(C,3)+' = '+fmt(C*cf,3)+(C*cf>1?' → capped at 1.00':''),'Q = '+fmt(cc,3)+' × '+fmt(i,3)+' in/hr × '+fmt(sumA,2)+' ac = '+fmt(Q,2)+' cfs');
+if(sumA>200)warn.push('The drainage area is over 200 acres. Most manuals, including TxDOT\'s, call for a hydrograph method (for example NRCS or HEC-HMS) above this size.');
+$('out').innerHTML='<p class="big">'+fmt(Q,1)+' cfs</p><p>'+$('freq').selectedOptions[0].textContent.split(' (')[0]+' design storm</p><dl><dt>Drainage area</dt><dd>'+fmt(sumA,2)+' ac</dd><dt>Composite C</dt><dd>'+fmt(C,3)+'</dd><dt>Cf × C (used)</dt><dd>'+fmt(cc,3)+'</dd><dt>Tc computed</dt><dd>'+fmt(tc,1)+' min</dd><dt>Tc used</dt><dd>'+fmt(tcu,1)+' min</dd><dt>Intensity i</dt><dd>'+fmt(i,2)+' in/hr</dd><dt>Unit peak</dt><dd>'+fmt(Q/sumA,2)+' cfs/ac</dd></dl>'+warn.map(t=>'<p class="msg warn">'+t+'</p>').join('');
+$('steps').textContent=L.join('\n')}
+$('add-area').onclick=()=>addArea(2,'').querySelector('select').focus();$('tcm').onchange=sync;$('im').onchange=sync;$('form').addEventListener('submit',calc);
+$('example').onclick=()=>{$('areas').replaceChildren();addArea(7,3);addArea(2,7);$('freq').selectedIndex=3;$('tcm').value='tr55';$('sn').value='0.24';$('sL').value=100;$('sP').value=4;$('sS').value=0.01;$('cs').value='16.1345';$('cL').value=600;$('cS').value=0.02;$('hL').value=1200;$('hV').value=4;$('tmin').value=10;$('im').value='idf';$('ib').value=80;$('id').value=10;$('ie').value=0.8;sync();calc()};
+addArea(7,3);addArea(2,7);sync();})();
+</script></body></html>

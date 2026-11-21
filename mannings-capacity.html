@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manning's Pipe &amp; Channel Capacity | Field &amp; Signal</title><meta name="description" content="Browser calculator for Manning's equation: circular pipe and trapezoidal channel capacity, normal depth, critical depth and Froude number. By Matthew Longoria, M. Eng., EIT."><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="calc.css"></head><body><a class="skip" href="#main">Skip to calculator</a><div class="wrap"><header class="site-header"><a class="brand" href="index.html">F/S · Field &amp; Signal<small>Matthew Longoria, M. Eng., EIT</small></a><nav aria-label="Navigation"><a href="tools.html#calculators">All calculators</a><a href="Matthew_Longoria_Resume.pdf">Résumé</a><a href="mailto:matthewalongoria@gmail.com">Contact</a></nav></header><main id="main">
+<p class="eyebrow">Hydraulics · Free browser calculator</p><h1>Manning's capacity.</h1><p class="lead">Check a storm pipe or open channel under uniform flow: capacity at a depth, or the normal depth that carries a design flow. Critical depth and Froude number show the flow regime.</p>
+<div class="layout"><form id="form" class="card" novalidate>
+<fieldset><legend>Section</legend><div class="fields">
+<label>Shape<select id="shape"><option value="circ">Circular pipe</option><option value="trap">Trapezoidal channel</option></select></label>
+<label id="f-D">Diameter (in)<input id="D" type="number" inputmode="decimal" step="any" value="24"><span class="hint">6 to 240 in</span></label>
+<label id="f-b" hidden>Bottom width (ft)<input id="b" type="number" inputmode="decimal" step="any" value="6"><span class="hint">0 for a triangular section</span></label>
+<label id="f-z" hidden>Side slope z (H:1V)<input id="z" type="number" inputmode="decimal" step="any" value="3"><span class="hint">0 for a rectangular section</span></label>
+</div></fieldset>
+<fieldset><legend>Roughness and slope</legend><div class="fields">
+<label>Lining<select id="npreset"><option value="0.013">Concrete pipe (0.013)</option><option value="0.012">Smooth-wall HDPE / PVC (0.012)</option><option value="0.024">Corrugated metal pipe (0.024)</option><option value="0.015">Concrete-lined channel (0.015)</option><option value="0.022">Earth channel, clean (0.022)</option><option value="0.035">Grass-lined channel (0.035)</option><option value="custom">Custom value</option></select></label>
+<label>Manning's n<input id="n" type="number" inputmode="decimal" step="any" value="0.013"><span class="hint">0.008 to 0.20</span></label>
+<label>Slope S (ft/ft)<input id="S" type="number" inputmode="decimal" step="any" value="0.005"><span class="hint">0.5% = 0.005</span></label>
+</div></fieldset>
+<fieldset><legend>Solve for</legend>
+<label style="font-weight:400"><input type="radio" name="mode" value="Q" checked style="width:auto;margin-right:8px">Flow at a given depth</label>
+<label style="font-weight:400"><input type="radio" name="mode" value="y" style="width:auto;margin-right:8px">Normal depth for a design flow</label>
+<div class="fields"><label id="f-y">Flow depth y (ft)<input id="y" type="number" inputmode="decimal" step="any" value="2"><span class="hint">Pipe: up to the diameter (full)</span></label>
+<label id="f-Qd" hidden>Design flow Q (cfs)<input id="Qd" type="number" inputmode="decimal" step="any" value="10"></label></div>
+</fieldset>
+<div class="actions"><button type="submit">Calculate</button><button type="button" class="secondary" id="example">Load worked example</button></div>
+<div id="errors" role="alert"></div>
+</form>
+<section class="result" aria-live="polite" aria-labelledby="r-title"><p class="eyebrow" id="r-title">Result</p><div id="out"><p>Enter a section and press Calculate.</p></div></section></div>
+<section class="method" aria-labelledby="m-title"><p class="eyebrow">Method</p><h2 id="m-title">Equations used</h2><div class="grid">
+<div><h3>Manning's equation (US customary)</h3><p class="eq">Q = (1.486 / n) · A · R^(2/3) · S^(1/2)
+R = A / P</p><p class="small">Uniform, steady flow. 1.486 converts the SI form (k = 1.0) to ft and s. Source: Chow, <em>Open-Channel Hydraulics</em> (1959); FHWA HEC-22 (2009), Urban Drainage Design Manual.</p></div>
+<div><h3>Circular section</h3><p class="eq">θ = 2·acos(1 − 2y/D)
+A = D²(θ − sin θ) / 8
+P = D·θ / 2      T = D·sin(θ/2)</p><p class="small">Capacity peaks near y/D ≈ 0.94, slightly above the full-flow value. Normal-depth solutions are reported on the lower branch, below that peak.</p></div>
+<div><h3>Trapezoidal section</h3><p class="eq">A = (b + z·y)·y
+P = b + 2y·√(1 + z²)
+T = b + 2z·y</p></div>
+<div><h3>Regime</h3><p class="eq">Fr = V / √(g·A/T)
+Critical depth: Q²·T / (g·A³) = 1</p><p class="small">Fr &lt; 1 subcritical, Fr &gt; 1 supercritical. Depths are found by bisection to 0.0001 ft.</p></div>
+</div><h3>Calculation steps</h3><pre class="steps" id="steps">Run a calculation to see each step.</pre></section>
+<p class="disclaimer">Educational and screening use only. Uniform-flow capacity does not account for entrance, exit, junction or tailwater losses, and roughness values are typical ranges, not project criteria. Design checks follow the governing agency manual and are sealed by a licensed engineer. Nothing you enter leaves this page.</p>
+<footer>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT · <a href="tools.html#calculators">More calculators</a></footer></main></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),K=1.486,G=32.174,YPEAK=0.9382;
+const fmt=(v,d=3)=>Number.isFinite(v)?v.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:Math.min(d,2)}):'—';
+function geom(s,y){if(s.shape==='circ'){const D=s.D;if(y>=D)return{A:Math.PI*D*D/4,P:Math.PI*D,T:0,full:true};const th=2*Math.acos(1-2*y/D);return{A:D*D*(th-Math.sin(th))/8,P:D*th/2,T:D*Math.sin(th/2),th};}
+const A=(s.b+s.z*y)*y,P=s.b+2*y*Math.sqrt(1+s.z*s.z);return{A,P,T:s.b+2*s.z*y};}
+function flow(s,y){const g=geom(s,y),R=g.A/g.P,Q=K/s.n*g.A*Math.pow(R,2/3)*Math.sqrt(s.S);return Object.assign(g,{y,R,Q,V:Q/g.A,Fr:g.T>0?(Q/g.A)/Math.sqrt(G*g.A/g.T):NaN});}
+function bisect(f,lo,hi){let flo=f(lo);for(let i=0;i<200&&hi-lo>1e-5;i++){const m=(lo+hi)/2,fm=f(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m}return(lo+hi)/2}
+function upper(s){return s.shape==='circ'?s.D*YPEAK:null}
+function normalDepth(s,Q){if(s.shape==='circ'){const hi=s.D*YPEAK;if(flow(s,hi).Q<Q)return null;return bisect(y=>flow(s,y).Q-Q,1e-7,hi)}let hi=1;while(flow(s,hi).Q<Q&&hi<1e4)hi*=2;if(hi>=1e4)return null;return bisect(y=>flow(s,y).Q-Q,1e-7,hi)}
+function criticalDepth(s,Q){const f=y=>{const g=geom(s,y);return Q*Q*g.T/(G*g.A**3)-1};if(s.shape==='circ'){const hi=s.D*0.999;return f(hi)>0?null:bisect(f,1e-6,hi)}let hi=1;while(f(hi)>0&&hi<1e4)hi*=2;return hi>=1e4?null:bisect(f,1e-6,hi)}
+function read(id,lo,hi,label,errs){const el=$(id),v=Number(el.value);const bad=el.value.trim()===''||!Number.isFinite(v)||v<lo||v>hi;el.setAttribute('aria-invalid',bad);if(bad)errs.push(label+' must be between '+lo+' and '+hi+'.');return v}
+function sync(){const c=$('shape').value==='circ',m=document.querySelector('[name=mode]:checked').value;$('f-D').hidden=!c;$('f-b').hidden=c;$('f-z').hidden=c;$('f-y').hidden=m!=='Q';$('f-Qd').hidden=m!=='y';$('n').readOnly=$('npreset').value!=='custom';if($('npreset').value!=='custom')$('n').value=$('npreset').value}
+function row(k,v){return'<dt>'+k+'</dt><dd>'+v+'</dd>'}
+function calc(e){if(e)e.preventDefault();const errs=[],s={shape:$('shape').value};document.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));
+if(s.shape==='circ')s.D=read('D',6,240,'Diameter',errs)/12;else{s.b=read('b',0,500,'Bottom width',errs);s.z=read('z',0,20,'Side slope',errs);if(s.b===0&&s.z===0)errs.push('Bottom width and side slope cannot both be zero.')}
+s.n=read('n',0.008,0.2,"Manning's n",errs);s.S=read('S',0.00001,0.5,'Slope',errs);const mode=document.querySelector('[name=mode]:checked').value;let y,Qd;
+if(mode==='Q'){y=read('y',0.001,200,'Flow depth',errs);if(s.shape==='circ'&&y>s.D+1e-9)errs.push('Flow depth cannot exceed the pipe diameter ('+fmt(s.D,3)+' ft). Use the diameter for full flow.')}else Qd=read('Qd',0.001,1e6,'Design flow',errs);
+$('errors').innerHTML=errs.map(t=>'<p class="msg error">'+t+'</p>').join('');if(errs.length){$('out').innerHTML='<p>Fix the highlighted inputs.</p>';return}
+const lines=[],full=s.shape==='circ'?flow(s,s.D):null;let r,note='';
+if(mode==='y'){const yn=normalDepth(s,Qd);if(yn===null){const cap=s.shape==='circ'?flow(s,s.D*YPEAK).Q:NaN;$('out').innerHTML='<p class="big">Surcharged</p><p>'+(s.shape==='circ'?'The design flow of '+fmt(Qd,2)+' cfs exceeds the pipe\'s peak open-channel capacity of '+fmt(cap,2)+' cfs. Increase the size or slope, or analyze it as pressure flow.':'No depth below 10,000 ft carries this flow.')+'</p>';$('steps').textContent='No uniform-flow solution.';return}r=flow(s,yn);lines.push('Normal depth solved by bisection: Q(y) = '+fmt(Qd,3)+' cfs  →  y = '+fmt(yn,4)+' ft')}else r=flow(s,y);
+lines.push('A = '+fmt(r.A,4)+' ft²    P = '+fmt(r.P,4)+' ft    R = A/P = '+fmt(r.R,4)+' ft','Q = (1.486 / '+s.n+') × '+fmt(r.A,4)+' × '+fmt(r.R,4)+'^(2/3) × '+s.S+'^(1/2)','  = '+fmt(K/s.n,3)+' × '+fmt(r.A,4)+' × '+fmt(Math.pow(r.R,2/3),4)+' × '+fmt(Math.sqrt(s.S),5)+' = '+fmt(r.Q,3)+' cfs','V = Q/A = '+fmt(r.V,3)+' ft/s');
+const yc=criticalDepth(s,r.Q),fr=r.Fr;let regime=r.full?'<span class="badge">Full pipe</span>':fr<0.95?'<span class="badge ok">Subcritical</span>':fr>1.05?'<span class="badge warn">Supercritical</span>':'<span class="badge warn">Near critical (unstable)</span>';
+if(s.shape==='circ'){const pct=r.Q/full.Q*100;lines.push('Full-flow capacity = '+fmt(full.Q,3)+' cfs   ·   this flow = '+fmt(pct,1)+'% of full');if(r.y/s.D>YPEAK&&!r.full)note='<p class="msg warn">Depth is above y/D ≈ 0.94, where open-channel capacity peaks. Flow in this range is unstable and can surge to full.</p>'}
+if(r.V<2)note+='<p class="msg warn">Velocity is under 2 ft/s, so sediment may settle. Many criteria manuals call for 2 to 3 ft/s minimum self-cleansing velocity.</p>';
+if(Number.isFinite(fr))lines.push('Fr = V / √(g·A/T) = '+fmt(r.V,3)+' / √('+G+' × '+fmt(r.A,4)+' / '+fmt(r.T,4)+') = '+fmt(fr,3));if(yc!==null)lines.push('Critical depth yc = '+fmt(yc,4)+' ft');
+$('out').innerHTML='<p>'+(mode==='y'?'Normal depth':'Capacity')+'</p><p class="big">'+(mode==='y'?fmt(r.y,3)+' ft':fmt(r.Q,2)+' cfs')+'</p>'+regime+'<dl>'+row('Flow Q',fmt(r.Q,2)+' cfs')+row('Depth y',fmt(r.y,3)+' ft'+(s.shape==='circ'?' (y/D '+fmt(r.y/s.D,3)+')':''))+row('Velocity V',fmt(r.V,2)+' ft/s')+row('Area A',fmt(r.A,3)+' ft²')+row('Hydraulic radius R',fmt(r.R,3)+' ft')+(r.T>0?row('Top width T',fmt(r.T,2)+' ft'):'')+row('Froude number',Number.isFinite(fr)?fmt(fr,2):'n/a (full)')+row('Critical depth',yc===null?'n/a':fmt(yc,3)+' ft')+(full?row('Full-flow Q',fmt(full.Q,2)+' cfs'):'')+'</dl>'+note;
+$('steps').textContent=lines.join('\n');}
+$('shape').addEventListener('change',()=>{if($('shape').value==='trap'&&$('npreset').value==='0.013'){$('npreset').value='0.035'}sync()});$('npreset').addEventListener('change',sync);document.querySelectorAll('[name=mode]').forEach(r=>r.addEventListener('change',sync));$('form').addEventListener('submit',calc);
+$('example').addEventListener('click',()=>{$('shape').value='circ';$('D').value=24;$('npreset').value='0.013';$('S').value=0.005;document.querySelector('[name=mode][value=Q]').checked=true;$('y').value=2;sync();calc()});
+sync();})();
+</script></body></html>

@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Texas State Plane Converter | Field &amp; Signal</title><meta name="description" content="Convert NAD83 latitude/longitude to and from Texas State Plane coordinates (all five zones) with grid scale factor, convergence and combined factor. Lambert Conformal Conic written from scratch. By Matthew Longoria, M. Eng., EIT."><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="calc.css"></head><body><a class="skip" href="#main">Skip to converter</a><div class="wrap"><header class="site-header"><a class="brand" href="index.html">F/S · Field &amp; Signal<small>Matthew Longoria, M. Eng., EIT</small></a><nav aria-label="Navigation"><a href="tools.html#calculators">All calculators</a><a href="Matthew_Longoria_Resume.pdf">Résumé</a><a href="mailto:matthewalongoria@gmail.com">Contact</a></nav></header><main id="main">
+<p class="eyebrow">Survey &amp; GIS · Free browser converter</p><h1>Texas State Plane converter.</h1><p class="lead">Convert NAD83 geographic coordinates to and from the five Texas State Plane zones, with the grid scale factor, convergence angle and combined factor used to reduce ground distances to grid. The Lambert Conformal Conic projection is written from scratch, with no GIS library.</p>
+<div class="layout"><form id="form" class="card" novalidate>
+<fieldset><legend>Coordinate system</legend><div class="fields">
+<label>Zone (NAD83)<select id="zone"><option value="0">4201 · North (Amarillo, Lubbock)</option><option value="1" selected>4202 · North Central (Dallas–Fort Worth)</option><option value="2">4203 · Central (Austin, Waco, El Paso)</option><option value="3">4204 · South Central (San Antonio, Houston)</option><option value="4">4205 · South (Corpus Christi, Brownsville)</option></select></label>
+<label>Grid units<select id="unit"><option value="usft">US survey feet</option><option value="m">Meters</option><option value="ift">International feet</option></select><span class="hint">Texas statute uses US survey feet for SPCS 83</span></label>
+<label>Direction<select id="dir"><option value="fwd">Lat/long → State Plane</option><option value="inv">State Plane → Lat/long</option></select></label>
+</div></fieldset>
+<fieldset id="geo"><legend>Geographic (NAD83)</legend><div class="fields">
+<label>Latitude<input id="lat" value="32.7357" autocomplete="off" spellcheck="false"><span class="hint">32.7357 or 32 44 08.5 N</span></label>
+<label>Longitude<input id="lon" value="-97.1081" autocomplete="off" spellcheck="false"><span class="hint">-97.1081 or 97 06 29.2 W</span></label>
+</div></fieldset>
+<fieldset id="grid" hidden><legend>State Plane grid</legend><div class="fields">
+<label>Northing (Y)<input id="N" type="number" step="any" value="6946000"></label>
+<label>Easting (X)<input id="E" type="number" step="any" value="2410000"></label>
+</div></fieldset>
+<fieldset><legend>Optional · combined factor</legend><div class="fields"><label>Ellipsoid height h<input id="h" type="number" step="any" value="550"><span class="hint">In grid units. Orthometric height plus geoid separation (about −90 ft in DFW)</span></label></div></fieldset>
+<div class="actions"><button type="submit">Convert</button><button type="button" class="secondary" id="example">Load worked example</button></div>
+<div id="errors" role="alert"></div>
+<details><summary><strong>Batch convert a list</strong></summary><p class="small">One point per line: <code>id, lat, lon</code> (or <code>id, northing, easting</code> for the reverse direction). Uses the zone, units and direction above. Nothing is uploaded.</p><label>Points<textarea id="batch" rows="6">P1, 32.7357, -97.1081
+P2, 32.7767, -96.7970
+P3, 32 45 22.1 N, 97 19 59.0 W</textarea></label><div class="actions"><button type="button" id="run-batch">Convert list</button><button type="button" class="secondary" id="dl" disabled>Download CSV</button></div><p id="batch-status" role="status"></p><div class="scroll"><table id="batch-out"></table></div></details>
+</form>
+<section class="result" aria-live="polite" aria-labelledby="r-title"><p class="eyebrow" id="r-title">Converted</p><div id="out"><p>Enter a coordinate and press Convert.</p></div></section></div>
+<section class="method" aria-labelledby="m-title"><p class="eyebrow">Method</p><h2 id="m-title">Lambert Conformal Conic (two standard parallels)</h2><div class="grid">
+<div><h3>Projection constants</h3><p class="eq">m = cos φ / √(1 − e² sin² φ)
+t = tan(π/4 − φ/2) / [(1 − e sin φ)/(1 + e sin φ)]^(e/2)
+n = (ln m₁ − ln m₂) / (ln t₁ − ln t₂)
+F = m₁ / (n · t₁ⁿ)      ρ = a · F · tⁿ</p><p class="small">GRS 80 ellipsoid: a = 6,378,137 m, 1/f = 298.257222101. Source: Snyder, <em>Map Projections: A Working Manual</em>, USGS PP 1395 (1987), eq. 15-1 to 15-11.</p></div>
+<div><h3>Forward and inverse</h3><p class="eq">θ = n(λ − λ₀)
+E = ρ sin θ + E₀
+N = ρ₀ − ρ cos θ + N₀
+Inverse: φ iterated from t to 1e-12 rad</p></div>
+<div><h3>Scale and convergence</h3><p class="eq">k  = n · ρ / (a · m)          grid scale factor
+γ  = θ = n(λ − λ₀)            convergence
+EF = R / (R + h)              elevation factor
+CF = k · EF                   grid = ground × CF</p><p class="small">R is taken as a mean Earth radius of 6,371,000 m. This is adequate for distance reduction, not for geodetic control work.</p></div>
+<div><h3>Zone parameters (NAD83, meters)</h3><div class="scroll"><table><thead><tr><th>Zone</th><th>φ₀</th><th>λ₀</th><th>φ₁ / φ₂</th><th class="num">E₀ / N₀</th></tr></thead><tbody id="zones"></tbody></table></div><p class="small">From NOAA NOS NGS 5, <em>State Plane Coordinate System of 1983</em> (Stem, 1990), matching EPSG:32137 to 32141.</p></div>
+</div><h3>Calculation steps</h3><pre class="steps" id="steps">Run a conversion to see each step.</pre></section>
+<p class="disclaimer">Educational and GIS-screening use only. Results assume NAD83 coordinates; no datum transformation (from WGS 84, NAD27 or a NAD83 realization) is applied. Boundary-defining surveys need NGS tools (NCAT, GPSCON) and a licensed surveyor. Nothing you enter leaves this page.</p>
+<footer>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT · <a href="tools.html#calculators">More calculators</a></footer></main></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),D2R=Math.PI/180,A=6378137,F=1/298.257222101,E2=2*F-F*F,E=Math.sqrt(E2);
+const dm=(d,m)=>d+m/60;
+const ZONES=[{code:4201,name:'North',lat0:dm(34,0),lon0:-dm(101,30),p1:dm(34,39),p2:dm(36,11),E0:200000,N0:1000000},{code:4202,name:'North Central',lat0:dm(31,40),lon0:-dm(98,30),p1:dm(32,8),p2:dm(33,58),E0:600000,N0:2000000},{code:4203,name:'Central',lat0:dm(29,40),lon0:-dm(100,20),p1:dm(30,7),p2:dm(31,53),E0:700000,N0:3000000},{code:4204,name:'South Central',lat0:dm(27,50),lon0:-dm(99,0),p1:dm(28,23),p2:dm(30,17),E0:600000,N0:4000000},{code:4205,name:'South',lat0:dm(25,40),lon0:-dm(98,30),p1:dm(26,10),p2:dm(27,50),E0:300000,N0:5000000}];
+const UNITS={usft:{f:1200/3937,label:'US ft'},m:{f:1,label:'m'},ift:{f:0.3048,label:'ift'}};
+const mf=p=>Math.cos(p)/Math.sqrt(1-E2*Math.sin(p)**2),tf=p=>Math.tan(Math.PI/4-p/2)/Math.pow((1-E*Math.sin(p))/(1+E*Math.sin(p)),E/2);
+function consts(z){if(z.c)return z.c;const p1=z.p1*D2R,p2=z.p2*D2R,m1=mf(p1),m2=mf(p2),t1=tf(p1),t2=tf(p2),n=(Math.log(m1)-Math.log(m2))/(Math.log(t1)-Math.log(t2)),FF=m1/(n*Math.pow(t1,n)),r0=A*FF*Math.pow(tf(z.lat0*D2R),n);return z.c={n,FF,r0,m1,m2,t1,t2}}
+function forward(z,lat,lon){const c=consts(z),p=lat*D2R,t=tf(p),r=A*c.FF*Math.pow(t,c.n),th=c.n*(lon-z.lon0)*D2R;return{E:r*Math.sin(th)+z.E0,N:c.r0-r*Math.cos(th)+z.N0,k:c.n*r/(A*mf(p)),gamma:th/D2R,t,r,th}}
+function inverse(z,Nm,Em){const c=consts(z),x=Em-z.E0,y=c.r0-(Nm-z.N0),r=Math.sign(c.n)*Math.hypot(x,y),t=Math.pow(r/(A*c.FF),1/c.n),th=Math.atan2(x,y);let p=Math.PI/2-2*Math.atan(t),i=0;for(;i<30;i++){const q=Math.PI/2-2*Math.atan(t*Math.pow((1-E*Math.sin(p))/(1+E*Math.sin(p)),E/2));if(Math.abs(q-p)<1e-12){p=q;break}p=q}return{lat:p/D2R,lon:th/c.n/D2R+z.lon0,k:c.n*r/(A*mf(p)),gamma:th/D2R,iter:i+1}}
+function parseAngle(s,isLon){s=String(s).trim().toUpperCase();if(!s)return null;const hemi=(s.match(/[NSEW]/)||[''])[0],nums=s.replace(/[NSEW]/g,' ').match(/[-+]?\d+(?:\.\d+)?/g);if(!nums||nums.length>3||s.replace(/[\d\s.+\-°'"NSEW,:′″]/g,'').length)return null;
+const v=nums.map(Number);if(v.slice(1).some(x=>x<0||x>=60))return null;let deg=Math.abs(v[0])+(v[1]||0)/60+(v[2]||0)/3600;let neg=v[0]<0||nums[0].startsWith('-')||hemi==='S'||hemi==='W';let assumed=false;
+if(isLon&&!neg&&hemi!=='E'){neg=true;assumed=true}if(hemi&&((isLon&&'NS'.includes(hemi))||(!isLon&&'EW'.includes(hemi))))return null;return{v:neg?-deg:deg,assumed}}
+function dms(v,isLon){const h=v<0?(isLon?'W':'S'):(isLon?'E':'N');let a=Math.abs(v),d=Math.floor(a),m=Math.floor((a-d)*60),s=((a-d)*60-m)*60;if(s>=59.999995){s=0;m++}if(m>=60){m=0;d++}return d+'° '+String(m).padStart(2,'0')+'′ '+s.toFixed(5).padStart(8,'0')+'″ '+h}
+const fx=(v,d)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function sync(){const inv=$('dir').value==='inv';$('geo').hidden=inv;$('grid').hidden=!inv}
+function zoneRange(z,lat,lon){return lat<25.5||lat>36.6||lon<-106.7||lon>-93.4}
+function convert(e){if(e)e.preventDefault();document.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));const errs=[],warn=[],z=ZONES[$('zone').value],u=UNITS[$('unit').value],c=consts(z);let lat,lon,Nm,Em,res;const L=['Zone '+z.code+' '+z.name+': n = '+c.n.toFixed(10)+', F = '+c.FF.toFixed(10)+', ρ₀ = '+fx(c.r0,4)+' m'];
+const hEl=$('h'),h=hEl.value.trim()===''?0:Number(hEl.value);if(!Number.isFinite(h)||Math.abs(h)*u.f>9000){hEl.setAttribute('aria-invalid',true);errs.push('Ellipsoid height must be a number within ±9,000 m.')}
+if($('dir').value==='fwd'){const a=parseAngle($('lat').value,false),b=parseAngle($('lon').value,true);if(!a||Math.abs(a.v)>90){$('lat').setAttribute('aria-invalid',true);errs.push('Latitude must be decimal degrees or D M S, for example 32 44 08.5 N.')}if(!b||Math.abs(b.v)>180){$('lon').setAttribute('aria-invalid',true);errs.push('Longitude must be decimal degrees or D M S, for example 97 06 29.2 W.')}
+if(!errs.length){lat=a.v;lon=b.v;if(b.assumed)warn.push('Longitude had no sign or hemisphere, so it was read as west ('+lon.toFixed(6)+').');const f=forward(z,lat,lon);Nm=f.N;Em=f.E;res=f;L.push('φ = '+lat.toFixed(8)+'°, λ = '+lon.toFixed(8)+'°','t = '+f.t.toFixed(12)+'   ρ = a·F·tⁿ = '+fx(f.r,4)+' m','θ = n(λ − λ₀) = '+(f.th/D2R).toFixed(8)+'°','E = ρ sin θ + E₀ = '+fx(Em,4)+' m','N = ρ₀ − ρ cos θ + N₀ = '+fx(Nm,4)+' m');const back=inverse(z,Nm,Em);L.push('Round-trip check (inverse of result): Δφ = '+((back.lat-lat)*3600).toExponential(2)+'″, Δλ = '+((back.lon-lon)*3600).toExponential(2)+'″')}}
+else{const nEl=$('N'),eEl=$('E'),Ng=Number(nEl.value),Eg=Number(eEl.value);if(nEl.value.trim()===''||!Number.isFinite(Ng)){nEl.setAttribute('aria-invalid',true);errs.push('Enter a northing.')}if(eEl.value.trim()===''||!Number.isFinite(Eg)){eEl.setAttribute('aria-invalid',true);errs.push('Enter an easting.')}
+if(!errs.length){Nm=Ng*u.f;Em=Eg*u.f;const r=inverse(z,Nm,Em);lat=r.lat;lon=r.lon;res=r;L.push('N = '+Ng+' '+u.label+' = '+fx(Nm,4)+' m, E = '+Eg+' '+u.label+' = '+fx(Em,4)+' m','φ converged in '+r.iter+' iterations','φ = '+lat.toFixed(9)+'°, λ = θ/n + λ₀ = '+lon.toFixed(9)+'°');const f=forward(z,lat,lon);L.push('Round-trip check (forward of result): ΔN = '+((f.N-Nm)/u.f).toExponential(2)+' '+u.label+', ΔE = '+((f.E-Em)/u.f).toExponential(2)+' '+u.label)}}
+$('errors').innerHTML=errs.map(t=>'<p class="msg error">'+t+'</p>').join('');if(errs.length){$('out').innerHTML='<p>Fix the highlighted inputs.</p>';return}
+if(zoneRange(z,lat,lon))warn.push('This point is outside Texas. State Plane results far from the zone are distorted and should not be used.');else if(lat<z.p1-0.6||lat>z.p2+0.6)warn.push('This latitude is outside the usual extent of zone '+z.code+' (scale factor '+res.k.toFixed(6)+'). Check which zone the county is in.');
+const EF=6371000/(6371000+h*u.f),CF=res.k*EF;L.push('','k = n·ρ/(a·m) = '+res.k.toFixed(9),'γ = '+res.gamma.toFixed(6)+'°','EF = 6,371,000 / (6,371,000 + '+fx(h*u.f,3)+') = '+EF.toFixed(9),'CF = k × EF = '+CF.toFixed(9));
+$('out').innerHTML='<p>Zone '+z.code+' · '+z.name+' · '+u.label+'</p><dl><dt>Northing (Y)</dt><dd><strong>'+fx(Nm/u.f,3)+'</strong></dd><dt>Easting (X)</dt><dd><strong>'+fx(Em/u.f,3)+'</strong></dd><dt>Latitude</dt><dd>'+lat.toFixed(8)+'°</dd><dt></dt><dd>'+dms(lat,false)+'</dd><dt>Longitude</dt><dd>'+lon.toFixed(8)+'°</dd><dt></dt><dd>'+dms(lon,true)+'</dd><dt>Grid scale factor k</dt><dd>'+res.k.toFixed(8)+'</dd><dt>Convergence γ</dt><dd>'+res.gamma.toFixed(5)+'° ('+dms(Math.abs(res.gamma),false).replace(/ [NS]$/,'')+(res.gamma<0?' west':' east')+')</dd><dt>Elevation factor</dt><dd>'+EF.toFixed(8)+'</dd><dt>Combined factor</dt><dd>'+CF.toFixed(8)+'</dd><dt>1,000 ft ground →</dt><dd>'+fx(1000*CF,3)+' ft grid</dd></dl>'+warn.map(t=>'<p class="msg warn">'+t+'</p>').join('');$('steps').textContent=L.join('\n')}
+let csv='';
+function batch(){const z=ZONES[$('zone').value],u=UNITS[$('unit').value],inv=$('dir').value==='inv',rows=[],bad=[];$('batch').value.split(/\r?\n/).forEach((line,k)=>{if(!line.trim())return;const p=line.split(/[,\t;]/).map(s=>s.trim());if(p.length<3){bad.push(k+1);return}const id=p[0];
+if(inv){const N=Number(p[1]),Ee=Number(p[2]);if(!Number.isFinite(N)||!Number.isFinite(Ee)||p[1]===''||p[2]===''){bad.push(k+1);return}const r=inverse(z,N*u.f,Ee*u.f);rows.push([id,N,Ee,r.lat.toFixed(9),r.lon.toFixed(9),r.k.toFixed(8)])}
+else{const a=parseAngle(p[1],false),b=parseAngle(p[2],true);if(!a||!b||Math.abs(a.v)>90||Math.abs(b.v)>180){bad.push(k+1);return}const f=forward(z,a.v,b.v);rows.push([id,a.v.toFixed(9),b.v.toFixed(9),(f.N/u.f).toFixed(3),(f.E/u.f).toFixed(3),f.k.toFixed(8)])}});
+const head=inv?['id','northing_'+$('unit').value,'easting_'+$('unit').value,'lat','lon','k']:['id','lat','lon','northing_'+$('unit').value,'easting_'+$('unit').value,'k'];const t=$('batch-out');t.replaceChildren();const hr=t.createTHead().insertRow();head.forEach(h=>{const th=document.createElement('th');th.textContent=h;th.scope='col';hr.append(th)});const tb=t.createTBody();rows.forEach(r=>{const tr=tb.insertRow();r.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;if(i)td.className='num'})});
+const q=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v;csv='# NAD83 Texas State Plane zone '+z.code+', '+u.label+'\n'+[head,...rows].map(r=>r.map(q).join(',')).join('\n')+'\n';$('dl').disabled=!rows.length;$('batch-status').textContent=rows.length+' point'+(rows.length===1?'':'s')+' converted'+(bad.length?'. Skipped line '+bad.join(', ')+' (expected id, value, value).':'.')}
+$('dl').onclick=()=>{const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),a=document.createElement('a');a.href=url;a.download='state-plane-'+ZONES[$('zone').value].code+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('run-batch').onclick=batch;$('dir').onchange=sync;$('form').addEventListener('submit',convert);
+$('example').onclick=()=>{$('zone').value='1';$('unit').value='usft';$('dir').value='fwd';$('lat').value='32 44 08.52 N';$('lon').value='97 06 29.16 W';$('h').value=550;sync();convert()};
+$('zones').innerHTML=ZONES.map(z=>{const f=v=>{const a=Math.abs(v),d=Math.floor(a),m=Math.round((a-d)*60);return d+'°'+String(m).padStart(2,'0')+'′'};return'<tr><td>'+z.code+'</td><td>'+f(z.lat0)+' N</td><td>'+f(z.lon0)+' W</td><td>'+f(z.p1)+' / '+f(z.p2)+'</td><td class="num">'+z.E0.toLocaleString()+' / '+z.N0.toLocaleString()+'</td></tr>'}).join('');
+window.__spcs={ZONES,forward,inverse,parseAngle};sync();
+const qs=new URLSearchParams(location.search),qlat=Number(qs.get('lat')),qlon=Number(qs.get('lon'));if(qs.has('lat')&&qs.has('lon')&&Math.abs(qlat)<=90&&Math.abs(qlon)<=180){$('lat').value=qlat;$('lon').value=qlon;$('dir').value='fwd';sync();convert()}})();
+</script></body></html>

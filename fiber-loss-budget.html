@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiber OSP Loss Budget | Field &amp; Signal</title><meta name="description" content="Fiber optic outside-plant link loss budget calculator: attenuation, splices, connectors, PON splitters, design margin and optics power budget. By Matthew Longoria, M. Eng., EIT."><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="calc.css"><style>.bars{margin:16px 0 4px}.bar{display:flex;align-items:center;gap:10px;font-size:13px;margin:5px 0}.bar span:first-child{width:112px;flex-shrink:0}.bar i{display:block;height:14px;background:#e9c46a;min-width:2px}.bar i.m{background:#9fb8a8}.bar b{font-weight:600;font-variant-numeric:tabular-nums}</style></head><body><a class="skip" href="#main">Skip to calculator</a><div class="wrap"><header class="site-header"><a class="brand" href="index.html">F/S · Field &amp; Signal<small>Matthew Longoria, M. Eng., EIT</small></a><nav aria-label="Navigation"><a href="tools.html#calculators">All calculators</a><a href="Matthew_Longoria_Resume.pdf">Résumé</a><a href="mailto:matthewalongoria@gmail.com">Contact</a></nav></header><main id="main">
+<p class="eyebrow">Fiber / OSP design · Free browser calculator</p><h1>Fiber loss budget.</h1><p class="lead">Check whether a single-mode outside-plant link closes. Sum the fiber, splice, connector and splitter losses, add a design margin, and compare the total with the optics' power budget and receiver overload limit.</p>
+<div class="layout"><form id="form" class="card" novalidate>
+<fieldset><legend>Link</legend><div class="fields">
+<label>Route length<input id="len" type="number" step="any" value="12"></label>
+<label>Units<select id="lu"><option value="1">km</option><option value="1.609344">miles</option><option value="0.0003048">feet</option></select></label>
+<label>Wavelength<select id="wl"><option value="0">1310 nm</option><option value="1">1490 nm</option><option value="2">1550 nm</option></select></label>
+<label>Design basis<select id="basis"><option value="tia">TIA-568.3-D maximums</option><option value="typ">Typical installed values</option><option value="custom">Custom (as entered)</option></select><span class="hint">Fills the four loss values below</span></label>
+</div></fieldset>
+<fieldset><legend>Passive losses</legend><div class="fields">
+<label>Fiber attenuation (dB/km)<input id="att" type="number" step="any"></label>
+<label>Splices (count)<input id="ns" type="number" step="1" value="8"><span class="hint">Reel ends, laterals and closures</span></label>
+<label>Loss per splice (dB)<input id="ls" type="number" step="any"></label>
+<label>Mated connector pairs<input id="nc" type="number" step="1" value="4"></label>
+<label>Loss per connector pair (dB)<input id="lc" type="number" step="any"></label>
+<label>Splitter, stage 1<select id="sp1"></select></label>
+<label>Splitter, stage 2<select id="sp2"></select></label>
+<label>Other losses (dB)<input id="lo" type="number" step="any" value="0"><span class="hint">WDM, patch panels, bend allowance</span></label>
+<label>Design margin (dB)<input id="mg" type="number" step="any" value="3"><span class="hint">Repairs, aging, temperature</span></label>
+</div></fieldset>
+<fieldset><legend>Optics (from datasheets)</legend><div class="fields">
+<label>Tx launch power, min (dBm)<input id="txmin" type="number" step="any" value="1.5"></label>
+<label>Tx launch power, max (dBm)<input id="txmax" type="number" step="any" value="5"></label>
+<label>Rx sensitivity (dBm)<input id="rxs" type="number" step="any" value="-27"></label>
+<label>Rx overload (dBm)<input id="rxo" type="number" step="any" value="-8"></label>
+</div></fieldset>
+<div class="actions"><button type="submit">Check link</button><button type="button" class="secondary" id="ex1">Example: GPON feeder</button><button type="button" class="secondary" id="ex2">Example: 10 km Ethernet (fails)</button></div>
+<div id="errors" role="alert"></div></form>
+<section class="result" aria-live="polite" aria-labelledby="r-title"><p class="eyebrow" id="r-title">Link status</p><div id="out"><p>Enter the link and press Check link.</p></div></section></div>
+<section class="method" aria-labelledby="m-title"><p class="eyebrow">Method</p><h2 id="m-title">Equations and reference values</h2><div class="grid">
+<div><h3>Link loss</h3><p class="eq">Fiber      = L(km) × α(dB/km)
+Splices    = Nₛ × loss per splice
+Connectors = N꜀ × loss per pair
+Link loss  = fiber + splices + connectors
+             + splitters + other
+Design loss = link loss + margin</p></div>
+<div><h3>Power budget</h3><p class="eq">Budget   = Tx(min) − Rx(sensitivity)
+Headroom = Budget − design loss   (≥ 0 to pass)
+Rx(min)  = Tx(min) − design loss
+Rx(max)  = Tx(max) − link loss    (≤ overload)</p><p class="small">If Rx(max) exceeds the overload limit, an in-line attenuator of at least the difference is needed. A short link built with low-loss parts can overload a receiver that a long link would not.</p></div>
+<div><h3>Reference values</h3><div class="scroll"><table><thead><tr><th>Item</th><th class="num">TIA max</th><th class="num">Typical</th></tr></thead><tbody><tr><td>OSP single-mode, dB/km (1310 / 1490 / 1550)</td><td class="num">0.5 / 0.5 / 0.5</td><td class="num">0.35 / 0.27 / 0.25</td></tr><tr><td>Fusion splice, dB</td><td class="num">0.3</td><td class="num">0.1</td></tr><tr><td>Mated connector pair, dB</td><td class="num">0.75</td><td class="num">0.3</td></tr></tbody></table></div><p class="small">Maximums from ANSI/TIA-568.3-D. Typical attenuation reflects ITU-T G.652.D cabled fiber. PLC splitter losses are typical maximums (1×2 4.0 dB through 1×64 21.0 dB). Always use the manufacturer's data.</p></div>
+</div><h3>Calculation steps</h3><pre class="steps" id="steps">Run a check to see each step.</pre></section>
+<p class="disclaimer">Educational and planning use only. Acceptance testing (OTDR traces and bidirectional power-meter loss) governs the installed link. Example optics values are illustrative and are not taken from any specific product. Nothing you enter leaves this page.</p>
+<footer>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT · <a href="tools.html#calculators">More calculators</a></footer></main></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const BASIS={tia:{att:[0.5,0.5,0.5],ls:0.3,lc:0.75},typ:{att:[0.35,0.27,0.25],ls:0.1,lc:0.3}};
+const SPLIT=[['None',0],['1×2',4.0],['1×4',7.3],['1×8',10.7],['1×16',13.9],['1×32',17.3],['1×64',21.0]];
+const WL=['1310 nm','1490 nm','1550 nm'];
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+for(const id of['sp1','sp2'])SPLIT.forEach(([n,l],k)=>{const o=document.createElement('option');o.value=k;o.textContent=k?n+' ('+l.toFixed(1)+' dB)':n;$(id).append(o)});
+function applyBasis(){const b=BASIS[$('basis').value];if(!b)return;$('att').value=b.att[$('wl').value];$('ls').value=b.ls;$('lc').value=b.lc}
+['att','ls','lc'].forEach(id=>$(id).addEventListener('input',()=>{$('basis').value='custom'}));
+$('basis').onchange=applyBasis;$('wl').onchange=applyBasis;
+function num(id,lo,hi,label,errs,int){const el=$(id),v=Number(el.value),bad=el.value.trim()===''||!Number.isFinite(v)||v<lo||v>hi||(int&&!Number.isInteger(v));el.setAttribute('aria-invalid',bad);if(bad)errs.push(label+' must be '+(int?'a whole number ':'')+'between '+lo+' and '+hi+'.');return v}
+function calc(e){if(e)e.preventDefault();document.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));const errs=[];
+const len=num('len',0.001,1e6,'Route length',errs),km=len*Number($('lu').value),att=num('att',0.1,3,'Fiber attenuation',errs),ns=num('ns',0,1000,'Splice count',errs,true),ls=num('ls',0,1.5,'Loss per splice',errs),nc=num('nc',0,100,'Connector pairs',errs,true),lc=num('lc',0,2,'Loss per connector pair',errs),lo=num('lo',0,40,'Other losses',errs),mg=num('mg',0,15,'Design margin',errs),txmin=num('txmin',-30,30,'Tx min',errs),txmax=num('txmax',-30,30,'Tx max',errs),rxs=num('rxs',-60,10,'Rx sensitivity',errs),rxo=num('rxo',-60,30,'Rx overload',errs);
+if(!errs.length&&km>300)errs.push('Route length converts to '+km.toFixed(1)+' km. This calculator covers spans up to 300 km.');
+if(!errs.length&&txmax<txmin)errs.push('Tx max must be at least Tx min.');if(!errs.length&&rxo<=rxs)errs.push('Rx overload must be above Rx sensitivity.');
+$('errors').innerHTML=errs.map(t=>'<p class="msg error">'+t+'</p>').join('');if(errs.length){$('out').innerHTML='<p>Fix the highlighted inputs.</p>';return}
+const s1=SPLIT[$('sp1').value],s2=SPLIT[$('sp2').value],parts=[['Fiber',km*att],['Splices',ns*ls],['Connectors',nc*lc],['Splitters',s1[1]+s2[1]],['Other',lo]],link=parts.reduce((a,p)=>a+p[1],0),design=link+mg,budget=txmin-rxs,head=budget-design,rxMin=txmin-design,rxMax=txmax-link,over=rxMax-rxo,fixed=link-parts[0][1],reach=(budget-mg-fixed)/att;
+const ok=head>=0,badge=ok?(head<1?'<span class="badge warn">Passes, under 1 dB headroom</span>':'<span class="badge ok">Link closes</span>'):'<span class="badge bad">Fails by '+f2(-head)+' dB</span>';
+const scale=Math.max(budget,design,1),bar=(n,v,c)=>'<div class="bar"><span>'+n+'</span><i class="'+(c||'')+'" style="width:'+Math.max(0,v/scale*100*0.55)+'%"></i><b>'+f2(v)+' dB</b></div>';
+$('out').innerHTML='<p>Headroom at '+WL[$('wl').value]+'</p><p class="big">'+(head>=0?'+':'')+f2(head)+' dB</p>'+badge+'<div class="bars" aria-hidden="true">'+parts.filter(p=>p[1]>0).map(p=>bar(p[0],p[1])).join('')+(mg>0?bar('Margin',mg,'m'):'')+'</div><dl><dt>Route length</dt><dd>'+km.toFixed(3)+' km</dd><dt>Link loss</dt><dd>'+f2(link)+' dB</dd><dt>Design loss (with margin)</dt><dd>'+f2(design)+' dB</dd><dt>Optics power budget</dt><dd>'+f2(budget)+' dB</dd><dt>Worst-case Rx power</dt><dd>'+f2(rxMin)+' dBm</dd><dt>Highest Rx power</dt><dd>'+f2(rxMax)+' dBm</dd><dt>Max reach, same hardware</dt><dd>'+(reach>0?reach.toFixed(1)+' km':'none')+'</dd></dl>'+(over>0?'<p class="msg warn">The receiver may overload: highest Rx power is '+f2(over)+' dB above the overload limit. Add an attenuator of at least '+f2(over)+' dB.</p>':'');
+$('steps').textContent=['Length: '+len+' × '+$('lu').selectedOptions[0].textContent+' → '+km.toFixed(3)+' km','Fiber:      '+km.toFixed(3)+' km × '+att+' dB/km = '+f2(parts[0][1])+' dB','Splices:    '+ns+' × '+ls+' dB = '+f2(parts[1][1])+' dB','Connectors: '+nc+' × '+lc+' dB = '+f2(parts[2][1])+' dB','Splitters:  '+s1[0]+' '+s1[1]+' + '+s2[0]+' '+s2[1]+' = '+f2(parts[3][1])+' dB','Other:      '+f2(lo)+' dB','Link loss  = '+f2(link)+' dB','Design loss = '+f2(link)+' + '+f2(mg)+' margin = '+f2(design)+' dB','','Budget   = '+txmin+' − ('+rxs+') = '+f2(budget)+' dB','Headroom = '+f2(budget)+' − '+f2(design)+' = '+f2(head)+' dB → '+(ok?'PASS':'FAIL'),'Rx(min)  = '+txmin+' − '+f2(design)+' = '+f2(rxMin)+' dBm (sensitivity '+rxs+')','Rx(max)  = '+txmax+' − '+f2(link)+' = '+f2(rxMax)+' dBm (overload '+rxo+')','Max reach = ('+f2(budget)+' − '+f2(mg)+' − '+f2(fixed)+') / '+att+' = '+(reach>0?reach.toFixed(2)+' km':'none')].join('\n')}
+function set(o){for(const k in o){if(k==='basis'||k==='wl')continue;$(k).value=o[k]}$('wl').value=o.wl;$('basis').value=o.basis;applyBasis();calc()}
+$('ex1').onclick=()=>set({len:12,lu:'1',wl:'1',basis:'typ',ns:8,nc:4,sp1:'5',sp2:'0',lo:0,mg:3,txmin:1.5,txmax:5,rxs:-27,rxo:-8});
+$('ex2').onclick=()=>set({len:10,lu:'1',wl:'0',basis:'typ',ns:6,nc:2,sp1:'0',sp2:'0',lo:0,mg:2,txmin:-8.2,txmax:0.5,rxs:-14.4,rxo:0.5});
+$('form').addEventListener('submit',calc);$('sp1').value='5';$('wl').value='1';$('basis').value='typ';applyBasis();})();
+</script></body></html>
