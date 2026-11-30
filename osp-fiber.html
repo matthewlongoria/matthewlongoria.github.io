@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OSP &amp; Fiber Network Design | Field &amp; Signal</title>
+  <meta name="description" content="Matthew Longoria, M. Eng., EIT: OSP and fiber network design experience. 300+ miles of backbone and FTTH designed in VETRO, Lode Data and Katapult, with permitting coordination and record drawings.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#123b3a">
+  <meta property="og:title" content="OSP &amp; Fiber Network Design | Matthew Longoria, M. Eng., EIT">
+  <meta property="og:description" content="300+ miles of fiber backbone and FTTH designed in VETRO, Lode Data and Katapult.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fieldandsignal.tech/osp-fiber.html">
+  <link rel="canonical" href="https://fieldandsignal.tech/osp-fiber.html">
+  <style>
+    :root{--ink:#123b3a;--ink-2:#0c2827;--paper:#f6f5ef;--card:#fffefa;--text:#1b2b2a;--muted:#566563;--line:#d6dcd3;--lime:#deee9d;--water:#2b8a91;--water-l:#86cfca;--sand:#e3a44a;--coral:#e0785c;--violet:#8b7fd6;--leaf:#6f8f22;--max:1240px;--pad:48px;--r:18px;--shadow:0 1px 2px rgba(12,40,39,.06),0 12px 32px -18px rgba(12,40,39,.35)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--text);font:17px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+    img{max-width:100%;display:block}
+    a{color:inherit;text-underline-offset:4px}
+    a:focus-visible{outline:3px solid #b8892b;outline-offset:4px}
+    .skip{position:absolute;left:16px;top:-80px;background:var(--lime);color:var(--ink);padding:12px 16px;z-index:50}.skip:focus{top:12px}
+    .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+    .eyebrow::before{content:"";width:22px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--water),var(--sand))}
+    h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.025em;line-height:1.1;color:var(--ink)}
+    h2{font-size:clamp(30px,3.4vw,44px)}
+    h3{font-size:21px;letter-spacing:-.01em;line-height:1.25}
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-size:15px;font-weight:650;text-decoration:none;border:1px solid transparent}
+    .btn-primary{background:var(--lime);color:var(--ink)}.btn-primary:hover{background:#eef6c8}
+    .btn-ghost{border-color:currentColor}.btn-ghost:hover{background:rgba(255,255,255,.1)}
+    .btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{background:#1d5250}
+
+    .site-header{position:sticky;top:0;z-index:40;background:rgba(246,245,239,.94);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+    .site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:72px}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+    .monogram{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--ink),var(--water));color:var(--paper);font-size:13px;font-weight:700;letter-spacing:.06em}
+    .brand strong{display:block;font-size:16px;line-height:1.2;white-space:nowrap}
+    .brand small{display:block;font-size:12px;color:var(--muted);white-space:nowrap}
+    .site-nav{display:flex;align-items:center;gap:26px;font-size:15px}
+    .site-nav a{text-decoration:none;white-space:nowrap}.site-nav a:hover{text-decoration:underline}
+    .site-nav .btn{padding:10px 16px;font-size:14px}.site-nav .btn:hover{text-decoration:none}
+
+    .hero{position:relative;color:#fff;background:radial-gradient(900px 420px at 85% 10%,rgba(134,207,202,.18),transparent 60%),linear-gradient(160deg,#0e2236 0%,#0f2d33 55%,#123b3a 100%);overflow:hidden}
+    .hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:center;padding-top:88px;padding-bottom:88px}
+    .hero .eyebrow{color:var(--lime)}.hero .eyebrow::before{background:var(--lime)}
+    .hero h1{color:#fff;font-size:clamp(42px,5.4vw,72px);letter-spacing:-.04em;line-height:1.02;margin:20px 0 22px}
+    .hero h1 em{font-style:normal;color:var(--lime)}
+    .hero .lead{font-size:19px;line-height:1.6;color:#dfe9e3;max-width:580px;margin:0 0 30px}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:14px}
+    .hero figure{margin:0;border-radius:var(--r);overflow:hidden;border:1px solid rgba(255,255,255,.12);background:var(--ink-2)}
+    .hero figcaption{padding:10px 14px;font-size:11.5px;color:#a9bdb5}
+
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:-44px;position:relative}
+    .stat{background:#fff;border-radius:var(--r);padding:24px 24px 22px;box-shadow:var(--shadow);border:1px solid rgba(18,59,58,.08);border-top:4px solid var(--acc)}
+    .stat:nth-child(1){--acc:var(--lime)}.stat:nth-child(2){--acc:var(--water)}.stat:nth-child(3){--acc:var(--sand)}.stat:nth-child(4){--acc:var(--coral)}
+    .stat strong{display:block;font-size:34px;font-weight:650;letter-spacing:-.03em;color:var(--ink);line-height:1.1}
+    .stat span{display:block;font-size:14px;color:var(--muted);margin-top:6px;line-height:1.45}
+
+    .section{padding:96px 0}
+    .section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:48px;align-items:end;margin-bottom:44px}
+    .section-head .eyebrow{margin-bottom:14px}
+    .section-head p{margin:0;color:var(--muted);font-size:18px;max-width:580px}
+
+    .platforms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .platform{background:#fff;border-radius:var(--r);padding:30px 28px;box-shadow:var(--shadow);border:1px solid rgba(18,59,58,.08);position:relative;overflow:hidden}
+    .platform::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--acc)}
+    .platform:nth-child(1){--acc:var(--water)}.platform:nth-child(2){--acc:var(--violet)}.platform:nth-child(3){--acc:var(--sand)}
+    .platform .kind{font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--acc) 80%,#1b2b2a)}
+    .platform h3{font-size:26px;margin:12px 0 12px}
+    .platform p{margin:0;color:#3d4c4a;font-size:16px}
+    .platform ul{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+    .platform li{padding:4px 11px;border-radius:999px;font-size:12.5px;background:color-mix(in srgb,var(--acc) 11%,white);color:color-mix(in srgb,var(--acc) 75%,#1b2b2a)}
+    .also{margin-top:22px;font-size:15px;color:var(--muted)}
+    .also strong{color:var(--ink)}
+
+    .flow-band{background:linear-gradient(180deg,#fffefa 0%,#eef5f1 100%)}
+    .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:step;position:relative}
+    .flow::before{content:"";position:absolute;left:24px;right:24px;top:23px;height:3px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--water) 0 14px,transparent 14px 22px)}
+    .step{position:relative;padding:0 22px 0 0}
+    .step .dot{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--lime);font:600 14px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;box-shadow:0 0 0 6px #f3f7f2;position:relative}
+    .step h3{margin:22px 0 6px}
+    .step .tool{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--water);margin-bottom:10px}
+    .step p{margin:0;color:#3d4c4a;font-size:15.5px;line-height:1.6}
+
+    .roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .role{background:#fff;border-radius:var(--r);padding:28px 30px;box-shadow:var(--shadow);border:1px solid rgba(18,59,58,.08)}
+    .role .when{font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:#7a6320}
+    .role h3{margin:12px 0 12px}
+    .role ul{margin:0;padding-left:20px;color:#3d4c4a;font-size:16px}
+    .role li+li{margin-top:8px}
+    .note{margin-top:22px;font-size:14px;color:var(--muted)}
+
+    .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .tool-card{display:block;background:var(--ink);color:#fff;border-radius:var(--r);padding:28px 30px;text-decoration:none;box-shadow:var(--shadow);transition:transform .15s}
+    .tool-card:hover{transform:translateY(-3px)}
+    .tool-card .kind{font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)}
+    .tool-card h3{color:#fff;margin:12px 0 8px}
+    .tool-card p{margin:0 0 14px;color:#c3d3cc;font-size:15.5px}
+    .tool-card .go{font-weight:650;color:var(--lime);font-size:15px}
+
+    .cta{margin-top:96px;padding:52px 56px;border-radius:24px;background:linear-gradient(120deg,#eef6cf 0%,#dff0ec 55%,#d6ebf0 100%);box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1.3fr) auto;gap:32px;align-items:center}
+    .cta p{margin:10px 0 0;color:var(--muted)}
+    .cta .actions{display:flex;flex-wrap:wrap;gap:12px}
+    .cta .btn-ghost{color:var(--ink)}.cta .btn-ghost:hover{background:rgba(255,255,255,.55)}
+
+    footer{border-top:1px solid var(--line);margin-top:96px}
+    footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;padding-top:28px;padding-bottom:36px;font-size:13px;color:var(--muted)}
+    footer nav{display:flex;flex-wrap:wrap;gap:20px}
+    footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+
+    @media (max-width:1000px){
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .platforms{grid-template-columns:1fr}
+      .flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 0}
+      .flow::before{display:none}
+    }
+    @media (max-width:860px){
+      :root{--pad:24px}
+      .site-nav a:not(.btn){display:none}
+      .hero .wrap{grid-template-columns:1fr;padding-top:64px;padding-bottom:80px}
+      .section{padding:72px 0}
+      .section-head{grid-template-columns:1fr;gap:16px}
+      .roles,.tools{grid-template-columns:1fr}
+      .cta{grid-template-columns:1fr;padding:34px 26px;margin-top:72px}
+    }
+    @media (max-width:560px){
+      :root{--pad:16px}
+      body{font-size:16px}
+      .brand small{display:none}
+      .hero h1{font-size:42px}
+      .stats{grid-template-columns:1fr 1fr;gap:12px}
+      .stat{padding:18px 16px}
+      .stat strong{font-size:26px}
+      .flow{grid-template-columns:1fr}
+      .step{padding:0}
+      .role,.platform,.tool-card{padding:24px 22px}
+    }
+    @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Field &amp; Signal home"><span class="monogram" aria-hidden="true">F/S</span><span><strong>Field &amp; Signal</strong><small>Matthew Longoria, M. Eng., EIT</small></span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html#experience">Experience</a>
+      <a href="#platforms">Platforms</a>
+      <a href="#workflow">Workflow</a>
+      <a href="mailto:matthewalongoria@gmail.com?subject=OSP%20%2F%20fiber%20design%20opportunity">Contact</a>
+      <a class="btn btn-dark" href="Matthew_Longoria_Resume.pdf">Résumé <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">Practice area 04 · OSP &amp; fiber networks</div>
+        <h1 id="hero-title">Fiber routes, designed <em>to be built.</em></h1>
+        <p class="lead">About two and a half years of outside-plant fiber design: more than 300 miles of backbone and FTTH networks in Indiana and Ohio, designed in VETRO, Lode Data and Katapult and coordinated through permitting to constructible drawings.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="Matthew_Longoria_Resume.pdf">View my résumé <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-ghost" href="fiber-route-map.html">Open the fiber route map</a>
+        </div>
+      </div>
+      <figure>
+        <img src="area-osp.svg" alt="Illustration for the OSP and fiber networks practice area" width="800" height="560">
+        <figcaption>Original illustration. Not a client design.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="stats" aria-label="At a glance">
+      <div class="stat"><strong>300+ mi</strong><span>Fiber backbone and FTTH designed</span></div>
+      <div class="stat"><strong>100,000+ ft</strong><span>Of path designed in VETRO and Katapult</span></div>
+      <div class="stat"><strong>3 platforms</strong><span>VETRO, Lode Data and Katapult in production work</span></div>
+      <div class="stat"><strong>2.5 years</strong><span>Dedicated fiber and OSP design, all remote</span></div>
+    </div>
+  </div>
+
+  <section class="section" id="platforms" aria-labelledby="plat-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div><div class="eyebrow">Design platforms</div><h2 id="plat-title">The tools I design fiber in.</h2></div>
+        <p>I’ve done production design work in all three, so I can join a team that runs any of them and be useful in the first week instead of the first month.</p>
+      </div>
+      <div class="platforms">
+        <article class="platform">
+          <span class="kind">Fiber network design</span>
+          <h3>VETRO</h3>
+          <p>Backbone and FTTH network design in VETRO FiberMap for networks in Indiana and Ohio.</p>
+          <ul><li>Backbone</li><li>FTTH</li><li>Network layout</li></ul>
+        </article>
+        <article class="platform">
+          <span class="kind">Fiber network design</span>
+          <h3>Lode Data</h3>
+          <p>Extensive fiber network design work in Lode Data, taking layouts through design and revisions to deliverables.</p>
+          <ul><li>Fiber design</li><li>Revisions</li><li>Deliverables</li></ul>
+        </article>
+        <article class="platform">
+          <span class="kind">Route &amp; pole data</span>
+          <h3>Katapult</h3>
+          <p>Route design in Katapult on field-collected pole and route data, coordinating with field crews so the path on paper matches what’s in the field.</p>
+          <ul><li>Route design</li><li>Pole data</li><li>Field coordination</li></ul>
+        </article>
+      </div>
+      <p class="also"><strong>Alongside them:</strong> ArcGIS Pro and ArcGIS Online (templates and troubleshooting for design teams), CAD for route site plans and record drawings, QGIS and Bluebeam.</p>
+    </div>
+  </section>
+
+  <section class="section flow-band" id="workflow" aria-labelledby="flow-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div><div class="eyebrow">How I work</div><h2 id="flow-title">How a route becomes a buildable design.</h2></div>
+        <p>A fiber design is only finished when a crew can build it and the permitting authority signs off. My civil and GIS background helps with the parts that sit between the two.</p>
+      </div>
+      <div class="flow">
+        <div class="step"><span class="dot">01</span><h3>Route</h3><span class="tool">Katapult · GIS</span><p>Lay out the path on field pole and route data, and check it against right-of-way, easements and existing utilities.</p></div>
+        <div class="step"><span class="dot">02</span><h3>Fiber design</h3><span class="tool">VETRO · Lode Data</span><p>Design the backbone or FTTH network on that route: cables, fiber counts and the build-out to each service area.</p></div>
+        <div class="step"><span class="dot">03</span><h3>Permits &amp; coordination</h3><span class="tool">Jurisdictions · Field · PMs</span><p>Work with permitting authorities, field crews and project managers so the design stays constructible and on schedule.</p></div>
+        <div class="step"><span class="dot">04</span><h3>Drawings &amp; records</h3><span class="tool">CAD · ArcGIS</span><p>Produce route drawings, track revisions and close out with record drawings that match what was built.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="roles" aria-labelledby="roles-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div><div class="eyebrow">Experience</div><h2 id="roles-title">Where the work happened.</h2></div>
+        <p>Both roles were remote. Employer and client names are on my résumé.</p>
+      </div>
+      <div class="roles">
+        <article class="role">
+          <span class="when">Design Engineer · Nov 2024 – present</span>
+          <h3>Backbone &amp; FTTH design</h3>
+          <ul>
+            <li>Designed and drafted backbone and FTTH networks spanning 200+ miles in Indiana and backbone networks spanning 100+ miles in Ohio.</li>
+            <li>Prepared fiber and route designs in VETRO and Katapult covering more than 100,000 feet of path.</li>
+            <li>Coordinated with field, permitting and project management teams to keep designs constructible.</li>
+            <li>Supported ArcGIS troubleshooting and built ArcGIS Online templates for the design team.</li>
+          </ul>
+        </article>
+        <article class="role">
+          <span class="when">Design Engineer · Aug 2021 – Jul 2022</span>
+          <h3>Fiber &amp; coax route design</h3>
+          <ul>
+            <li>Designed fiber and coaxial route site plans in CAD and GIS.</li>
+            <li>Updated designs and organized drawing revisions and record drawings.</li>
+          </ul>
+        </article>
+      </div>
+      <p class="note">No employer or client designs, drawings or data are published on this site.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" aria-labelledby="tools-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div><div class="eyebrow">Independent tools</div><h2 id="tools-title">Fiber tools I built.</h2></div>
+        <p>Free browser tools built on my own time with synthetic data. They show how I think about a design, not any client’s network.</p>
+      </div>
+      <div class="tools">
+        <a class="tool-card" href="fiber-loss-budget.html"><span class="kind">Calculator</span><h3>Fiber loss budget</h3><p>Check whether a single-mode OSP link closes: fiber, splice, connector and PON splitter losses against the optics’ power budget.</p><span class="go">Open the calculator →</span></a>
+        <a class="tool-card" href="fiber-route-map.html"><span class="kind">Web map · Synthetic data</span><h3>Fiber route web map</h3><p>A Leaflet and GeoJSON map of a synthetic FTTH network with measured route quantities.</p><span class="go">Open the map →</span></a>
+      </div>
+
+      <div class="cta">
+        <div><h2>Need a fiber designer who knows the civil side?</h2><p>I’m looking for remote OSP, fiber design and GIS roles. Email is the fastest way to reach me.</p></div>
+        <div class="actions">
+          <a class="btn btn-dark" href="mailto:matthewalongoria@gmail.com?subject=OSP%20%2F%20fiber%20design%20opportunity">Email me <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-ghost" href="https://www.linkedin.com/in/matt-l-4a1b1336a/" rel="me">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT</span>
+    <nav aria-label="Footer"><a href="index.html">Home</a><a href="tools.html">Engineering tools</a><a href="gis-credential.html">GIS background</a><a href="Matthew_Longoria_Resume.pdf">Résumé</a></nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -15,7 +15,7 @@
   <link rel="canonical" href="https://fieldandsignal.tech/">
   <link rel="preload" as="image" href="river-landscape-v2.jpg">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Person","name":"Matthew Longoria","honorificSuffix":"M. Eng., EIT","jobTitle":"Civil Engineer (EIT)","url":"https://fieldandsignal.tech/","address":{"@type":"PostalAddress","addressLocality":"Arlington","addressRegion":"TX","addressCountry":"US"},"alumniOf":[{"@type":"CollegeOrUniversity","name":"Texas A&M University"},{"@type":"CollegeOrUniversity","name":"The University of Texas at Arlington"}],"knowsAbout":["Water resources engineering","Drainage design","HEC-RAS","Site grading","GIS","ArcGIS Pro","OSP fiber design"],"sameAs":["https://www.linkedin.com/in/matt-l-4a1b1336a/","https://github.com/matthewlongoria"]}
+  {"@context":"https://schema.org","@type":"Person","name":"Matthew Longoria","honorificSuffix":"M. Eng., EIT","jobTitle":"Civil Engineer (EIT)","url":"https://fieldandsignal.tech/","address":{"@type":"PostalAddress","addressLocality":"Arlington","addressRegion":"TX","addressCountry":"US"},"alumniOf":[{"@type":"CollegeOrUniversity","name":"Texas A&M University"},{"@type":"CollegeOrUniversity","name":"The University of Texas at Arlington"}],"knowsAbout":["Water resources engineering","Drainage design","HEC-RAS","Site grading","GIS","ArcGIS Pro","OSP fiber design","FTTH network design","VETRO FiberMap","Lode Data","Katapult"],"sameAs":["https://www.linkedin.com/in/matt-l-4a1b1336a/","https://github.com/matthewlongoria"]}
   </script>
   <style>
     :root{--ink:#123b3a;--ink-2:#0c2827;--paper:#f6f5ef;--card:#fffefa;--text:#1b2b2a;--muted:#566563;--line:#d6dcd3;--lime:#deee9d;--amber:#e3a44a;--max:1240px;--pad:48px}
@@ -206,7 +206,7 @@
     .ai{background:radial-gradient(1200px 500px at 85% 0%,rgba(134,207,202,.16),transparent 60%),linear-gradient(160deg,#0e2236 0%,#0f2d33 55%,#123b3a 100%)}
     .ai-list{border-top:0;gap:16px}
     .ai-list article,.ai-list article:nth-child(even){padding:26px 26px 28px;border:1px solid rgba(255,255,255,.1);border-left:1px solid rgba(255,255,255,.1);border-radius:var(--r);background:rgba(255,255,255,.04)}
-    .ai-list article:nth-child(1){--acc:var(--water-l)}.ai-list article:nth-child(2){--acc:var(--violet)}.ai-list article:nth-child(3){--acc:var(--sand)}.ai-list article:nth-child(4){--acc:var(--lime)}
+    .ai-list article:nth-child(1){--acc:var(--water-l)}.ai-list article:nth-child(2){--acc:var(--violet)}.ai-list article:nth-child(3){--acc:var(--sand)}.ai-list article:nth-child(4){--acc:var(--lime)}.ai-list article:nth-child(5){--acc:var(--coral)}.ai-list article:nth-child(6){--acc:var(--water-l)}
     .ai-list h3::before{content:"";display:block;width:28px;height:4px;border-radius:4px;background:var(--acc);margin-bottom:14px}
     .ai .tag{background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);color:#e8f0ec}
     .spec{border-radius:var(--r);overflow:hidden;background:rgba(222,238,157,.05)}
@@ -282,6 +282,7 @@
     <nav class="site-nav" aria-label="Main navigation">
       <a class="nav-opt" href="#practice">Practice areas</a>
       <a href="#experience">Experience</a>
+      <a class="nav-opt" href="osp-fiber.html">OSP &amp; fiber</a>
       <a href="#ai">AI &amp; hardware</a>
       <a href="#projects">Work</a>
       <a class="nav-opt" href="#credentials">Credentials</a>
@@ -306,7 +307,7 @@
       <div class="hero-meta" aria-label="At a glance">
         <div><strong>5+ years</strong><span>Professional civil, GIS and telecom engineering</span></div>
         <div><strong>300+ mi</strong><span>Fiber backbone and FTTH designed in Indiana and Ohio</span></div>
-        <div><strong>5 AI models</strong><span>Run locally on a workstation I built</span></div>
+        <div><strong>RTX 5080</strong><span>Self-built workstation running 5 local AI models</span></div>
         <div><strong>Texas EIT</strong><span>Engineer-in-Training, active</span></div>
       </div>
     </div>
@@ -338,11 +339,11 @@
             <p>Transmission GIS maintenance and QA/QC, ArcGIS Pro and ArcGIS Online, data imports and cartography.</p>
             <span class="where">ArcGIS Pro · ArcGIS Online · QGIS</span><span class="go">See my GIS background →</span></div>
         </a>
-        <a class="area" href="#experience">
+        <a class="area" href="osp-fiber.html">
           <img src="area-osp.svg" alt="" width="800" height="560" loading="lazy">
           <div class="area-body"><span class="num">04</span><h3>OSP &amp; fiber networks</h3>
-            <p>Backbone and FTTH route design in Vetro Fiber and Katapult, with permitting coordination across jurisdictions.</p>
-            <span class="where">Vetro Fiber · Katapult · Permitting</span><span class="go">See my experience →</span></div>
+            <p>300+ miles of backbone and FTTH design in VETRO, Lode Data and Katapult, with permitting coordination across jurisdictions.</p>
+            <span class="where">VETRO · Lode Data · Katapult</span><span class="go">See my OSP work →</span></div>
         </a>
       </div>
     </div>
@@ -372,8 +373,8 @@
         </article>
         <article class="skill">
           <div class="skill-head"><span class="num">04</span><h3>OSP &amp; fiber network design</h3></div>
-          <div><p>Designed more than 300 miles of fiber backbone and FTTH networks in Indiana and Ohio, with fiber design in Vetro Fiber and route design in Katapult on projects exceeding 100,000 feet of path. Coordinated with permitting authorities, field crews and project managers, and produced fiber and coax route designs and record drawings in CAD and GIS.</p>
-          <div class="tags"><span class="tag">Vetro Fiber</span><span class="tag">Katapult</span><span class="tag">Backbone / FTTH</span><span class="tag">Permitting</span><span class="tag">Record drawings</span></div></div>
+          <div><p>Designed more than 300 miles of fiber backbone and FTTH networks in Indiana and Ohio, with fiber design in VETRO and Lode Data and route design in Katapult on projects exceeding 100,000 feet of path. Coordinated with permitting authorities, field crews and project managers, and produced fiber and coax route designs and record drawings in CAD and GIS. <a href="osp-fiber.html">More on my OSP work</a>.</p>
+          <div class="tags"><span class="tag">VETRO</span><span class="tag">Lode Data</span><span class="tag">Katapult</span><span class="tag">Backbone / FTTH</span><span class="tag">Permitting</span><span class="tag">Record drawings</span></div></div>
         </article>
         <article class="skill">
           <div class="skill-head"><span class="num">05</span><h3>Software &amp; automation</h3></div>
@@ -393,30 +394,35 @@
     <div class="wrap">
       <div class="section-head">
         <div><div class="eyebrow">AI fluency · Hardware</div><h2 id="ai-title">I build with AI, on a machine I built.</h2></div>
-        <p>I built and configured my own workstation for local AI and engineering software, and I use AI tools every day for coding, research and automation. I treat model output like a first draft from a junior engineer: fast and useful, and always checked before it ships.</p>
+        <p>I built and configured my own workstation around an NVIDIA RTX 5080 for local AI and engineering software, and I use AI tools every day for coding, research and automation. I treat model output like a first draft from a junior engineer: fast and useful, and always checked before it ships.</p>
       </div>
       <div class="ai-grid">
         <div class="ai-list">
-          <article><h3>Local models on my own GPU</h3><p>Five open-weight models run through Ollama: a fast 9B model for quick tasks, 12B–27B models for harder reasoning and image input, and an embedding model for document retrieval experiments. No per-token costs, and private data stays on the machine.</p>
-            <div class="tags"><span class="tag">Ollama</span><span class="tag">Qwen</span><span class="tag">Gemma</span><span class="tag">GPT-OSS</span><span class="tag">Embeddings</span></div></article>
+          <article><h3>Local models on an RTX 5080</h3><p>Five open-weight models run through Ollama on the RTX 5080’s 16 GB of VRAM: a fast 9B model for quick tasks, 12B–27B models for harder reasoning and image input, and an embedding model for document retrieval experiments. No per-token costs, and private data stays on the machine.</p>
+            <div class="tags"><span class="tag">RTX 5080</span><span class="tag">Ollama</span><span class="tag">Qwen</span><span class="tag">Gemma</span><span class="tag">GPT-OSS</span><span class="tag">Embeddings</span></div></article>
           <article><h3>AI-assisted development</h3><p>I work with Claude Code, GitHub Copilot, OpenAI Codex and Gemini CLI to write, refactor and test code, and I review and test what they produce. The review tools and demos on this site were built that way.</p>
             <div class="tags"><span class="tag">Claude Code</span><span class="tag">GitHub Copilot</span><span class="tag">Codex</span><span class="tag">Gemini CLI</span></div></article>
           <article><h3>Applied AI in my own software</h3><p><a href="kiwami-reader.html">Kiwami Reader</a> runs faster-whisper speech recognition locally to caption Japanese game audio as it plays. I’m building a local assistant on the same stack for research and project notes.</p>
             <div class="tags"><span class="tag">faster-whisper</span><span class="tag">Python</span><span class="tag">PySide6</span></div></article>
           <article><h3>The plumbing behind it</h3><p>Open WebUI and Cherry Studio as front ends, Docker containers, and a WSL2 Ubuntu environment with CUDA and PyTorch for GPU work.</p>
             <div class="tags"><span class="tag">Docker</span><span class="tag">WSL2 / Ubuntu</span><span class="tag">CUDA</span><span class="tag">PyTorch</span><span class="tag">Open WebUI</span></div></article>
+          <article><h3>Engineering on the same machine</h3><p>Civil 3D surfaces, ArcGIS Pro 3D scenes and QGIS projects run on the same workstation, so one GPU handles both heavy 3D views and model inference without switching machines.</p>
+            <div class="tags"><span class="tag">Civil 3D</span><span class="tag">ArcGIS Pro</span><span class="tag">QGIS</span><span class="tag">CUDA</span></div></article>
+          <article><h3>Automation for CAD &amp; GIS</h3><p>Python and ArcPy scripts take repetitive steps out of CAD and GIS work, and browser tools handle checks like <a href="fiber-loss-budget.html">fiber loss budgets</a> and <a href="tools.html#calculators">drainage capacity</a>. AI speeds up the writing; I check the engineering.</p>
+            <div class="tags"><span class="tag">Python / ArcPy</span><span class="tag">JavaScript</span><span class="tag">Git / GitHub</span></div></article>
         </div>
         <aside class="spec" aria-label="Workstation specification">
           <div class="spec-head"><span>WORKSTATION SPEC</span><span>SHEET 1 OF 1</span></div>
           <h3>Self-built AI &amp; engineering workstation</h3>
           <dl>
             <div><dt>Processor</dt><dd>Intel Core i9-13900K<small>24 cores · 32 threads</small></dd></div>
-            <div><dt>Graphics</dt><dd>NVIDIA GeForce RTX 5070 Ti<small>16 GB VRAM · CUDA</small></dd></div>
+            <div><dt>Graphics</dt><dd>NVIDIA GeForce RTX 5080<small>16 GB GDDR7 · Blackwell · 10,752 CUDA cores</small></dd></div>
             <div><dt>Memory</dt><dd>64 GB DDR5-6000</dd></div>
             <div><dt>Storage</dt><dd>6.4 TB NVMe</dd></div>
             <div><dt>Operating system</dt><dd>Windows 11 (64-bit)<small>WSL2 · Ubuntu 24.04</small></dd></div>
             <div><dt>AI stack</dt><dd>Ollama · Open WebUI · Docker<small>5 local models installed</small></dd></div>
             <div><dt>Engineering</dt><dd>Civil 3D · ArcGIS Pro · QGIS</dd></div>
+            <div><dt>Development</dt><dd>Python · ArcPy · JavaScript<small>Git / GitHub · Claude Code</small></dd></div>
           </dl>
           <div class="spec-foot"><span>BUILT &amp; CONFIGURED BY</span><strong>Matthew Longoria, M. Eng., EIT</strong></div>
         </aside>
@@ -479,7 +485,7 @@
       </div>
       <div class="software">
         <div class="eyebrow">Software I work in</div>
-        <div class="chips"><span>HEC-RAS</span><span>Bentley OpenRoads Designer</span><span>MicroStation</span><span>Autodesk Civil 3D</span><span>ArcGIS Pro</span><span>ArcGIS Online</span><span>QGIS</span><span>Vetro Fiber</span><span>Katapult</span><span>Bluebeam</span><span>Python / ArcPy</span></div>
+        <div class="chips"><span>HEC-RAS</span><span>Bentley OpenRoads Designer</span><span>MicroStation</span><span>Autodesk Civil 3D</span><span>ArcGIS Pro</span><span>ArcGIS Online</span><span>QGIS</span><span>VETRO</span><span>Lode Data</span><span>Katapult</span><span>Bluebeam</span><span>Python / ArcPy</span></div>
       </div>
     </div>
   </section>
@@ -509,7 +515,7 @@
 <footer>
   <div class="wrap">
     <span>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT</span>
-    <nav aria-label="Footer"><a href="tools.html">Engineering tools</a><a href="drainage-gis-study.html">Drainage &amp; GIS study</a><a href="gis-credential.html">GIS background</a><a href="Matthew_Longoria_Resume.pdf">Résumé</a><a href="#top">Back to top ↑</a></nav>
+    <nav aria-label="Footer"><a href="osp-fiber.html">OSP &amp; fiber</a><a href="tools.html">Engineering tools</a><a href="drainage-gis-study.html">Drainage &amp; GIS study</a><a href="gis-credential.html">GIS background</a><a href="Matthew_Longoria_Resume.pdf">Résumé</a><a href="#top">Back to top ↑</a></nav>
   </div>
 </footer>
 </body>
