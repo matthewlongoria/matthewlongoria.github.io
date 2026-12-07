@@ -97,6 +97,16 @@
     .skill p a{color:var(--ink);font-weight:600}
     .skill .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
     .tag{display:inline-block;padding:3px 9px;border:1px solid var(--line);background:var(--paper);font-size:12.5px;color:var(--muted)}
+    .timeline{margin-top:56px}
+    .timeline h3{font-size:22px;margin:10px 0 18px}
+    .roles{list-style:none;margin:0;padding:0;background:#fff;border:1px solid rgba(18,59,58,.08);border-radius:18px;box-shadow:0 1px 2px rgba(12,40,39,.06),0 12px 32px -18px rgba(12,40,39,.35);overflow:hidden}
+    .roles li{display:grid;grid-template-columns:170px minmax(0,1fr) minmax(0,1.5fr);gap:24px;padding:20px 28px;border-top:1px solid var(--line);align-items:baseline}
+    .roles li:first-child{border-top:0}
+    .roles time{font:600 13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#7a6320}
+    .roles strong{display:block;color:var(--ink);font-size:17px}
+    .roles .org{display:block;font-size:14px;color:var(--muted)}
+    .roles p{margin:0;font-size:15px;color:#3d4c4a;line-height:1.55}
+    .roles .now{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#e8f3d0;color:#4d6316;font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.04em;vertical-align:2px}
     .exp-foot{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between;margin-top:36px}
     .exp-foot p{margin:0;max-width:620px;font-size:14px;color:var(--muted)}
 
@@ -137,6 +147,16 @@
     .card h3{margin:12px 0 10px;font-size:24px}
     .card p{margin:0 0 20px;color:var(--muted);font-size:16px}
     .card .go{margin-top:auto;font-size:15px;font-weight:650;color:var(--ink)}
+    .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .facts div{padding:12px 12px 12px 0}
+    .facts div+div{padding-left:12px;border-left:1px solid var(--line)}
+    .facts dt{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+    .facts dd{margin:4px 0 0;font-size:14px;line-height:1.4;color:var(--ink);font-weight:600}
+    .avail{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0 0;padding:0;list-style:none;font-size:14px;color:#c8d6cf}
+    .avail li{display:inline-flex;align-items:center;gap:8px}
+    .avail li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime)}
+    .contact .reach{margin:16px 0 0;font-size:15px;color:var(--text)}
+    .contact .reach a{font-weight:650;color:var(--ink)}
     .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border:1px solid var(--line);background:var(--card)}
     .more a{display:block;padding:22px 24px;text-decoration:none}
     .more a+a{border-left:1px solid var(--line)}
@@ -250,6 +270,7 @@
       .section-head,.about{grid-template-columns:1fr;gap:18px}
       .skill{grid-template-columns:1fr;gap:14px;padding:28px 0}
       .work{grid-template-columns:1fr}
+      .roles li{grid-template-columns:1fr;gap:4px;padding:18px 20px}
       .ai-grid{grid-template-columns:1fr}
       .more{grid-template-columns:1fr}
       .contact{grid-template-columns:1fr;padding:36px 28px;margin-top:80px}
@@ -268,6 +289,9 @@
       .spec dl div{grid-template-columns:1fr;gap:2px}
       .area{min-height:520px}
       .cred-grid{grid-template-columns:1fr}
+      .facts{grid-template-columns:1fr}
+      .facts div,.facts div+div{padding:10px 0;border-left:0}
+      .facts div+div{border-top:1px solid var(--line)}
       .image-note{position:static;display:block;padding:8px 0 0;text-align:right}
     }
     @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -303,6 +327,11 @@
           <a class="btn btn-primary" href="Matthew_Longoria_Resume.pdf">View my résumé <span class="arrow" aria-hidden="true">↗</span></a>
           <a class="btn btn-ghost" href="#contact">Get in touch</a>
         </div>
+        <ul class="avail" aria-label="Availability">
+          <li>Open to remote roles across the US</li>
+          <li>Available to start now</li>
+          <li>Civil · OSP fiber · GIS</li>
+        </ul>
       </div>
       <div class="hero-meta" aria-label="At a glance">
         <div><strong>5+ years</strong><span>Professional civil, GIS and telecom engineering</span></div>
@@ -382,6 +411,18 @@
           <div class="tags"><span class="tag">Python / ArcPy</span><span class="tag">JavaScript</span><span class="tag">Git / GitHub</span><span class="tag">Local AI tools</span></div></div>
         </article>
       </div>
+      <div class="timeline">
+        <div class="eyebrow">Career timeline</div>
+        <h3>Where I’ve done the work.</h3>
+        <ol class="roles" reversed>
+          <li><time>Nov 2024 – present</time><div><strong>OSP Design Engineer<span class="now">Current</span></strong><span class="org">Aquila Corporation · Remote</span></div><p>200+ miles of backbone and FTTH plus 100+ miles of backbone in Ohio. Fiber design in VETRO, route design in Katapult, ArcGIS Online templates for the design team.</p></li>
+          <li><time>Nov 2023 – Oct 2024</time><div><strong>EIT</strong><span class="org">FSC Engineers · Remote</span></div><p>Grading, drainage and site-civil design for drilling pads in Bentley OpenRoads; plan-and-profile sheets for subdivisions.</p></li>
+          <li><time>May 2023 – Nov 2023</time><div><strong>Civil Engineering Associate</strong><span class="org">Patterson &amp; Dewar Engineers · Remote</span></div><p>SPCC plans and SWPPPs for utility clients in four states, site civil plans for substations and transmission lines, GIS support.</p></li>
+          <li><time>May 2022 – May 2023</time><div><strong>GIS Analyst (contract)</strong><span class="org">Collabra for Oncor · Fort Worth, hybrid</span></div><p>Maintained the transmission GIS: QA/QC of new-build data, system upgrade testing, external data imports, easement records and cartography.</p></li>
+          <li><time>2021 – 2022</time><div><strong>Design Engineer</strong><span class="org">CCI Systems · Remote</span></div><p>Fiber and coax route designs in CAD and GIS, design revisions and record drawings.</p></li>
+          <li><time>Jan 2019 – Feb 2020</time><div><strong>Civil EIT</strong><span class="org">HDR · Dallas</span></div><p>H&amp;H and stormwater modeling, FEMA flood mapping, cost estimates and reports for TxDOT, railroad drainage and NRCS dam rehabilitation projects.</p></li>
+        </ol>
+      </div>
       <div class="exp-foot">
         <p>No employer or client deliverables are published on this site. The portfolio studies below use synthetic data.</p>
         <a class="btn btn-dark" href="Matthew_Longoria_Resume.pdf">Download résumé (PDF) <span class="arrow" aria-hidden="true">↗</span></a>
@@ -440,22 +481,26 @@
         <a class="card" href="civil-site-model.html">
           <figure><img src="work-site.jpg" alt="Screenshot of the interactive 3D site-grading model showing a building pad on sloping terrain" width="1200" height="750" loading="lazy"></figure>
           <div class="card-body"><span class="status">Interactive · Synthetic data</span><h3>3D site-grading model</h3>
-            <p>Compare existing and proposed terrain, change the pad elevation, rotate the view, and export the surface as DXF for Civil 3D.</p><span class="go">Open the model →</span></div>
+            <p>Compare existing and proposed terrain, change the pad elevation, rotate the view, and export the surface as DXF for Civil 3D.</p>
+            <dl class="facts"><div><dt>Output</dt><dd>DXF surface for Civil 3D</dd></div><div><dt>Data</dt><dd>Synthetic terrain</dd></div><div><dt>Runs in</dt><dd>Any browser</dd></div></dl><span class="go">Open the model →</span></div>
         </a>
         <a class="card" href="drainage-gis-study.html">
           <figure><img src="work-drainage.jpg" alt="Synthetic corridor plan with contours, a stream, a road crossing and review callouts" width="1200" height="750" loading="lazy"></figure>
           <div class="card-body"><span class="status">Case study · Synthetic data</span><h3>Drainage &amp; GIS review study</h3>
-            <p>A map gallery, a browser QA check for drainage-line records, and a readiness checklist for spatial data before analysis.</p><span class="go">Read the study →</span></div>
+            <p>A map gallery, a browser QA check for drainage-line records, and a readiness checklist for spatial data before analysis.</p>
+            <dl class="facts"><div><dt>QA check</dt><dd>5 automated rules</dd></div><div><dt>Data</dt><dd>Synthetic corridor</dd></div><div><dt>Output</dt><dd>Maps + checklist</dd></div></dl><span class="go">Read the study →</span></div>
         </a>
         <a class="card" href="tools.html">
           <figure><img src="work-tools.jpg" alt="Conceptual roadway section with pavement layers, crown, existing terrain and a utility envelope" width="1200" height="750" loading="lazy"></figure>
           <div class="card-body"><span class="status">Prototypes · Source private</span><h3>Engineering review tools</h3>
-            <p>15 Civil 3D, OpenRoads and GIS review workflows, from profile grade and cross-slope checks to quantity reconciliation, each with a synthetic sample report.</p><span class="go">Browse the tools →</span></div>
+            <p>15 Civil 3D, OpenRoads and GIS review workflows, from profile grade and cross-slope checks to quantity reconciliation, each with a synthetic sample report.</p>
+            <dl class="facts"><div><dt>Workflows</dt><dd>15</dd></div><div><dt>Platforms</dt><dd>Civil 3D · OpenRoads · GIS</dd></div><div><dt>Samples</dt><dd>CSV templates + reports</dd></div></dl><span class="go">Browse the tools →</span></div>
         </a>
         <a class="card" href="kiwami-reader.html">
           <figure><img src="work-kiwami.jpg" alt="Illustration of a caption overlay showing a Japanese sentence with its romaji and English meaning" width="1200" height="750" loading="lazy"></figure>
           <div class="card-body"><span class="status">Software · Local prototype</span><h3>Kiwami Reader</h3>
-            <p>A Windows app that turns game or microphone audio into live Japanese captions with rōmaji, using local speech recognition in Python.</p><span class="go">See the project →</span></div>
+            <p>A Windows app that turns game or microphone audio into live Japanese captions with rōmaji, using local speech recognition in Python.</p>
+            <dl class="facts"><div><dt>Built with</dt><dd>Python · PySide6</dd></div><div><dt>Speech model</dt><dd>faster-whisper</dd></div><div><dt>Runs</dt><dd>Locally on Windows</dd></div></dl><span class="go">See the project →</span></div>
         </a>
       </div>
       <div class="more" aria-label="More projects">
@@ -501,7 +546,8 @@
         </div>
       </div>
       <div class="contact" id="contact">
-        <div><h2>Let’s talk about your team.</h2><p>Email is the fastest way to reach me. My résumé has the full details.</p></div>
+        <div><h2>Let’s talk about your team.</h2><p>Email is the fastest way to reach me. My résumé has the full details.</p>
+          <p class="reach">Arlington, Texas · Open to remote US roles · Available now<br><a href="mailto:matthewalongoria@gmail.com?subject=Engineering%20opportunity">matthewalongoria@gmail.com</a></p></div>
         <div class="contact-actions">
           <a class="btn btn-dark" href="mailto:matthewalongoria@gmail.com?subject=Engineering%20opportunity">Email me <span class="arrow" aria-hidden="true">↗</span></a>
           <a class="btn btn-ghost" href="https://www.linkedin.com/in/matt-l-4a1b1336a/" rel="me">LinkedIn</a>
@@ -514,7 +560,7 @@
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT</span>
+    <span>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT · Updated December 2026</span>
     <nav aria-label="Footer"><a href="osp-fiber.html">OSP &amp; fiber</a><a href="tools.html">Engineering tools</a><a href="drainage-gis-study.html">Drainage &amp; GIS study</a><a href="gis-credential.html">GIS background</a><a href="Matthew_Longoria_Resume.pdf">Résumé</a><a href="#top">Back to top ↑</a></nav>
   </div>
 </footer>
