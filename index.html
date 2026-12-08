@@ -179,6 +179,10 @@
     .software .eyebrow{margin-bottom:16px}
     .chips{display:flex;flex-wrap:wrap;gap:10px}
     .chips span{padding:8px 14px;border:1px solid rgba(255,255,255,.28);font-size:14px;color:#e6eee9}
+    .sw-groups{display:grid;gap:0;border-top:1px solid rgba(255,255,255,.18)}
+    .sw-group{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+    .sw-group h3{color:#fff;font-size:15px;letter-spacing:0;margin:0}
+    @media (max-width:560px){.sw-group{grid-template-columns:1fr;gap:10px}}
 
     /* About + contact */
     .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:48px;align-items:start}
@@ -524,13 +528,19 @@
       </div>
       <div class="cred-grid">
         <div class="cred"><span class="kicker">M. ENG.</span><h3>Texas A&amp;M University</h3><p>Civil engineering, water resources focus</p></div>
-        <div class="cred"><span class="kicker">GRADUATE CERTIFICATE</span><h3>UT Arlington</h3><p>Geographic Information Systems · <a href="gis-credential.html">Details</a></p></div>
+        <div class="cred"><span class="kicker">GRADUATE CERTIFICATE</span><h3>UT Arlington</h3><p>Geographic Information Systems · 4.0 GPA · <a href="gis-credential.html">Details</a></p></div>
         <div class="cred"><span class="kicker">B.S.</span><h3>Texas A&amp;M University</h3><p>Geophysics, minors in mathematics and geology</p></div>
-        <div class="cred"><span class="kicker">LICENSURE</span><h3>Engineer-in-Training</h3><p>Texas · Active</p></div>
+        <div class="cred"><span class="kicker">LICENSURE</span><h3>Engineer-in-Training</h3><p>Texas Board of Professional Engineers · Active · No. 67963</p></div>
       </div>
       <div class="software">
         <div class="eyebrow">Software I work in</div>
-        <div class="chips"><span>HEC-RAS</span><span>Bentley OpenRoads Designer</span><span>MicroStation</span><span>Autodesk Civil 3D</span><span>ArcGIS Pro</span><span>ArcGIS Online</span><span>QGIS</span><span>VETRO</span><span>Lode Data</span><span>Katapult</span><span>Bluebeam</span><span>Python / ArcPy</span></div>
+        <div class="sw-groups">
+          <div class="sw-group"><h3>Civil &amp; CAD</h3><div class="chips"><span>Bentley OpenRoads Designer</span><span>MicroStation</span><span>Autodesk Civil 3D</span><span>Bluebeam</span></div></div>
+          <div class="sw-group"><h3>Water resources</h3><div class="chips"><span>HEC-RAS</span><span>FEMA flood mapping</span></div></div>
+          <div class="sw-group"><h3>GIS</h3><div class="chips"><span>ArcGIS Pro</span><span>ArcGIS Online</span><span>ArcMap</span><span>QGIS</span><span>Google Earth Pro</span></div></div>
+          <div class="sw-group"><h3>OSP &amp; fiber</h3><div class="chips"><span>VETRO</span><span>Lode Data</span><span>Katapult</span></div></div>
+          <div class="sw-group"><h3>Code &amp; automation</h3><div class="chips"><span>Python / ArcPy</span><span>JavaScript</span><span>Git / GitHub</span></div></div>
+        </div>
       </div>
     </div>
   </section>
