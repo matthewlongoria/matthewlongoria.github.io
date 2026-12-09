@@ -27,23 +27,10 @@ html{background:
   linear-gradient(180deg,#05192d 0%,#03111f 48%,#020b15 100%) fixed;
   background-color:#03111f}
 body{background:transparent!important;color:var(--txt)!important;font-family:"Segoe UI","Frutiger","Myriad Pro",system-ui,-apple-system,Roboto,sans-serif!important;position:relative;isolation:isolate}
-body::before{content:"";position:fixed;inset:-10% 0 0;z-index:-1;pointer-events:none;
-  background:
-    radial-gradient(circle 54px at 8% 82%,rgba(150,230,255,.07) 0,rgba(150,230,255,.05) 72%,rgba(200,245,255,.42) 95%,transparent 100%),
-    radial-gradient(circle 9px at calc(8% - 22px) calc(82% - 26px),rgba(255,255,255,.75),transparent),
-    radial-gradient(circle 26px at 16% 64%,rgba(150,230,255,.06) 0,rgba(200,245,255,.36) 94%,transparent 100%),
-    radial-gradient(circle 80px at 90% 70%,rgba(130,240,200,.06) 0,rgba(130,240,200,.04) 74%,rgba(190,255,230,.34) 96%,transparent 100%),
-    radial-gradient(circle 13px at calc(90% - 34px) calc(70% - 38px),rgba(255,255,255,.6),transparent),
-    radial-gradient(circle 18px at 80% 88%,rgba(150,230,255,.06) 0,rgba(200,245,255,.4) 92%,transparent 100%),
-    radial-gradient(circle 36px at 70% 22%,rgba(150,230,255,.05) 0,rgba(200,245,255,.28) 94%,transparent 100%),
-    radial-gradient(circle 12px at 34% 92%,rgba(150,230,255,.06) 0,rgba(200,245,255,.42) 90%,transparent 100%),
-    radial-gradient(circle 44px at 52% 98%,rgba(150,230,255,.05) 0,rgba(200,245,255,.3) 95%,transparent 100%);
-  animation:aero-float 26s ease-in-out infinite alternate}
-body::after{content:"";position:fixed;left:-20%;right:-20%;top:38%;height:46vh;z-index:-1;pointer-events:none;opacity:.55;
-  background:radial-gradient(60% 50% at 50% 50%,rgba(79,214,255,.16),transparent 70%);
-  border-radius:50%;transform:rotate(-8deg);filter:blur(18px)}
-@keyframes aero-float{from{transform:translateY(0)}to{transform:translateY(-6%)}}
-
+/* night field: original rolling-hills backdrop, fixed behind the page */
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:#03111f url('aero-fields.svg') center bottom/cover no-repeat}
+/* light veil so body text stays readable over the sky and hills */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(2,11,23,.42) 0%,rgba(2,11,23,.22) 45%,rgba(2,11,23,.3) 100%)}
 /* ---------- Type ---------- */
 h1,h2,h3,h4{color:#f2fbff!important;text-shadow:0 0 26px rgba(79,214,255,.28)}
 h1 em,h2 em{font-style:normal;background:linear-gradient(90deg,var(--aq-l),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent!important}
@@ -221,4 +208,3 @@ body:not(.aero-home) main svg:not([fill]):not(.icon),body:not(.aero-home) canvas
 .leaflet-container{border-radius:14px;border:1px solid var(--edge);box-shadow:var(--glass-shadow)}
 
 }
-@media screen and (prefers-reduced-motion:reduce){body::before{animation:none}}
