@@ -31,7 +31,7 @@ function unlock() {
 }
 async function cloudClip(text, voice) {
   const key = voice + text; if (clips.has(key)) return clips.get(key);
-  const pass = store.get('pass', '');
+  const pass = passcode();
   const res = await fetch(BASE + '/speak', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', ...(pass && { 'X-Kaiwa-Passcode': encodeURIComponent(pass) }) }, body: JSON.stringify({ lang: T.lang, text, voice }) });
   if (!res.ok) throw new Error('voice');
   const url = URL.createObjectURL(await res.blob()); clips.set(key, url);
@@ -153,7 +153,7 @@ async function heard(mine, blob) {
 async function api(path, body) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
   try {
-    const res = await fetch(BASE + path, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(store.get('pass', '') && { 'X-Kaiwa-Passcode': encodeURIComponent(store.get('pass', '')) }) }, body: JSON.stringify({ lang: T.lang, ...body }) });
+    const res = await fetch(BASE + path, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(passcode() && { 'X-Kaiwa-Passcode': encodeURIComponent(passcode()) }) }, body: JSON.stringify({ lang: T.lang, ...body }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw Object.assign(new Error(data.message || 'The tutor had a problem. Please try again.'), { code: data.error });
     return data;
@@ -165,9 +165,13 @@ async function api(path, body) {
   } finally { clearTimeout(t); }
 }
 function setBusy(b, text = '') { if (S) S.busy = b; $('mic').disabled = b || !canRecord; $('typing').querySelector('button').disabled = b; $('hints').querySelectorAll('button').forEach(x => x.disabled = b); status(text); }
+// One passcode for all the tutors, remembered in this browser.
+let locked = false;
+function passcode(v) { try { if (v !== undefined) localStorage.setItem('tutors.pass', v); return localStorage.getItem('tutors.pass') || ''; } catch { return ''; } }
+function askPass(text) { $('passWrap').hidden = false; msg('setupError', text); $('pass').focus(); }
 function fail(e) {
   setBusy(false); $('optHands').checked = false;
-  if (e.code === 'passcode') { finish(true); $('passWrap').hidden = false; msg('setupError', e.message); $('pass').focus(); return; }
+  if (e.code === 'passcode' || e.code === 'guesses') { passcode(''); finish(true); askPass(e.message); return; }
   msg('error', e.message);
 }
 
@@ -285,7 +289,8 @@ $('setup').onsubmit = e => {
   e.preventDefault(); msg('setupError', '');
   const sc = SCENES.find(s => s[0] === document.querySelector('[name=scene]:checked').value), scene = sc[0] === 'custom' ? $('custom').value.trim() : sc[3];
   if (!scene) { msg('setupError', 'Describe your scene first.'); $('custom').focus(); return; }
-  if ($('pass').value) { store.set('pass', $('pass').value); $('pass').value = ''; }
+  if (locked && !passcode() && !$('pass').value.trim()) { askPass('Enter the passcode to start talking.'); return; }
+  if ($('pass').value.trim()) { passcode($('pass').value.trim()); $('pass').value = ''; $('passWrap').hidden = true; }
   store.set('level', $('level').value);
   // phones only allow sound and audio processing that begin from a tap, so unlock both here
   const AC = window.AudioContext || window.webkitAudioContext; if (AC && !audioCtx) audioCtx = new AC(); audioCtx?.resume();
@@ -303,7 +308,7 @@ window.tutorSpeak = speak; // used by the letters note and Kaiwa's writing tab
 $('voice').onchange = () => { store.set('voice', $('voice').value); speak(T.sample); };
 $('tryVoice').onclick = () => speak(T.sample);
 $('hearName').onclick = () => speak(T.word);
-fetch(BASE + '/').then(r => r.json()).then(d => { cloud = d.voices === true; loadVoices(); }).catch(() => {});
+fetch(BASE + '/').then(r => r.json()).then(d => { cloud = d.voices === true; loadVoices(); locked = d.passcode === true; $('passWrap').hidden = !locked || Boolean(passcode()); }).catch(() => {});
 addEventListener('click', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
 drawMem();
 $('showMem').onclick = () => { drawMem(); $('setup').hidden = true; $('memory').hidden = false; $('memTitle').focus(); };
