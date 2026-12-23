@@ -78,10 +78,10 @@ function quiz() {
 }
 
 /* ---------- page ---------- */
-const head = el('section', 'card qhead'), post = el('div', 'qpost'), pole = el('div', 'pole'), flag = el('div', 'flag'), nav = el('div', 'chips'), body = el('div', 'qbody'), voice = el('p', 'small');
-flag.style.setProperty('--f', 'url(flag-quebec.svg)'); for (let i = 0; i < 12; i++) { const s = el('i'); s.style.setProperty('--i', i); flag.append(s); } pole.append(flag); post.append(pole); post.setAttribute('aria-hidden', 'true');
+const head = el('section', 'card qhead'), post = el('div', 'qpost'), pole = el('div', 'pole'), nav = el('div', 'chips'), body = el('div', 'qbody'), voice = el('p', 'small');
+pole.dataset.flag = 'flag-quebec.svg'; pole.dataset.ratio = '1.5'; post.append(pole); post.setAttribute('aria-hidden', 'true');
 const text = el('div'); text.append(h('French, the Québec way'), p('The rest of Causette teaches the French of France. This part is for Québec: what people say there, how it sounds, and what the same thing is in France. Tap anything to hear it.'), voice);
-head.append(text, post, nav); box.append(head, body);
+head.append(text, post, nav); box.append(head, body); window.plantFlags?.(head);
 let view = Object.hasOwn(VIEW, U.store.get('qview', '')) ? U.store.get('qview', '') : 'words';
 nav.append(...Object.entries(VIEW).map(([k, [t]]) => { const b = btn(t, () => { view = k; U.store.set('qview', k); draw(); }); b.dataset.v = k; return b; }));
 function draw() { ++now; nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view)); body.replaceChildren(...VIEW[view][1]()); }
