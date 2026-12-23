@@ -61,11 +61,12 @@
     .hero h1 em{font-style:normal;color:var(--lime)}
     .hero .lead{font-size:20px;line-height:1.55;color:#dfe9e3;max-width:560px;margin:0 0 34px}
     .hero-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-    .hero-meta{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.22);margin-top:80px}
+    .hero-meta{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.22);margin-top:80px}
     .hero-meta div{padding:22px 24px 26px 0}
     .hero-meta div+div{padding-left:24px;border-left:1px solid rgba(255,255,255,.22)}
-    .hero-meta strong{display:block;font-size:30px;font-weight:650;letter-spacing:-.03em;color:#fff;line-height:1.1}
+    .hero-meta strong{display:block;font-size:25px;font-weight:650;letter-spacing:-.03em;color:#fff;line-height:1.1}
     .hero-meta span{display:block;font-size:13.5px;color:#c8d6cf;margin-top:6px;line-height:1.4}
+    @media (min-width:901px){.hero-meta div:nth-child(4){border-left:0}.hero-meta div:nth-child(n+4){border-top:1px solid rgba(255,255,255,.22)}}
     /* Hero intro animation: contours draw in, then a fiber route with signal pulses */
     .hero-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
     .hero-fx .contour{fill:none;stroke:rgba(222,238,157,.6);stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;animation:fx-draw 2.6s cubic-bezier(.4,0,.2,1) forwards}
@@ -85,7 +86,7 @@
     @keyframes fx-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
     .hero-copy>*,.hero-meta>div{animation:fx-rise .8s cubic-bezier(.2,.7,.2,1) both}
     .hero-copy>:nth-child(1){animation-delay:.1s}.hero-copy>:nth-child(2){animation-delay:.25s}.hero-copy>:nth-child(3){animation-delay:.45s}.hero-copy>:nth-child(4){animation-delay:.6s}.hero-copy>:nth-child(5){animation-delay:.75s}
-    .hero-meta>div:nth-child(1){animation-delay:.9s}.hero-meta>div:nth-child(2){animation-delay:1s}.hero-meta>div:nth-child(3){animation-delay:1.1s}.hero-meta>div:nth-child(4){animation-delay:1.2s}
+    .hero-meta>div:nth-child(1){animation-delay:.9s}.hero-meta>div:nth-child(2){animation-delay:1s}.hero-meta>div:nth-child(3){animation-delay:1.1s}.hero-meta>div:nth-child(4){animation-delay:1.2s}.hero-meta>div:nth-child(5){animation-delay:1.3s}.hero-meta>div:nth-child(6){animation-delay:1.4s}
     @media (max-width:900px){.hero-fx{opacity:.55}.hero-fx .tag-label{display:none}}
     @media (prefers-reduced-motion:reduce){
       .hero-fx .contour,.hero-fx .route,.hero-fx .route-glow{animation:none;stroke-dashoffset:0}
@@ -296,7 +297,7 @@
       .hero .wrap{padding-top:72px;min-height:0}
       .hero::before{background:linear-gradient(180deg,rgba(9,33,34,.74) 0%,rgba(9,33,34,.86) 55%,rgba(9,33,34,.94) 100%)}
       .hero-meta{grid-template-columns:repeat(2,1fr);margin-top:56px}
-      .hero-meta div:nth-child(3){padding-left:0;border-left:0}
+      .hero-meta div:nth-child(odd){padding-left:0;border-left:0}
       .hero-meta div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.22)}
       .section{padding:80px 0}
       .section-head,.about{grid-template-columns:1fr;gap:18px}
@@ -313,7 +314,7 @@
       .brand small{display:none}
       .hero h1{font-size:46px}
       .hero .lead{font-size:18px}
-      .hero-meta strong{font-size:24px}
+      .hero-meta strong{font-size:19px}
       .hero-meta div{padding:18px 12px 20px 0}
       .hero-meta div+div{padding-left:12px}
       .areas{grid-template-columns:1fr}
@@ -391,7 +392,7 @@
       <div class="hero-copy">
         <div class="eyebrow">Matthew Longoria, M. Eng., EIT · Arlington, Texas</div>
         <h1 id="hero-title">Where land, water &amp; data <em>connect.</em></h1>
-        <p class="lead">Civil engineer with experience in drainage and flood mapping, site design, utility GIS and fiber network design. Looking for remote engineering and GIS roles.</p>
+        <p class="lead">Civil engineer focused on stormwater, drainage and site grading: H&amp;H modeling, flood mapping, cut and fill, and plan-and-profile sheets, backed by GIS and fiber design experience. Looking for remote engineering and GIS roles.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="Matthew_Longoria_Resume.pdf">View my résumé <span class="arrow" aria-hidden="true">↗</span></a>
           <a class="btn btn-ghost" href="#contact">Get in touch</a>
@@ -404,10 +405,12 @@
         </ul>
       </div>
       <div class="hero-meta" aria-label="At a glance">
+        <div><strong>Stormwater &amp; drainage</strong><span>H&amp;H and storm system modeling for TxDOT, railroad and dam rehabilitation projects</span></div>
+        <div><strong>Flood mapping</strong><span>HEC-RAS modeling and FEMA floodplain mapping in Esri GIS</span></div>
+        <div><strong>Cut &amp; fill</strong><span>Pad grading and earthwork in Bentley OpenRoads for energy-sector sites</span></div>
+        <div><strong>Plan &amp; profile</strong><span>Plan-and-profile sheets for subdivision civil design</span></div>
         <div><strong data-count="5" data-suffix="+ years">5+ years</strong><span>Professional civil, GIS and telecom engineering</span></div>
-        <div><strong data-count="300" data-suffix="+ mi">300+ mi</strong><span>Fiber backbone and FTTH designed in Indiana and Ohio</span></div>
-        <div><strong>RTX 5080</strong><span>Self-built workstation running 5 local AI models</span></div>
-        <div><strong>Texas EIT</strong><span>Engineer-in-Training, active</span></div>
+        <div><strong>Texas EIT</strong><span>Engineer-in-Training, active · M. Eng., water resources focus</span></div>
       </div>
     </div>
   </section>
@@ -485,7 +488,7 @@
         <div class="eyebrow">Career timeline</div>
         <h3>Where I’ve done the work.</h3>
         <ol class="roles" reversed>
-          <li><time>Nov 2024 – present</time><div><strong>OSP Design Engineer<span class="now">Current</span></strong><span class="org">Aquila Corporation · Remote</span></div><p>200+ miles of backbone and FTTH plus 100+ miles of backbone in Ohio. Fiber design in VETRO, route design in Katapult, ArcGIS Online templates for the design team.</p></li>
+          <li><time>Nov 2024 –</time><div><strong>OSP Design Engineer</strong><span class="org">Aquila Corporation · Remote</span></div><p>200+ miles of backbone and FTTH plus 100+ miles of backbone in Ohio. Fiber design in VETRO, route design in Katapult, ArcGIS Online templates for the design team.</p></li>
           <li><time>Nov 2023 – Oct 2024</time><div><strong>EIT</strong><span class="org">FSC Engineers · Remote</span></div><p>Grading, drainage and site-civil design for drilling pads in Bentley OpenRoads; plan-and-profile sheets for subdivisions.</p></li>
           <li><time>May 2023 – Nov 2023</time><div><strong>Civil Engineering Associate</strong><span class="org">Patterson &amp; Dewar Engineers · Remote</span></div><p>SPCC plans and SWPPPs for utility clients in four states, site civil plans for substations and transmission lines, GIS support.</p></li>
           <li><time>May 2022 – May 2023</time><div><strong>GIS Analyst (contract)</strong><span class="org">Collabra for Oncor · Fort Worth, hybrid</span></div><p>Maintained the transmission GIS: QA/QC of new-build data, system upgrade testing, external data imports, easement records and cartography.</p></li>
