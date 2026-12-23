@@ -23,7 +23,10 @@ const bottom = () => { $('log').scrollTop = $('log').scrollHeight; };
 /* ---------- voice out ---------- */
 const rank = v => (v.lang.replace('_', '-') === T.locale ? 8 : 0) + (/natural|neural|premium|online/i.test(v.name) ? 4 : /enhanced/i.test(v.name) ? 3 : 0) + (T.near?.includes(v.lang.replace('_', '-')) ? 5 : 0) + (/luciana|francisca|google|siri|kyoko|o-ren|nanami|paulina|dalia|audrey|thomas|denise|henri/i.test(v.name) ? 1 : 0);
 // natural voices (Azure) need the passcode; the basic voice is the best one this device has, and is free
-let cloud = false, locked = false, turnId = 0;
+let cloud = false, locked = false, turnId = 0, langs = [];
+const hasLang = l => langs.includes(l), sameLocale = (v, l) => v.lang.replace('_', '-').toLowerCase() === l.toLowerCase();
+// which accent a second variety, such as Québec French, will be heard in
+const accent = a => cloud && !locked && who() !== 'basic' && hasLang(a.lang) ? 'natural' : voices.some(v => sameLocale(v, a.locale)) ? 'device' : '';
 const who = () => $('voice').value || 'basic', partner = () => T.people[who()];
 const player = new Audio(), clips = new Map(); // one player, unlocked by the first tap, so phones let it speak later
 let unlocked = false, settle = null;
@@ -31,10 +34,10 @@ function unlock() {
   if (unlocked || !cloud || settle) return; unlocked = true;
   player.src = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAAAAA=='; player.play().catch(e => { if (e.name === 'NotAllowedError') unlocked = false; });
 }
-async function cloudClip(text, voice, style) {
-  const key = voice + style + text; if (clips.has(key)) return clips.get(key);
+async function cloudClip(text, voice, style, lang) {
+  const key = lang + voice + style + text; if (clips.has(key)) return clips.get(key);
   const pass = passcode();
-  const res = await fetch(BASE + '/speak', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', ...(pass && { 'X-Kaiwa-Passcode': encodeURIComponent(pass) }) }, body: JSON.stringify({ lang: T.lang, text, voice, style }) });
+  const res = await fetch(BASE + '/speak', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', ...(pass && { 'X-Kaiwa-Passcode': encodeURIComponent(pass) }) }, body: JSON.stringify({ lang, text, voice, style }) });
   if (res.status === 401) { passcode(''); locked = true; loadVoices(); }
   if (!res.ok) { barNote = 'Not answering right now, so you hear the basic voice.'; drawVoice(); throw new Error('voice'); }
   if (barNote) { barNote = ''; drawVoice(); }
@@ -43,10 +46,10 @@ async function cloudClip(text, voice, style) {
   return url;
 }
 // Resolves true when finished, false when interrupted, null when this voice failed and the device voice should step in.
-async function cloudSpeak(text, voice, style) {
+async function cloudSpeak(text, voice, style, lang) {
   hush(); const id = ++turnId;
   try {
-    const url = await cloudClip(text, voice, style); if (id !== turnId) return false;
+    const url = await cloudClip(text, voice, style, lang); if (id !== turnId) return false;
     player.src = url; player.preservesPitch = true; player.playbackRate = player.defaultPlaybackRate = $('optSlow').checked ? 0.82 : 1;
     return await new Promise((done, bad) => {
       settle = done; player.onended = () => done(true); player.onerror = bad;
@@ -89,19 +92,22 @@ function hush() { utter = null; turnId++; synth?.cancel(); player.onended = play
 const TWO = '明日=あした 昨日=きのう 一昨日=おととい 今日=きょう 私=わたし 何時=なんじ 何人=なんにん 何の=なんの 何で=なんで 四=よん 七=なな 九=きゅう 一人=ひとり 二人=ふたり 一つ=ひとつ 二つ=ふたつ 三つ=みっつ 家=いえ 家=うち 上手=じょうず 下手=へた 大人=おとな 一日=いちにち 一日=ついたち 他=ほか 後=あと 市場=いちば 人気=にんき 生=なま 辛い=からい 方=ほう 方=かた 空いて=あいて 空いて=すいて 開く=あく 開く=ひらく 止める=とめる 入って=はいって 行って=いって 三本=さんぼん 三匹=さんびき 来ました=きました'.split(' ').map(x => x.split('='));
 function spoken(text, kana) { if (!kana) return text; const k = kana.replace(/[\s、。]/g, ''); for (const [w, r] of TWO) if (text.includes(w) && k.includes(r)) text = text.replaceAll(w, r); return text; }
 // style: 'letter' for one letter or word, 'phrase' for fixed phrases, nothing for conversation
-async function speak(text, kana, style) {
-  const pick = who(); text = spoken(text, kana);
+// alt: a second variety to speak in, { lang, locale }. Saved phrases remember theirs.
+async function speak(text, kana, style, alt) {
+  if (alt === undefined && T.also && saved().some(x => x.jp === text && x.v === T.also.lang)) alt = T.also;
+  const pick = who(), far = Boolean(alt) && !hasLang(alt.lang); text = spoken(text, kana);
+  if (far) return deviceSpeak(text, alt.locale);
   if (cloud && locked && pick !== 'basic') { hush(); bar.append($('passWrap')); msg('passError', `${partner()} is locked. Enter the passcode, or tap “Use the free voice.”`); bar.scrollIntoView({ block: 'center' }); $('pass').focus({ preventScroll: true }); return false; }
-  if (cloud && !locked && pick !== 'basic') { const said = await cloudSpeak(text, pick, style); if (said !== null) return said; }
-  return deviceSpeak(text);
+  if (cloud && !locked && pick !== 'basic') { const said = await cloudSpeak(text, pick, style, alt ? alt.lang : T.lang); if (said !== null) return said; }
+  return deviceSpeak(text, alt?.locale);
 }
-function deviceSpeak(text) {
+function deviceSpeak(text, locale) {
   return new Promise(done => {
     if (!synth) return done(false);
     hush();
     const u = utter = new SpeechSynthesisUtterance(text);
-    u.lang = T.locale; u.rate = $('optSlow').checked ? 0.8 : 1;
-    const v = voices[0]; if (v) u.voice = v;
+    u.lang = locale || T.locale; u.rate = $('optSlow').checked ? 0.8 : 1;
+    const v = (locale && voices.find(x => sameLocale(x, locale))) || voices[0]; if (v) u.voice = v;
     const guard = setTimeout(() => finish(false), 4000 + text.length * 450);
     const finish = ok => { clearTimeout(guard); done(ok && utter === u); };
     u.onend = () => finish(true); u.onerror = () => finish(false);
@@ -301,7 +307,7 @@ function redo(turn) {
 /* ---------- saved phrases and recap ---------- */
 const saved = () => store.get('saved', []);
 function saveBtn(l) {
-  const has = () => saved().some(x => x.jp === l.jp), b = btn('', () => { const s = saved(); store.set('saved', has() ? s.filter(x => x.jp !== l.jp) : [{ jp: l.jp, kana: l.kana, en: l.en }, ...s].slice(0, 300)); draw(); });
+  const has = () => saved().some(x => x.jp === l.jp), b = btn('', () => { const s = saved(); store.set('saved', has() ? s.filter(x => x.jp !== l.jp) : [{ jp: l.jp, kana: l.kana, en: l.en, ...(l.v && { v: l.v }) }, ...s].slice(0, 300)); draw(); });
   const draw = () => { b.textContent = has() ? 'Saved' : 'Save'; b.setAttribute('aria-pressed', has()); }; draw(); return b;
 }
 function showRecap(title, text, items) {
@@ -350,7 +356,7 @@ $('unlock').onclick = async () => { if (await openVoices()) speak(T.sample); };
 $('pass').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('unlock').click(); } };
 $('tryVoice').onclick = () => speak(T.sample);
 $('hearName').onclick = () => speak(T.word, '', 'phrase');
-fetch(BASE + '/').then(r => r.json()).then(d => { cloud = d.voices === true; locked = d.passcode === true && !passcode(); loadVoices(); }).catch(() => {});
+fetch(BASE + '/').then(r => r.json()).then(d => { cloud = d.voices === true; locked = d.passcode === true && !passcode(); langs = [].concat(d.langs || []); loadVoices(); dispatchEvent(new Event('voice')); }).catch(() => {});
 addEventListener('click', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
 drawMem();
 $('showMem').onclick = () => { drawMem(); $('setup').hidden = true; $('memory').hidden = false; $('memTitle').focus(); };
@@ -386,7 +392,7 @@ function sayBack(button, idle, tell, got) {
     catch (e) { tell(e.message); } finally { button.disabled = false; }
   } });
 }
-window.tutor = { api, wake, store, day, did, el, btn, speak, canRecord, sayBack, dropRec, saveBtn, saved, show, partner, busy: () => Boolean(S), 
+window.tutor = { api, wake, hasLang, accent, store, day, did, el, btn, speak, canRecord, sayBack, dropRec, saveBtn, saved, show, partner, busy: () => Boolean(S), 
   pick(scene) { const r = document.querySelector(`[name=scene][value=${scene}]`); r.checked = true; $('customWrap').hidden = true; $('recap').hidden = $('memory').hidden = true; $('setup').hidden = false; show('speak'); $('setup').scrollIntoView({ block: 'start' }); $('start').focus({ preventScroll: true }); } };
 $('toPhrases').onclick = () => show('phrases');
 show(tabs.some(t => '#' + t.dataset.tab === location.hash) ? location.hash.slice(1) : 'speak');
