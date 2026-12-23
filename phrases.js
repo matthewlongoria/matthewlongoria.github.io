@@ -21,13 +21,14 @@ chips.append(...cats.map(([id, name]) => { const b = btn(name, () => { cat = id;
 const NUM = {
   ja: { 1: 'いち', 2: 'に', 3: 'さん', 4: 'よん', 5: 'ご', 6: 'ろく', 7: 'なな', 8: 'はち', 9: 'きゅう', 10: 'じゅう', 100: 'ひゃく', 1000: 'せん', 10000: 'いちまん' },
   es: { 1: 'uno', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'siete', 8: 'ocho', 9: 'nueve', 10: 'diez', 20: 'veinte', 50: 'cincuenta', 100: 'cien', 200: 'doscientos', 500: 'quinientos', 1000: 'mil' },
+  pt: { 1: 'um', 2: 'dois', 3: 'três', 4: 'quatro', 5: 'cinco', 6: 'seis', 7: 'sete', 8: 'oito', 9: 'nove', 10: 'dez', 20: 'vinte', 50: 'cinquenta', 100: 'cem', 200: 'duzentos', 500: 'quinhentos', 1000: 'mil' },
   fr: { 1: 'un', 2: 'deux', 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 7: 'sept', 8: 'huit', 9: 'neuf', 10: 'dix', 20: 'vingt', 50: 'cinquante', 70: 'soixante dix', 80: 'quatre vingts', 90: 'quatre vingt dix', 100: 'cent', 1000: 'mille' }
 }[T.lang];
 const words = s => s.replace(/(\d)[., ](?=\d{3}(?!\d))/g, '$1').replace(/\d+/g, n => ` ${NUM[n] || n} `);
 // The same Japanese word can come back in kanji or kana, so everything is compared as hiragana.
 const READ = (window.READINGS || '').split(' ').filter(Boolean).map(x => x.split('=')).sort((a, b) => b[0].length - a[0].length);
 const hira = s => { s = s.normalize('NFKC').toLowerCase(); for (const [k, r] of READ) s = s.replaceAll(k, r); return words(s).replace(/[ァ-ヴ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/[^ぁ-ゖーa-z一-龯]/g, ''); };
-const latin = s => plain(words(s).replace(/wi-fi/gi, 'wifi').replace(/[-‐]/g, ' ')).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).map(w => T.lang === 'fr' && w.length > 3 ? w.replace(/e?s?$/, '') : w); // silent endings sound the same
+const latin = s => plain(words(s).replace(/wi-fi/gi, 'wifi').replace(/check-(in|out)/gi, 'check$1').replace(/[-‐]/g, ' ')).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).map(w => T.lang === 'fr' && w.length > 3 ? w.replace(/e?s?$/, '') : w); // silent endings sound the same
 function matched(a, b) { // which items of a also appear, in order, in b
   const L = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
   for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);

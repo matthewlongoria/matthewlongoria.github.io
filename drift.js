@@ -1,7 +1,7 @@
-/* What falls behind each page: cherry petals, snow or pastel papel picado. The header button turns it on or off. */
+/* What moves behind each page: cherry petals, snow, pastel papel picado, or birds and feathers. The header button turns it on or off. */
 (() => { 'use strict';
 const kind = window.TUTOR.drift, root = document.documentElement, toggle = document.getElementById('drift');
-const NAME = { petals: 'Petals', snow: 'Snow', papel: 'Papel' }[kind];
+const NAME = { petals: 'Petals', snow: 'Snow', papel: 'Papel', birds: 'Birds' }[kind];
 const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.className = 'falling'; cv.setAttribute('aria-hidden', 'true');
 document.querySelector('.scenery').after(cv);
 const R = (a, b) => a + Math.random() * (b - a), S = 96;
@@ -20,17 +20,34 @@ const paper = (color, cut) => sprite(x => { // a little cut-paper flag with a sc
   if (cut) for (let i = 0; i < 8; i++) { x.save(); x.translate(0, -2); x.rotate(i * Math.PI / 4); x.beginPath(); x.ellipse(0, -11, 3.6, 7, 0, 0, 7); x.fill(); x.restore(); }
   else { x.beginPath(); x.moveTo(0, -20); x.lineTo(15, -2); x.lineTo(0, 16); x.lineTo(-15, -2); x.fill(); x.globalCompositeOperation = 'source-over'; x.beginPath(); x.arc(0, -2, 5, 0, 7); x.fill(); x.globalCompositeOperation = 'destination-out'; }
   for (const s of [-1, 1]) for (const y of [-12, 8]) { x.beginPath(); x.moveTo(s * 29, y - 6); x.lineTo(s * 34, y); x.lineTo(s * 29, y + 6); x.lineTo(s * 24, y); x.fill(); } });
+const feather = (a, b) => sprite(x => { x.fillStyle = a; x.beginPath(); x.moveTo(0, 44); x.bezierCurveTo(-20, 22, -17, -24, 2, -44); x.bezierCurveTo(19, -22, 18, 22, 0, 44); x.fill();
+  x.fillStyle = b; x.beginPath(); x.moveTo(1, 30); x.bezierCurveTo(14, 14, 14, -20, 2, -44); x.lineTo(1, 30); x.fill(); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(0, 47); x.lineTo(2, -30); x.stroke(); });
+// body, wing, under-wing, tail, beak, and whether the beak is a toucan's
+const FLOCK = [['#23934f', '#1b7a40', '#ffc42e', '#e8432e', '#f3e2bd', 0], ['#22282e', '#15191d', '#4a545d', '#15191d', '#ff9326', 1], ['#e2402b', '#c62f1d', '#ffc42e', '#f08a1c', '#f6ead0', 0], ['#ffcf3a', '#f0b01c', '#fff0b8', '#7fb53b', '#f28a2a', 0]];
+function bird(c, x, y, s, dir, flap) { // drawn facing right
+  const [body, wing, under, tail, beak, toucan] = c, w = (col, k, dx) => { g.save(); g.translate(dx, -5); g.scale(1, k); g.fillStyle = col; g.beginPath(); g.moveTo(9, 0); g.bezierCurveTo(4, -20, -10, -42, -30, -46); g.bezierCurveTo(-27, -36, -26, -24, -20, -12); g.lineTo(-10, 0); g.fill(); g.restore(); };
+  g.save(); g.translate(x, y); g.scale(dir * s, s); g.rotate(-.06);
+  w(under, flap * .9, 5); g.fillStyle = tail; g.beginPath(); g.moveTo(-14, -4); g.lineTo(-54, 2); g.lineTo(-47, 7); g.lineTo(-52, 13); g.lineTo(-12, 7); g.fill();
+  g.fillStyle = body; g.beginPath(); g.moveTo(-20, 2); g.bezierCurveTo(-10, -13, 12, -14, 20, -15); g.bezierCurveTo(33, -17, 36, -1, 27, 3); g.bezierCurveTo(16, 13, -6, 14, -20, 2); g.fill();
+  if (toucan) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(24, -1, 8, 7, 0, 0, 7); g.fill(); }
+  g.fillStyle = beak; g.beginPath(); if (toucan) { g.moveTo(31, -11); g.bezierCurveTo(48, -15, 60, -8, 61, 3); g.bezierCurveTo(52, -3, 42, -1, 31, 0); } else { g.moveTo(32, -11); g.bezierCurveTo(42, -11, 43, -2, 37, 4); g.bezierCurveTo(37, -1, 34, -2, 31, -2); } g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(25, -9, 3.6, 0, 7); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(26, -9, 1.9, 0, 7); g.fill();
+  w(wing, flap, -2); g.restore();
+}
 const K = {
+  birds: { art: () => [feather('#2aa35a', '#1b7a40'), feather('#ffcf3a', '#f0a81c'), feather('#ef5136', '#c62f1d'), feather('#33b3c4', '#1c8a9d'), feather('#ff9a4d', '#e8712a')], size: [16, 29], fall: [20, 44], sway: [22, 58], per: 42, max: 34, flip: 1, flock: 5 },
   petals: { art: () => [petal('#fff0f5', '#f59ab8'), petal('#ffd9e5', '#f7a9c3'), petal('#ffe9f0', '#ee86a9')], size: [13, 26], fall: [26, 58], sway: [14, 42], per: 27, max: 60, flip: 1 },
   snow: { art: () => [dot(), dot(), dot(), crystal()], size: [6, 17], fall: [22, 62], sway: [8, 26], per: 15, max: 110, flip: 0 },
   papel: { art: () => ['#f9b4d2', '#ffdf85', '#a5dfcf', '#cbb8f0', '#a6d1f6', '#ffc09c'].map((c, i) => paper(c, i % 2)), size: [20, 34], fall: [28, 60], sway: [16, 46], per: 38, max: 42, flip: 1 }
 }[kind];
-let art, bits = [], W = 0, H = 0, raf = 0, last = 0, clock = 0, on = false;
+let art, birds = [], bits = [], W = 0, H = 0, raf = 0, last = 0, clock = 0, on = false;
 const make = y => ({ img: art[Math.floor(Math.random() * art.length)], x: Math.random() * W, y: y ?? R(-H, 0) * .2 - 30, s: R(...K.size), v: R(...K.fall), a: R(...K.sway), w: R(.5, 1.3), p: R(0, 7), r: R(0, 7), q: R(-.9, .9), f: R(.7, 1.8) });
+const fly = (i, at) => { const dir = i % 2 ? -1 : 1, s = R(.62, 1.05) * (innerWidth < 640 ? .72 : 1); return { c: FLOCK[i % FLOCK.length], dir, s, v: R(48, 86) * s, y: R(.12, .62), p: R(0, 7), b: R(6, 8.5), x: at === undefined ? (dir > 0 ? -R(70, 420) : W + R(70, 420)) : at * W }; };
 function size() {
   const d = Math.min(2, devicePixelRatio || 1), old = W; W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
   if (old) bits.forEach(b => { b.x *= W / old; });
   const n = Math.min(K.max, Math.round(W / K.per) + 9); while (bits.length < n) bits.push(make(Math.random() * H)); bits.length = n;
+  if (K.flock) { const m = W < 640 ? 3 : K.flock; while (birds.length < m) birds.push(fly(birds.length, Math.random())); birds.length = m; }
 }
 function frame(t) {
   raf = requestAnimationFrame(frame); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock += dt; g.clearRect(0, 0, W, H);
@@ -40,6 +57,8 @@ function frame(t) {
     if (b.y > H + 40) { bits[i] = make(-30); return; } if (b.x < -40) b.x = W + 38; else if (b.x > W + 40) b.x = -38;
     g.save(); g.translate(b.x, b.y); g.rotate(b.r); if (K.flip) g.scale(1, .28 + .72 * Math.abs(Math.cos(clock * b.f + b.p))); g.drawImage(b.img, -b.s / 2, -b.s / 2, b.s, b.s); g.restore();
   });
+  birds.forEach((b, i) => { b.x += b.dir * b.v * dt; if (b.dir > 0 ? b.x > W + 80 : b.x < -80) birds[i] = fly(i);
+    const beat = Math.sin(clock * b.b + b.p), glide = Math.sin(clock * .5 + b.p) > .45; bird(b.c, b.x, b.y * H + Math.sin(clock * .9 + b.p) * 16 - (glide ? 0 : beat * 3), b.s, b.dir, glide ? .42 : .15 + beat * .85); });
 }
 function run() { cancelAnimationFrame(raf); raf = 0; if (on && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
 function set(v) {

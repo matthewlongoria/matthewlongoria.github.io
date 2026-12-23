@@ -1,4 +1,4 @@
-/* Field & Signal speaking tutors: the engine shared by Kaiwa, Plática and Causette.
+/* Field & Signal speaking tutors: the engine shared by Kaiwa, Plática, Causette and Papo.
    Each page sets window.TUTOR (language, scenes, names) before loading this file. */
 (() => { 'use strict';
 const $ = id => document.getElementById(id);
@@ -21,7 +21,7 @@ const status = t => { $('status').textContent = t; };
 const bottom = () => { $('log').scrollTop = $('log').scrollHeight; };
 
 /* ---------- voice out ---------- */
-const rank = v => (v.lang.replace('_', '-') === T.locale ? 8 : 0) + (/natural|neural|premium|online/i.test(v.name) ? 4 : /enhanced/i.test(v.name) ? 3 : 0) + (T.near?.includes(v.lang.replace('_', '-')) ? 5 : 0) + (/google|siri|kyoko|o-ren|nanami|paulina|dalia|audrey|thomas|denise|henri/i.test(v.name) ? 1 : 0);
+const rank = v => (v.lang.replace('_', '-') === T.locale ? 8 : 0) + (/natural|neural|premium|online/i.test(v.name) ? 4 : /enhanced/i.test(v.name) ? 3 : 0) + (T.near?.includes(v.lang.replace('_', '-')) ? 5 : 0) + (/luciana|francisca|google|siri|kyoko|o-ren|nanami|paulina|dalia|audrey|thomas|denise|henri/i.test(v.name) ? 1 : 0);
 // natural voices (Azure) need the passcode; the basic voice is the best one this device has, and is free
 let cloud = false, locked = false, turnId = 0;
 const who = () => $('voice').value || 'basic', partner = () => T.people[who()];
