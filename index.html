@@ -44,7 +44,7 @@
     .monogram{display:grid;place-items:center;width:40px;height:40px;background:var(--ink);color:var(--paper);font-size:13px;font-weight:700;letter-spacing:.06em}
     .brand strong{display:block;font-size:16px;line-height:1.2}
     .brand small{display:block;font-size:12px;color:var(--muted)}
-    .site-nav{display:flex;align-items:center;gap:28px;font-size:15px}
+    .site-nav{display:flex;align-items:center;gap:19px;font-size:15px}
     .site-nav a{text-decoration:none;color:var(--text);white-space:nowrap}
     .brand small,.brand strong{white-space:nowrap}
     .site-nav a:hover{color:var(--ink);text-decoration:underline}
@@ -284,7 +284,7 @@
     /* contact: soft gradient card */
     .contact{border:0;border-radius:24px;background:linear-gradient(120deg,#eef6cf 0%,#dff0ec 55%,#d6ebf0 100%);box-shadow:var(--shadow)}
     .contact-actions .btn-ghost:hover{background:rgba(255,255,255,.55)}
-    @media (max-width:1180px){.site-nav{gap:22px}.site-nav .nav-opt{display:none}}
+    @media (max-width:1270px){.site-nav{gap:22px}.site-nav .nav-opt{display:none}}
     @media (max-width:1100px){
       .areas{grid-template-columns:repeat(2,minmax(0,1fr))}
       .area{min-height:540px}
@@ -327,6 +327,13 @@
       .image-note{position:static;display:block;padding:8px 0 0;text-align:right}
     }
     @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+    .hero-kaiwa{margin:18px 0 0;font-size:16px}.hero-kaiwa a{color:#fff;text-underline-offset:5px}
+    .kaiwa-banner{display:grid;grid-template-columns:minmax(260px,38%) 1fr;margin:0 0 28px;background:#fff;color:#16203a;text-decoration:none;border-top:9px solid #13264d;border-radius:5px;overflow:hidden}
+    .kb-cloth{display:grid;grid-template-columns:1fr 1fr;gap:4px}.kb-cloth svg{width:100%;height:100%;min-height:180px;padding:24px;background:#1f3b73;fill:#fff}
+    .kb-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;padding:28px 32px;font-size:17px}
+    .kb-copy strong{font-size:27px;line-height:1.2}.kb-copy b{background:#c02c1a;color:#fff;padding:12px 20px;border-radius:4px}
+    .kaiwa-banner:hover b{background:#9f2111}
+    @media (max-width:760px){.kaiwa-banner{grid-template-columns:1fr}.kb-cloth svg{min-height:0;height:150px}.kb-copy{padding:22px 20px}.kb-copy strong{font-size:23px}}
   </style>
   <link rel="stylesheet" href="aero.css">
 </head>
@@ -342,6 +349,7 @@
       <a class="nav-opt" href="osp-fiber.html">OSP &amp; fiber</a>
       <a href="#ai">AI &amp; hardware</a>
       <a href="#projects">Work</a>
+      <a href="kaiwa.html">Kaiwa <span lang="ja">会話</span></a>
       <a class="nav-opt" href="#credentials">Credentials</a>
       <a href="#contact">Contact</a>
       <a class="btn btn-dark" href="Matthew_Longoria_Resume.pdf">Résumé <span class="arrow" aria-hidden="true">↗</span></a>
@@ -385,6 +393,7 @@
           <a class="btn btn-primary" href="Matthew_Longoria_Resume.pdf">View my résumé <span class="arrow" aria-hidden="true">↗</span></a>
           <a class="btn btn-ghost" href="#contact">Get in touch</a>
         </div>
+        <p class="hero-kaiwa"><a href="kaiwa.html">Learning Japanese? Practice speaking with my app, Kaiwa <span lang="ja">会話</span></a></p>
         <ul class="avail" aria-label="Availability">
           <li>Open to remote roles across the US</li>
           <li>Available to start now</li>
@@ -535,6 +544,10 @@
         <div><div class="eyebrow">Independent work</div><h2 id="work-title">Studies and tools I’ve built.</h2></div>
         <p>Independent projects that show how I approach review and design problems. Each is labeled with its real status, and private source code stays private.</p>
       </div>
+      <a class="kaiwa-banner" href="kaiwa.html">
+        <span class="kb-cloth" aria-hidden="true"><svg viewBox="0 0 1000 1000"><path d="M253 388 261 416H721C735 416 745 411 748 400C704 362 632 308 632 308L569 388ZM539 102C599 257 730 385 884 455C892 408 925 353 979 337L980 321C830 287 646 206 555 90C588 88 601 81 605 67L421 22C380 161 200 359 25 461L31 472C237 401 449 250 539 102ZM100 829 171 967C183 965 194 957 201 945C439 897 603 861 722 830C745 869 762 910 772 949C907 1045 999 763 604 652L594 659C633 699 674 749 707 803L321 822C380 755 444 667 494 591H906C921 591 931 586 934 576C887 535 810 478 810 478L741 563H80L88 591H343C325 662 296 753 270 824Z"/></svg><svg viewBox="0 0 1000 1000"><path d="M83 105 91 133H382C396 133 406 128 409 117C373 84 313 37 313 37L261 105ZM79 361 87 389H380C394 389 404 384 406 374C371 341 314 296 314 296L264 361ZM79 491 87 519H380C393 519 403 514 406 503C371 471 313 426 313 426L263 491ZM31 231 39 260H438C451 260 461 255 464 244C428 210 368 163 368 163L316 231ZM815 31C738 83 582 150 450 184L454 197C511 195 572 190 630 182V358H429L437 387H630V573H591L476 527V969H492C538 969 586 945 586 934V885H794V956H813C853 956 908 931 909 923V620C928 616 942 607 948 600L837 516L784 573H744V387H947C961 387 972 382 974 371C935 332 867 275 867 275L808 358H744V164C792 155 837 144 873 133C903 142 924 140 934 131ZM794 602V856H586V602ZM286 643V859H185V643ZM79 615V969H95C139 969 185 945 185 935V887H286V951H304C341 951 393 928 394 920V659C412 655 425 647 431 640L326 560L276 615H188L79 571Z"/></svg></span>
+        <span class="kb-copy"><strong>Kaiwa: practice speaking Japanese</strong><span>Kaiwa means “conversation.” Talk out loud with an AI partner that corrects you and remembers what you’re working on. Free prototype, runs in your browser.</span><b>Start a conversation</b></span>
+      </a>
       <div class="work">
         <a class="card" href="civil-site-model.html">
           <figure><img src="work-site.jpg" alt="Screenshot of the interactive 3D site-grading model showing a building pad on sloping terrain" width="1200" height="750" loading="lazy"></figure>
@@ -625,7 +638,7 @@
 <footer>
   <div class="wrap">
     <span>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT · Updated December 2026</span>
-    <nav aria-label="Footer"><a href="osp-fiber.html">OSP &amp; fiber</a><a href="tools.html">Engineering tools</a><a href="drainage-gis-study.html">Drainage &amp; GIS study</a><a href="gis-credential.html">GIS background</a><a href="Matthew_Longoria_Resume.pdf">Résumé</a><a href="#top">Back to top ↑</a></nav>
+    <nav aria-label="Footer"><a href="kaiwa.html">Kaiwa Japanese practice</a><a href="osp-fiber.html">OSP &amp; fiber</a><a href="tools.html">Engineering tools</a><a href="drainage-gis-study.html">Drainage &amp; GIS study</a><a href="gis-credential.html">GIS background</a><a href="Matthew_Longoria_Resume.pdf">Résumé</a><a href="#top">Back to top ↑</a></nav>
   </div>
 </footer>
 <script>

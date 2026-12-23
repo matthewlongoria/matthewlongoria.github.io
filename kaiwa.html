@@ -1,56 +1,88 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kaiwa: Japanese Conversation Practice | Field &amp; Signal</title><meta name="description" content="Kaiwa: a free browser prototype for practicing spoken Japanese with an AI partner, with corrections, rōmaji and suggested replies. By Matthew Longoria, M. Eng., EIT."><link rel="canonical" href="https://fieldandsignal.tech/kaiwa.html"><meta name="theme-color" content="#03111f"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="calc.css"><link rel="stylesheet" href="aero.css">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kaiwa: Japanese Conversation Practice | Field &amp; Signal</title><meta name="description" content="Kaiwa: a free browser prototype for practicing spoken Japanese with an AI partner, with corrections, rōmaji and suggested replies. By Matthew Longoria, M. Eng., EIT."><link rel="canonical" href="https://fieldandsignal.tech/kaiwa.html"><meta name="theme-color" content="#1f3b73"><link rel="icon" href="favicon.svg"><link rel="manifest" href="kaiwa.webmanifest"><link rel="apple-touch-icon" href="kaiwa-icon-192.png"><meta property="og:type" content="website"><meta property="og:title" content="Kaiwa 会話: practice speaking Japanese"><meta property="og:description" content="Talk with an AI partner, get corrections, and pick up where you left off. Free in the browser."><meta property="og:url" content="https://fieldandsignal.tech/kaiwa.html"><meta property="og:image" content="https://fieldandsignal.tech/kaiwa-share.png"><meta name="twitter:card" content="summary_large_image">
 <style>
-[hidden]{display:none!important}
-.app{max-width:760px;margin:26px auto 0}
-.app .card{padding:20px}
-.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 18px}
-.scenes label{margin:0;position:relative;cursor:pointer}
-.scenes input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.scenes span{display:block;height:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);line-height:1.35}
-.scenes b{display:block;font-size:19px;font-weight:600}
-.scenes input:checked+span{border-color:var(--aq);background:rgba(79,214,255,.16)}
-.scenes input:focus-visible+span{outline:2px solid var(--aq);outline-offset:3px}
-.checks{display:flex;gap:6px 20px;flex-wrap:wrap;margin:6px 0 10px}
-.checks label{font-weight:400;margin:0;min-height:36px;display:flex;align-items:center;gap:8px}
-.checks input{width:auto;margin:0}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
-.bar h2{margin:0;font-size:20px}
-.log{display:flex;flex-direction:column;gap:14px;padding:12px 2px;height:min(48vh,480px);overflow-y:auto;overscroll-behavior:contain}
-.turn{max-width:88%}
-.turn.you{align-self:flex-end}
-.bubble{padding:12px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.07)}
-.you .bubble{background:rgba(79,214,255,.17);border-color:rgba(127,224,255,.4)}
-.jp{font-size:21px;line-height:1.55;margin:0;overflow-wrap:anywhere}
-.kana,.roma,.en{margin:3px 0 0;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
-.kana,.roma{color:var(--dim)}.en{color:var(--txt-2)}
+/* Kaiwa has its own look: indigo-dyed noren cloth (ai), white, and red correction ink (shu). */
+:root{--ai:#1f3b73;--kon:#13264d;--wall:#e6ecf2;--paper:#fff;--ink:#16203a;--soft:#4a5672;--line:#b9c5d6;--mist:#dbe5f3;--shu:#c02c1a;
+--mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;--gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.6 var(--gothic)}
+a{color:var(--ai);text-underline-offset:4px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:9}
+.wrap{max-width:800px;margin:auto;padding:0 20px 56px}
+.site-header{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:14px 0;font-size:15px}
+.brand{color:var(--ink);text-decoration:none;font-weight:700}.brand small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+.site-header nav{display:flex;gap:18px;flex-wrap:wrap}
+h1,h2,h3,p,ul{margin-top:0}
+h1{font-size:clamp(30px,6.4vw,46px);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:23px;line-height:1.3;margin-bottom:12px}h3{font-size:18px;margin:24px 0 6px}
+.lead{font-size:18px;max-width:60ch;margin-bottom:12px}
+/* the noren */
+.noren{position:relative;padding-top:9px;margin:4px 0 26px}
+.noren::before{content:"";position:absolute;top:0;left:-8px;right:-8px;height:10px;border-radius:5px;background:var(--kon);z-index:1}
+.cloth{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.cloth>div{background:var(--ai) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='28' viewBox='0 0 48 28'%3E%3Cpath d='M0 0l24 14L48 0M0 28l24-14 24 14M24 0v28M0 0v28' fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='1.4' stroke-dasharray='4 3'/%3E%3C/svg%3E") center bottom;color:#fff;padding:26px 16px 24px;display:flex;align-items:center;justify-content:center;gap:22px;transform-origin:top}
+.cloth svg{width:clamp(96px,24vw,168px);height:auto;fill:#fff;flex:none}
+.cloth p{margin:0;font-size:19px;line-height:1.35}.cloth b{display:block;font-size:25px}
+.shop{display:none;font:600 30px/1.2 var(--mincho);letter-spacing:.12em}
+body:has(#session:not([hidden])) .intro,body:has(#session:not([hidden])) .cloth .kanji{display:none}
+body:has(#session:not([hidden])) .cloth>div{padding:12px 10px}
+body:has(#session:not([hidden])) .shop{display:block}
+body:has(#session:not([hidden])) .noren{margin-bottom:14px}
+body:has(#recap:not([hidden])) .intro,body:has(#memory:not([hidden])) .intro{display:none}
+@media(prefers-reduced-motion:no-preference){body:has(#session:not([hidden])) .cloth>div{animation:part .7s cubic-bezier(.2,.7,.3,1)}body:has(#session:not([hidden])) .cloth>div:last-child{--d:-1}@keyframes part{from{transform:skewX(calc(var(--d,1)*14deg)) scaleY(1.6)}}.log{scroll-behavior:smooth}}
+/* controls */
+.card{background:var(--paper);padding:24px;border-radius:4px;border-bottom:4px solid var(--ai)}
+label{display:block;margin:0 0 16px;font-weight:600;font-size:16px}
+input,select,button{font:inherit;color:inherit}
+input:not([type=checkbox],[type=radio]),select{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid #7888a5;border-radius:4px;background:#fff;margin-top:4px}
+::placeholder{color:#5d6985}
+button{min-height:48px;padding:10px 20px;border:1.5px solid var(--ai);border-radius:4px;background:var(--ai);color:#fff;font-weight:600;cursor:pointer}
+button:hover{background:var(--kon)}button.secondary{background:#fff;color:var(--ai)}button.secondary:hover{background:var(--mist)}
+button:disabled{opacity:.5;cursor:default}
+:is(a,button,input,select,summary,.log):focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px}#start{flex:1 1 200px;font-size:19px;min-height:56px}
+.msg{margin:12px 0;padding:12px 14px;border-left:4px solid var(--ai);background:var(--mist);font-size:16px}.msg.error{border-color:var(--shu);background:#fdeeeb;color:#7d1a0d}
+.small,.disclaimer,footer{font-size:14px;color:var(--soft)}.disclaimer{margin:28px 0 12px;max-width:75ch}
+/* scenes hang like vertical shop signs */
+.scenes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:0 0 20px}
+.scenes label{margin:0;position:relative;font-size:13px;line-height:1.25}
+.scenes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.scenes span{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;height:100%;padding:14px 4px 10px;text-align:center;border:1.5px solid var(--line);border-top:6px solid var(--ai);background:#fff}
+.scenes b{writing-mode:vertical-rl;font:600 22px/1.2 var(--mincho);letter-spacing:.08em;height:136px;text-align:center}
+.scenes input:checked+span{background:var(--ai);border-color:var(--ai);color:#fff}
+.scenes input:hover:not(:checked)+span{background:var(--mist)}
+.scenes input:focus-visible+span{outline:3px solid var(--shu);outline-offset:2px}
+.voice{margin:0 0 6px}.voice label{margin:0 0 4px}.voice select{margin:0;min-width:0}#tryVoice,#addFact button,#typing button{flex:none;white-space:nowrap}
+.voice details{font-size:15px;margin-top:8px}summary{cursor:pointer;color:var(--ai);min-height:32px}.voice ul{padding-left:20px}
+.checks{display:flex;gap:4px 20px;flex-wrap:wrap;margin:6px 0 8px}.checks label{font-weight:400;margin:0;min-height:36px;display:flex;align-items:center;gap:8px;font-size:15px}
+.checks input{width:19px;height:19px;margin:0;accent-color:var(--ai)}
+/* conversation */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}.bar h2{margin:0}
+.log{display:flex;flex-direction:column;gap:16px;padding:14px 2px;height:min(46vh,480px);overflow-y:auto;overscroll-behavior:contain;border-block:1px solid var(--line)}
+.turn{max-width:88%}.turn.you{align-self:flex-end}
+.bubble{padding:12px 16px;background:var(--mist);border-radius:2px 16px 16px 16px}
+.you .bubble{background:var(--ai);color:#fff;border-radius:16px 2px 16px 16px}
+.jp{font-size:22px;line-height:1.55;margin:0;overflow-wrap:anywhere}
+.kana,.roma,.en{margin:3px 0 0;font-size:16px;line-height:1.45;overflow-wrap:anywhere;color:var(--soft)}.en{color:inherit}.you .bubble :is(.kana,.roma){color:#d7e2f5}
 .hide-kana .kana,.hide-roma .roma,.hide-en .turn:not(.open) .bubble .en,.session:not(.hide-en) .en-btn{display:none}
-.mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.app .mini button{min-height:36px;padding:5px 13px;font-size:14px}
-.fix{margin-top:8px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,200,100,.45);background:rgba(255,200,100,.09)}
-.fix .label{font-size:13px;font-weight:700;color:#ffd58a;margin:0 0 2px}
-.fix .jp{font-size:18px}.fix .why{margin:6px 0 0;font-size:15px}
-.hints{display:grid;gap:8px;margin:10px 0}
-.app .hints button{border-radius:14px!important;text-align:left;padding:10px 14px;font-weight:400}
-.hints .jp{font-size:17px}
-.talk{display:flex;align-items:center;gap:14px;margin:12px 0}
-.app #mic{flex:none;min-width:148px;min-height:58px;font-size:18px}
-.app #mic.live{background:linear-gradient(180deg,#ffb0a3,#e8503c)!important;color:#2b0500!important}
-#status{margin:0;font-size:15px;color:var(--txt-2);min-width:0}
-.meter{height:5px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
-.meter i{display:block;height:100%;width:0;background:var(--mint)}
+.mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mini button,.memrow button{min-height:40px;padding:5px 14px;font-size:15px}
+.fix{margin-top:10px;padding:12px 14px;border:2px solid var(--shu);border-radius:4px;background:#fff}
+.fix .label,.fix .jp{color:var(--shu)}.fix .label{font-weight:700;font-size:15px;margin:0}.fix .jp{font-size:20px;font-weight:600}.fix .why{margin:6px 0 0;font-size:16px}
+#hintBtn{margin-top:14px}.hints{display:grid;gap:8px;margin:10px 0}.hints button{text-align:left;font-weight:400;padding:10px 14px}.hints .jp{font-size:19px}
+.talk{display:flex;align-items:center;gap:16px;margin:16px 0 12px}
+#mic{flex:none;width:92px;height:92px;padding:0;border-radius:50%;border:0;background:var(--shu);font-size:18px}#mic:hover{background:#9f2111}
+#mic.live{background:#fff;color:var(--shu);box-shadow:inset 0 0 0 7px var(--shu)}#status{margin:0;font-size:17px;min-width:0}
+.meter{height:6px;border-radius:9px;background:var(--mist);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--shu)}
 .typing{display:flex;gap:10px}.typing input{margin:0;min-width:0}
-.voice{margin:0 0 6px}.app #tryVoice{flex:none;white-space:nowrap}.app .voice details{padding:8px 12px}.voice select{margin:0;min-width:0}.voice details{font-size:15px;margin-top:8px}.voice summary{cursor:pointer;min-height:32px}.voice ul{margin:6px 0 0;padding-left:20px}
-.memrow{display:flex;justify-content:space-between;align-items:center;gap:12px}.app #addFact{margin-top:12px}.memrow p{margin:0;overflow-wrap:anywhere}
-#memory h3{margin-top:24px}.app .memrow button{min-height:36px;padding:5px 13px;font-size:14px;flex:none}
 .saved{padding:0;list-style:none;margin:0}.saved li{padding:12px 0;border-bottom:1px solid var(--line)}
-@media(max-width:560px){.app .card{padding:15px}.scenes{grid-template-columns:1fr 1fr}.turn{max-width:94%}}
-@media(prefers-reduced-motion:no-preference){.log{scroll-behavior:smooth}}
+.memrow{display:flex;justify-content:space-between;align-items:center;gap:12px}.memrow p{margin:0;overflow-wrap:anywhere}#addFact{margin-top:12px}
+@media(max-width:640px){.wrap{padding:0 14px 40px}.card{padding:16px}.scenes{grid-template-columns:repeat(4,minmax(0,1fr))}.turn{max-width:94%}.cloth>div{flex-direction:column;gap:12px;text-align:center;padding:22px 8px 20px}.lead{font-size:17px}body:has(#session:not([hidden])) .site-header{padding:10px 0}body:has(#session:not([hidden])) .site-header :is(nav,small){display:none}}
 </style></head><body><a class="skip" href="#main">Skip to practice</a><div class="wrap"><header class="site-header"><a class="brand" href="index.html">F/S · Field &amp; Signal<small>Matthew Longoria, M. Eng., EIT</small></a><nav aria-label="Navigation"><a href="tools.html#web-apps">Web apps</a><a href="kiwami-reader.html">Kiwami Reader</a><a href="mailto:matthewalongoria@gmail.com">Contact</a></nav></header><main id="main"><div class="app">
-<p class="eyebrow">Language practice · Browser prototype</p><h1>Kaiwa <span lang="ja">会話</span></h1><p class="lead">Practice spoken Japanese with an AI partner. Talk or type, see what to fix, and get a nudge when you're stuck.</p>
+<div class="noren"><div class="cloth"><div><svg class="kanji" viewBox="0 0 1000 1000" aria-hidden="true"><path d="M253 388 261 416H721C735 416 745 411 748 400C704 362 632 308 632 308L569 388ZM539 102C599 257 730 385 884 455C892 408 925 353 979 337L980 321C830 287 646 206 555 90C588 88 601 81 605 67L421 22C380 161 200 359 25 461L31 472C237 401 449 250 539 102ZM100 829 171 967C183 965 194 957 201 945C439 897 603 861 722 830C745 869 762 910 772 949C907 1045 999 763 604 652L594 659C633 699 674 749 707 803L321 822C380 755 444 667 494 591H906C921 591 931 586 934 576C887 535 810 478 810 478L741 563H80L88 591H343C325 662 296 753 270 824Z"/></svg><p class="kanji"><b>kai</b>to meet</p><span class="shop" lang="ja" id="shopA" aria-hidden="true"></span></div><div><svg class="kanji" viewBox="0 0 1000 1000" aria-hidden="true"><path d="M83 105 91 133H382C396 133 406 128 409 117C373 84 313 37 313 37L261 105ZM79 361 87 389H380C394 389 404 384 406 374C371 341 314 296 314 296L264 361ZM79 491 87 519H380C393 519 403 514 406 503C371 471 313 426 313 426L263 491ZM31 231 39 260H438C451 260 461 255 464 244C428 210 368 163 368 163L316 231ZM815 31C738 83 582 150 450 184L454 197C511 195 572 190 630 182V358H429L437 387H630V573H591L476 527V969H492C538 969 586 945 586 934V885H794V956H813C853 956 908 931 909 923V620C928 616 942 607 948 600L837 516L784 573H744V387H947C961 387 972 382 974 371C935 332 867 275 867 275L808 358H744V164C792 155 837 144 873 133C903 142 924 140 934 131ZM794 602V856H586V602ZM286 643V859H185V643ZM79 615V969H95C139 969 185 945 185 935V887H286V951H304C341 951 393 928 394 920V659C412 655 425 647 431 640L326 560L276 615H188L79 571Z"/></svg><p class="kanji"><b>wa</b>to talk</p><span class="shop" id="shopB" aria-hidden="true">Kaiwa</span></div></div></div>
+<div class="intro"><h1>Kaiwa means conversation</h1><p class="lead">The Japanese word <span lang="ja">会話</span> joins “meet” and “talk.” That’s the idea here: meet Aki, an AI partner, and talk. She fixes your mistakes, helps when you’re stuck, and remembers you next time.</p><p><button type="button" class="secondary" id="hearName">Hear “kaiwa”</button></p></div>
 
 <form id="setup" class="card">
 <div id="demoNote" class="msg warn" hidden>The live tutor isn't connected yet. You can still run a short scripted café lesson with spoken Japanese; its replies are fixed and your answers aren't checked.</div>
-<div id="liveSetup"><h2>Where are you?</h2><div class="scenes" id="scenes" role="radiogroup" aria-label="Scene"></div>
+<div id="liveSetup"><h2>Pick a place to talk</h2><div class="scenes" id="scenes" role="radiogroup" aria-label="Scene"></div>
 <label id="customWrap" hidden>Describe the scene<input id="custom" maxlength="200" placeholder="I'm asking a neighbor about recycling day"></label>
 <label>Level<select id="level"><option value="first">First steps: very short sentences</option><option value="n5">N5: simple everyday talk</option><option value="n4">N4: longer, more natural</option></select></label>
 <div class="voice"><label for="voice">Voice</label><div class="typing"><select id="voice"></select><button type="button" class="secondary" id="tryVoice">Try it</button></div><details><summary>Get a better voice</summary><ul><li><b>iPhone or iPad:</b> in Settings, search for Spoken Content, open Voices, choose Japanese, and download an Enhanced or Premium voice. Then reopen this page.</li><li><b>Windows:</b> open this page in Microsoft Edge and pick a voice marked Natural.</li><li><b>Android:</b> in Settings, search for Text-to-speech, open the Google engine, and install Japanese voice data.</li></ul></details></div>
@@ -130,7 +162,7 @@ const SCENES = [
   ['chat', '雑談', 'Small talk', 'Friendly small talk between two people who just met.'],
   ['cafe', 'カフェ', 'Café', 'The learner is a customer ordering at a small café. You are the staff.'],
   ['ramen', 'ラーメン屋', 'Ramen shop', 'The learner is ordering at a busy ramen shop. You are the cook behind the counter.'],
-  ['konbini', 'コンビニ', 'Convenience store', 'The learner is paying at a convenience store. You are the clerk asking about bags, heating food and payment.'],
+  ['konbini', 'コンビニ', 'Mini-mart', 'The learner is paying at a convenience store. You are the clerk asking about bags, heating food and payment.'],
   ['station', '駅', 'Finding the way', 'The learner is lost near a train station and asks you, a passer-by, for directions.'],
   ['hotel', 'ホテル', 'Hotel check-in', 'The learner is checking in at a hotel. You are at the front desk.'],
   ['games', 'ゲーム', 'Talking games', 'You and the learner are friends chatting about video games you like.'],
@@ -397,7 +429,7 @@ $('setup').onsubmit = e => {
   if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
   const memory = recall(), again = sc[0] === 'chat' && memory.facts.length;
   S = { scene: again ? 'Friendly catch-up between two people who already know each other. Do not say はじめまして.' : scene, level: $('level').value, turns: [], busy: false, done: false, memory, pending: null, credited: new Set() };
-  $('log').replaceChildren(); $('sceneTitle').textContent = sc[2]; $('setup').hidden = true; $('session').hidden = false; $('sceneTitle').focus(); msg('error', '');
+  $('log').replaceChildren(); $('sceneTitle').textContent = sc[2]; $('shopA').textContent = sc[1]; $('setup').hidden = true; $('session').hidden = false; $('sceneTitle').focus(); msg('error', '');
   nextTurn();
 };
 $('mic').onclick = () => rec ? stopRec(rec) : listen();
@@ -406,6 +438,8 @@ $('hintBtn').onclick = () => { const open = $('hints').hidden; $('hints').hidden
 $('end').onclick = () => finish(false);
 $('voice').onchange = () => { store.set('voice', $('voice').value); speak('こんにちは。一緒に話しましょう。'); };
 $('tryVoice').onclick = () => speak('こんにちは。一緒に話しましょう。');
+$('hearName').onclick = () => speak('会話');
+$('hearName').hidden = !synth;
 $('showMem').hidden = !LIVE; drawMem();
 $('showMem').onclick = () => { drawMem(); $('setup').hidden = true; $('memory').hidden = false; $('memTitle').focus(); };
 $('memBack').onclick = () => { $('memory').hidden = true; $('setup').hidden = false; };
