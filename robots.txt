@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fieldandsignal.tech/sitemap.xml

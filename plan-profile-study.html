@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plan &amp; Profile with Cut and Fill | Field &amp; Signal</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><meta name="apple-mobile-web-app-title" content="Field &amp; Signal">
+<meta name="description" content="Interactive plan and profile sheet on synthetic data: raise or lower a road grade and see cut, fill, mass haul and culvert length update. By Matthew Longoria, M. Eng., EIT.">
+<link rel="canonical" href="https://fieldandsignal.tech/plan-profile-study.html"><meta property="og:title" content="Plan &amp; Profile with Cut and Fill | Matthew Longoria, M. Eng., EIT"><meta property="og:description" content="Raise or lower a road grade and see cut, fill, mass haul and culvert length update. Synthetic data."><meta property="og:type" content="website"><meta property="og:url" content="https://fieldandsignal.tech/plan-profile-study.html"><meta property="og:image" content="https://fieldandsignal.tech/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#03111f">
+<link rel="stylesheet" href="calc.css"><style>
+.sheet{border:1px solid #4a7d99;border-radius:14px;overflow-x:auto;background:#06192b}
+.sheet svg{display:block;width:100%;min-width:820px;height:auto}
+.sheet text{fill:#cfe6f3;font:12px "Segoe UI",system-ui,sans-serif}.sheet .big{font-size:14px;font-weight:700;fill:#fff}.sheet .tagc{fill:#ffb3a3;font-weight:700;font-size:15px}.sheet .tagf{fill:#a6ffcb;font-weight:700;font-size:15px}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:end;margin:22px 0}
+.controls label{margin:0}.controls input{padding:0;margin-top:10px;height:28px}.controls .actions{margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin:0 0 22px}
+.stats div{padding:16px 18px;border:1px solid rgba(155,233,255,.3);border-radius:14px;background:#0a2743;color:#dcedf8}
+.stats dt{font-size:14px;color:#a9c9db}.stats dd{margin:2px 0 0;font-size:27px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.stats small{display:block;font-size:13px;color:#a9c9db}
+.scrollhint{display:none}@media(max-width:820px){.controls{grid-template-columns:1fr}.scrollhint{display:block}.stats{grid-template-columns:1fr 1fr;gap:10px}.stats div{padding:12px 14px}.stats dd{font-size:23px}}
+</style><link rel="stylesheet" href="aero.css"></head>
+<body><a class="skip" href="#main">Skip to the sheet</a><div class="wrap"><header class="site-header"><a class="brand" href="index.html">F/S · Field &amp; Signal<small>Matthew Longoria, M. Eng., EIT</small></a><nav aria-label="Navigation"><a href="tools.html#calculators">All calculators</a><a href="Matthew_Longoria_Resume.pdf">Résumé</a><a href="mailto:matthewalongoria@gmail.com">Contact</a></nav></header><main id="main">
+<p class="eyebrow">Site &amp; roadway · Interactive study · Synthetic data</p><h1>Plan, profile, cut and fill.</h1><p class="lead">A 1,000-foot road over a hill and a creek. Move the proposed grade up or down and watch the earthwork, the mass haul line and the culvert under the fill respond together.</p>
+<div class="controls"><label for="shift">Proposed grade: <output id="shift-out" for="shift">as designed</output><span class="hint">Raises or lowers the whole profile, up to 4 ft each way</span><input type="range" id="shift" min="-4" max="4" step="0.01" value="0"></label><div class="actions"><button type="button" id="balance">Balance cut and fill</button><button type="button" class="secondary" id="reset">Reset</button></div></div>
+<dl class="stats" aria-live="polite"><div><dt>Cut</dt><dd id="s-cut"></dd><small>cubic yards, in place</small></div><div><dt>Fill</dt><dd id="s-fill"></dd><small>cubic yards, compacted</small></div><div><dt>Net</dt><dd id="s-net"></dd><small id="s-netnote"></small></div><div><dt>Culvert length</dt><dd id="s-culv"></dd><small id="s-cover"></small></div></dl>
+<p class="small scrollhint">Swipe the sheet sideways to see the full length.</p>
+<div class="sheet" tabindex="0" role="region" aria-label="Plan and profile sheet"><svg id="sheet" fill="none" viewBox="0 0 1100 690" role="img" aria-labelledby="sheet-t"><title id="sheet-t">Plan view with slope limits, profile of existing ground and proposed grade, and mass haul diagram</title></svg></div>
+<details style="margin-top:22px;padding:14px 18px"><summary>Earthwork table by station</summary><div class="scroll"><table><thead><tr><th scope="col">Station</th><th scope="col" class="num">Existing (ft)</th><th scope="col" class="num">Proposed (ft)</th><th scope="col" class="num">Cut area (sf)</th><th scope="col" class="num">Fill area (sf)</th><th scope="col" class="num">Cut (cy)</th><th scope="col" class="num">Fill (cy)</th><th scope="col" class="num">Running net (cy)</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+<section class="method" aria-labelledby="m-title"><p class="eyebrow">Method</p><h2 id="m-title">How the numbers are worked out</h2><div class="grid">
+<div><h3>Section area</h3><p class="eq">A = b·h + s·h²
+b = 40 ft, s = 3 (3H:1V)</p><p class="small">h is the cut or fill depth at centerline. The ground is taken as level across each section, and ditches and pavement thickness are left out.</p></div>
+<div><h3>Average end area</h3><p class="eq">V = (A₁ + A₂) / 2 · L / 27</p><p class="small">Sections every 50 ft, volumes in cubic yards. Cut and fill are totaled separately. No shrink or swell factor is applied, so “balanced” means equal geometric volumes.</p></div>
+<div><h3>Crest vertical curve</h3><p class="eq">y = y_PVC + g₁·x + (g₂ − g₁)·x² / 2L
+g₁ = +2.0%, g₂ = −1.5%, L = 300 ft</p><p class="small">K = L / |g₂ − g₁| = 85.7 ft per percent, with the PVI at station 5+00.</p></div>
+<div><h3>Culvert</h3><p class="eq">Length = b + 2·s·h
+Cover = h − 3 ft</p><p class="small">A 36-inch pipe laid at existing ground at station 7+50, running from toe to toe of the fill. Wall thickness, skew, slope and hydraulics are not included.</p></div></div></section>
+<p class="disclaimer">Independent study built for this portfolio. The road, ground and creek are made up and are not from any employer or client project. Moving the whole grade also moves both ends, so a real design would rework the tie-ins. Not for construction.</p>
+<footer>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT · <a href="tools.html#calculators">More calculators</a></footer></main></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),B=40,S=3,STEP=50,LEN=1000,CULV=750,PIPE=3;
+// Existing ground every 100 ft, joined with a smooth curve through the points.
+const G=[612,615.5,620,623,623.5,620.8,616,611.8,611,612.6,614.5];
+const eg=x=>{const i=Math.min(9,Math.floor(x/100)),t=x/100-i,p=k=>G[Math.max(0,Math.min(10,k))],a=p(i-1),b=p(i),c=p(i+1),d=p(i+2);return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t)};
+const g1=.02,g2=-.015,L=300,PVI=500,E0=612,PVC=PVI-L/2,PVT=PVI+L/2;
+const pg=(x,s)=>s+(x<=PVC?E0+g1*x:x>=PVT?E0+g1*PVI+g2*(x-PVI):E0+g1*x+(g2-g1)*(x-PVC)**2/(2*L));
+const area=h=>B*h+S*h*h;
+function run(s){const r=[];let cut=0,fill=0;for(let x=0;x<=LEN;x+=STEP){const h=pg(x,s)-eg(x),c=h<0?area(-h):0,f=h>0?area(h):0,p=r[r.length-1],vc=p?(p.c+c)/2*STEP/27:0,vf=p?(p.f+f)/2*STEP/27:0;cut+=vc;fill+=vf;r.push({x,h,c,f,vc,vf,net:cut-fill})}return{r,cut,fill,net:cut-fill}}
+const fmt=(v,d=0)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),sta=x=>Math.floor(x/100)+'+'+String(x%100).padStart(2,'0');
+const X=x=>70+x*.98,Y=e=>500-(e-605)*9.8,PL=118; // 10:1 vertical exaggeration
+const line=(f,a=0,b=LEN)=>{let d='';for(let x=a;x<=b;x+=5)d+=(d?'L':'M')+X(x).toFixed(1)+' '+f(x).toFixed(1);return d};
+function band(s,sign){let d='',open=null;const flush=e=>{if(open===null)return;let up='',dn='';for(let x=open;x<=e;x+=2){up+=(up?'L':'M')+X(x).toFixed(1)+' '+Y(pg(x,s)).toFixed(1);dn=`L${X(x).toFixed(1)} ${Y(eg(x)).toFixed(1)}`+dn}d+=up+dn+'Z';open=null};
+  for(let x=0;x<=LEN;x+=2){const on=(pg(x,s)-eg(x))*sign>0;if(on&&open===null)open=x;if(!on)flush(x)}flush(LEN);return d}
+function draw(s){const o=run(s),q=[],t=(x,y,m,c='',a='middle')=>q.push(`<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${m}</text>`);
+  q.push('<rect width="1100" height="690" fill="#06192b"/>');
+  // plan
+  t(16,24,'PLAN','big','start');t(1084,24,'Strip along centerline, true width. Not georeferenced.','','end');
+  const off=x=>(B/2+S*Math.abs(pg(x,s)-eg(x)))*.98;
+  const strip=sg=>{let d='';for(let x=0;x<LEN;x+=5){if((pg(x+2.5,s)-eg(x+2.5))*sg<=0)continue;const a=off(x),b=off(x+5);d+=`M${X(x)} ${PL-a}L${X(x+5)} ${PL-b}V${PL+b}L${X(x)} ${PL+a}Z`}return d};
+  q.push(`<path d="${strip(-1)}" fill="#ff8f7e" fill-opacity=".3"/><path d="${strip(1)}" fill="#7dffb8" fill-opacity=".24"/>`);
+  q.push(`<path d="M${X(CULV)-16} 40C${X(CULV)+14} 70 ${X(CULV)-4} 90 ${X(CULV)} ${PL}S${X(CULV)+18} 178 ${X(CULV)-8} 204" stroke="#4fd6ff" stroke-width="7" stroke-opacity=".75"/>`);
+  q.push(`<rect x="${X(0)}" y="${PL-19.6}" width="${LEN*.98}" height="39.2" fill="#24445c" stroke="#d7eefa" stroke-width="1.2"/><path d="M${X(0)} ${PL}H${X(LEN)}" stroke="#ffd257" stroke-width="1.6" stroke-dasharray="16 5 4 5"/>`);
+  q.push(`<path d="${line(x=>PL-off(x))}" stroke="#fff" stroke-dasharray="7 4" stroke-opacity=".8"/><path d="${line(x=>PL+off(x))}" stroke="#fff" stroke-dasharray="7 4" stroke-opacity=".8"/>`);
+  for(let x=0;x<=LEN;x+=100){q.push(`<path d="M${X(x)} ${PL-6}V${PL+6}" stroke="#ffd257" stroke-width="1.6"/>`);if(x!==700&&x!==800||1)t(X(x),PL+15,sta(x))}
+  const hc=pg(CULV,s)-eg(CULV),cl=B+2*S*Math.max(0,hc),k=off(CULV);
+  if(hc>0){q.push(`<path d="M${X(CULV)} ${PL-k}V${PL+k}" stroke="#fff" stroke-width="5"/><path d="M${X(CULV)} ${PL-k}V${PL+k}" stroke="#0b2a40" stroke-width="2"/>`);t(X(CULV)+22,196,'36 in. culvert','','start')}
+  t(X(CULV)-26,50,'Creek','','end');t(X(20),196,'Dashed white: limits of slopes at 3H:1V','','start');
+  // profile
+  q.push('<path d="M0 216H1100M0 530H1100" stroke="#4a7d99"/>');t(16,240,'PROFILE','big','start');t(1084,240,'Vertical exaggeration 10:1','','end');
+  for(let e=605;e<=629;e+=4){q.push(`<path d="M${X(0)} ${Y(e)}H${X(LEN)}" stroke="#9be9ff" stroke-opacity=".16"/>`);t(62,Y(e)+4,e,'','end')}
+  for(let x=0;x<=LEN;x+=100){q.push(`<path d="M${X(x)} ${Y(629)}V${Y(605)}" stroke="#9be9ff" stroke-opacity=".16"/>`);t(X(x),518,sta(x))}
+  q.push(`<path d="${band(s,-1)}" fill="#ff8f7e" fill-opacity=".42"/><path d="${band(s,1)}" fill="#7dffb8" fill-opacity=".34"/>`);
+  q.push(`<path d="${line(x=>Y(eg(x)))}" stroke="#ffd9a0" stroke-width="2.2" stroke-dasharray="9 5"/><path d="${line(x=>Y(pg(x,s)))}" stroke="#fff" stroke-width="3"/>`);
+  let mc={h:0},mf={h:0};o.r.forEach(r=>{if(r.h<mc.h)mc=r;if(r.h>mf.h)mf=r});
+  if(mc.h<-1.2)t(X(mc.x),Y((eg(mc.x)+pg(mc.x,s))/2)+5,`CUT ${(-mc.h).toFixed(1)} ft`,'tagc');if(mf.h>1.6)t(X(mf.x===CULV?CULV-46:mf.x),Y((eg(mf.x)+pg(mf.x,s))/2)+5,`FILL ${mf.h.toFixed(1)} ft`,'tagf');
+  if(hc>0){const r=PIPE/2;q.push(`<ellipse cx="${X(CULV)}" cy="${Y(eg(CULV)+r)}" rx="5" ry="${r*9.8}" fill="#0b2a40" stroke="#4fd6ff" stroke-width="2"/>`)}
+  t(X(170),Y(pg(170,s))+22,'+2.00%');t(X(900),Y(pg(900,s))-12,'−1.50%');
+  for(const [x,n] of [[PVC,'PVC'],[PVT,'PVT']]){q.push(`<circle cx="${X(x)}" cy="${Y(pg(x,s))}" r="4" fill="#06192b" stroke="#fff" stroke-width="2"/>`);t(X(x),Y(pg(x,s))+(x===PVC?20:-12),`${n} ${sta(x)}`)}
+  t(X(PVI)+30,262,`PVI 5+00, elev. ${(E0+g1*PVI+s).toFixed(2)}, 300 ft crest curve, K = 85.7`,'','middle');
+  t(X(30),488,'Dashed: existing ground. Solid: proposed grade.','','start');
+  // mass haul
+  t(16,554,'MASS HAUL','big','start');const m=Math.max(1000,...o.r.map(r=>Math.abs(r.net))),nice=Math.ceil(m/1000)*1000,M=v=>614-v/nice*46;
+  q.push(`<path d="M${X(0)} ${M(0)}H${X(LEN)}" stroke="#cfe6f3" stroke-opacity=".7"/>`);t(62,M(nice)+4,'+'+fmt(nice),'','end');t(62,M(0)+4,'0','','end');t(62,M(-nice)+4,'−'+fmt(nice),'','end');
+  const mp=o.r.map((r,i)=>(i?'L':'M')+X(r.x)+' '+M(r.net).toFixed(1)).join('');q.push(`<path d="${mp}L${X(LEN)} ${M(0)}H${X(0)}Z" fill="#9be9ff" fill-opacity=".16"/><path d="${mp}" stroke="#9be9ff" stroke-width="2.6"/>`);
+  t(1084,554,'Running cut minus fill, cubic yards','','end');for(let x=0;x<=LEN;x+=200)t(X(x),682,sta(x));
+  const title=$('sheet').querySelector('title').outerHTML;$('sheet').innerHTML=title+q.join('');
+  $('s-cut').textContent=fmt(o.cut);$('s-fill').textContent=fmt(o.fill);const n=Math.round(o.net);$('s-net').textContent=Math.abs(n)<15?'Balanced':fmt(Math.abs(n));$('s-netnote').textContent=Math.abs(n)<15?'cut and fill within 15 cubic yards':n>0?'cubic yards to haul away':'cubic yards to bring in';
+  const cov=hc-PIPE;$('s-culv').textContent=hc>0?fmt(cl)+' ft':'None';$('s-cover').textContent=hc>0?(cov>0?fmt(cov,1)+' ft of cover over the pipe':'pipe sits above the proposed grade'):'grade is below the creek';
+  $('shift-out').textContent=Math.abs(s)<.005?'as designed':`${s>0?'raised':'lowered'} ${Math.abs(s).toFixed(2)} ft`;
+  $('rows').innerHTML=o.r.map(r=>`<tr><th scope="row">${sta(r.x)}</th>${[[eg(r.x),2],[pg(r.x,s),2],[r.c,0],[r.f,0],[r.vc,0],[r.vf,0],[r.net,0]].map(([v,d])=>`<td class="num">${fmt(v,d)}</td>`).join('')}</tr>`).join('')}
+const slide=$('shift'),go=v=>{slide.value=v;draw(+slide.value)};
+slide.addEventListener('input',()=>draw(+slide.value));$('reset').onclick=()=>go(0);
+// Net volume falls steadily as the grade rises, so halving the range finds the balance point.
+$('balance').onclick=()=>{let a=-4,b=4;for(let i=0;i<40;i++){const m=(a+b)/2;run(m).net>0?a=m:b=m}go(((a+b)/2).toFixed(2))};
+draw(0);window.STUDY={run,eg,pg};
+})();
+</script></body></html>
