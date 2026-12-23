@@ -322,7 +322,7 @@ async function nextTurn() {
   }
   if (S !== mine) return;
   const you = S.turns.at(-1);
-  if (LIVE && you?.role === 'user') S.pending = { fix: t.correction, said: you.jp, remember: t.remember, used: S.memory.practice[(t.used || 0) - 1] };
+  if (LIVE && you?.role === 'user') S.pending = { fix: t.correction, said: you.jp, remember: t.remember, used: t.correction ? null : S.memory.practice[(t.used || 0) - 1] };
   if (t.correction && you?.role === 'user') {
     you.fix = t.correction; const f = el('div', 'fix'); f.append(el('p', 'label', 'More natural')); lines(f, t.correction);
     if (t.correction.note) f.append(el('p', 'why', t.correction.note));
@@ -395,7 +395,8 @@ $('setup').onsubmit = e => {
   // phones only allow sound and audio processing that begin from a tap, so unlock both here
   const AC = window.AudioContext || window.webkitAudioContext; if (AC && !audioCtx) audioCtx = new AC(); audioCtx?.resume();
   if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
-  S = { scene, level: $('level').value, turns: [], busy: false, done: false, memory: recall(), pending: null, credited: new Set() };
+  const memory = recall(), again = sc[0] === 'chat' && memory.facts.length;
+  S = { scene: again ? 'Friendly catch-up between two people who already know each other. Do not say はじめまして.' : scene, level: $('level').value, turns: [], busy: false, done: false, memory, pending: null, credited: new Set() };
   $('log').replaceChildren(); $('sceneTitle').textContent = sc[2]; $('setup').hidden = true; $('session').hidden = false; $('sceneTitle').focus(); msg('error', '');
   nextTurn();
 };
