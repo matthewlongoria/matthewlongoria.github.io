@@ -71,3 +71,10 @@ button:disabled{opacity:.5;cursor:default}
 .saved{padding:0;list-style:none;margin:0}.saved li{padding:12px 0;border-bottom:1px solid var(--line)}
 .memrow{display:flex;justify-content:space-between;align-items:center;gap:12px}.memrow p{margin:0;overflow-wrap:anywhere}#addFact{margin-top:12px}
 @media(max-width:640px){.scenes{gap:8px}.scenes b{font-size:17px}.scenes label{font-size:13px}.scenes span{padding:13px 3px 11px}.wrap{padding:0 14px 40px}.card{padding:16px}.turn{max-width:94%}.lead{font-size:17px}}
+/* a note on the alphabet, beside the page when there is room */
+.app{position:relative}.letters{margin:0 0 22px;background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:4px 16px}.letters[open]{padding-bottom:14px}
+.letters summary{font:400 20px/1.3 var(--display);min-height:44px;display:flex;align-items:center;gap:8px}.letters summary::before{content:"+";font:600 22px/1 system-ui}.letters[open] summary::before{content:"\2212"}
+.letters p{font-size:14px;margin:0 0 10px;color:var(--soft)}.letters h3{font-size:15px;margin:16px 0 8px}.letters ul{font-size:14px;line-height:1.5;padding-left:18px;margin:14px 0 0}.letters li{margin-bottom:6px}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}.abc button{min-height:44px;padding:3px;background:var(--mist);color:var(--ink);border:0;border-radius:5px;display:flex;justify-content:center;align-items:center;gap:4px;line-height:1}.abc button:hover{background:var(--ai);color:#fff}.abc b{font-size:18px}.abc span{font-size:15px;font-weight:400}
+@media(min-width:1340px){.letters{position:absolute;left:calc(100% + 24px);top:0;width:250px}}
+@media(max-width:1339px){body:has(#session:not([hidden])) .letters{display:none}}

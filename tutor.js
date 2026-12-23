@@ -299,6 +299,7 @@ $('mic').onclick = () => rec ? stopRec(rec) : listen();
 $('typing').onsubmit = e => { e.preventDefault(); say($('text').value); };
 $('hintBtn').onclick = () => { const open = $('hints').hidden; $('hints').hidden = !open; $('hintBtn').setAttribute('aria-expanded', open); };
 $('end').onclick = () => finish(false);
+window.tutorSpeak = speak; // used by the letters note and Kaiwa's writing tab
 $('voice').onchange = () => { store.set('voice', $('voice').value); speak(T.sample); };
 $('tryVoice').onclick = () => speak(T.sample);
 $('hearName').onclick = () => speak(T.word);
