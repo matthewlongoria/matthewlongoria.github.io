@@ -19,7 +19,7 @@ const latin = t => { const b = el('button', 'root'); b.type = 'button'; const n 
 const kid = (t, [code, loc, name]) => { const b = el('button', 'kid k-' + code); b.type = 'button'; const n = el('b', '', t); n.lang = loc; b.append(el('span', '', name), n); b.onclick = () => say(t, loc, b); return b; };
 const card = (...n) => { const c = el('section', 'card'); c.append(...n); return c; }, p = (t, c) => el('p', c || '', t);
 
-const head = card(el('h2', '', 'One mother, many languages'), p('Spanish, French, Portuguese and Italian are what Latin sounds like after about 2,000 years of people talking. Pick a word and see where it went. Tap anything to hear it.'));
+const head = card(el('h2', '', 'One mother, many languages'), p('Spanish, French, Portuguese and Italian are what Latin sounds like after about 2,000 years of people talking. Linguists call them the Romance languages, from romanice, speaking “in the Roman way.” Pick a word and see where it went. Tap anything to hear it.'));
 const pick = el('div', 'chips'), tree = el('div', 'kintree'); let at = U.store.get('kin', 'night'); if (!W.some(w => w[0] === at)) at = 'night';
 pick.append(...W.map(w => { const b = btn(w[0], () => { at = w[0]; U.store.set('kin', at); draw(); }); b.dataset.w = w[0]; return b; }));
 function draw() { const w = W.find(x => x[0] === at); pick.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === at)); const kids = el('div', 'kids'); kids.append(...KIN.map((k, i) => kid(w[2 + i], k))); tree.replaceChildren(latin(w[1]), kids, p('English borrowed the root too: ' + w[6] + '.', 'cousin'), ...(NOTE[at] ? [p(NOTE[at], 'small')] : [])); }
