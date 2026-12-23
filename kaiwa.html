@@ -39,6 +39,9 @@
 .meter{height:5px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--mint)}
 .typing{display:flex;gap:10px}.typing input{margin:0;min-width:0}
+.voice{margin:0 0 6px}.app #tryVoice{flex:none;white-space:nowrap}.app .voice details{padding:8px 12px}.voice select{margin:0;min-width:0}.voice details{font-size:15px;margin-top:8px}.voice summary{cursor:pointer;min-height:32px}.voice ul{margin:6px 0 0;padding-left:20px}
+.memrow{display:flex;justify-content:space-between;align-items:center;gap:12px}.app #addFact{margin-top:12px}.memrow p{margin:0;overflow-wrap:anywhere}
+#memory h3{margin-top:24px}.app .memrow button{min-height:36px;padding:5px 13px;font-size:14px;flex:none}
 .saved{padding:0;list-style:none;margin:0}.saved li{padding:12px 0;border-bottom:1px solid var(--line)}
 @media(max-width:560px){.app .card{padding:15px}.scenes{grid-template-columns:1fr 1fr}.turn{max-width:94%}}
 @media(prefers-reduced-motion:no-preference){.log{scroll-behavior:smooth}}
@@ -50,8 +53,9 @@
 <div id="liveSetup"><h2>Where are you?</h2><div class="scenes" id="scenes" role="radiogroup" aria-label="Scene"></div>
 <label id="customWrap" hidden>Describe the scene<input id="custom" maxlength="200" placeholder="I'm asking a neighbor about recycling day"></label>
 <label>Level<select id="level"><option value="first">First steps: very short sentences</option><option value="n5">N5: simple everyday talk</option><option value="n4">N4: longer, more natural</option></select></label>
+<div class="voice"><label for="voice">Voice</label><div class="typing"><select id="voice"></select><button type="button" class="secondary" id="tryVoice">Try it</button></div><details><summary>Get a better voice</summary><ul><li><b>iPhone or iPad:</b> in Settings, search for Spoken Content, open Voices, choose Japanese, and download an Enhanced or Premium voice. Then reopen this page.</li><li><b>Windows:</b> open this page in Microsoft Edge and pick a voice marked Natural.</li><li><b>Android:</b> in Settings, search for Text-to-speech, open the Google engine, and install Japanese voice data.</li></ul></details></div>
 <label id="passWrap" hidden>Passcode<input id="pass" type="password" autocomplete="off"></label></div>
-<div class="actions"><button type="submit" id="start">Start talking</button><button type="button" class="secondary" id="showSaved">Saved phrases</button></div>
+<div class="actions"><button type="submit" id="start">Start talking</button><button type="button" class="secondary" id="showSaved">Saved phrases</button><button type="button" class="secondary" id="showMem">Memory</button></div><p class="small" id="memNote"></p>
 <div id="setupError" role="alert"></div></form>
 
 <section id="session" class="card session" hidden aria-labelledby="sceneTitle">
@@ -64,9 +68,15 @@
 <form class="typing" id="typing" style="margin-top:12px"><input id="text" lang="ja" maxlength="300" autocomplete="off" aria-label="Type your reply" placeholder="Or type a reply"><button type="submit" class="secondary">Send</button></form>
 <div id="error" role="alert"></div></section>
 
+<section id="memory" class="card" hidden><h2 id="memTitle" tabindex="-1">What Aki remembers</h2><p>This stays in this browser and is sent with your messages so Aki can use it. Turn it off or delete anything you like.</p>
+<div class="checks"><label><input type="checkbox" id="optMem">Remember me between sessions</label></div>
+<h3>About you</h3><ul class="saved" id="factList"></ul><form class="typing" id="addFact"><input id="factText" maxlength="100" autocomplete="off" aria-label="Tell Aki something about you" placeholder="I'm visiting Osaka in spring"><button type="submit" class="secondary">Add</button></form>
+<h3>Working on</h3><ul class="saved" id="fixList"></ul>
+<div class="actions"><button type="button" id="memBack">Back to scenes</button><button type="button" class="secondary" id="memClear">Forget everything</button></div></section>
+
 <section id="recap" class="card" hidden><h2 id="recapTitle" tabindex="-1">Session recap</h2><p id="recapText"></p><ul class="saved" id="recapList"></ul><div class="actions"><button type="button" id="again">Back to scenes</button></div></section>
 
-<p class="disclaimer">Prototype. AI replies, readings and corrections can be wrong, so check anything important. It doesn't score pronunciation. When you use the live tutor, your recording and text go to Cloudflare Workers AI to produce the reply; this site doesn't store them. Saved phrases stay in this browser.</p>
+<p class="disclaimer">Prototype. AI replies, readings and corrections can be wrong, so check anything important. It doesn't score pronunciation. When you use the live tutor, your recording and text go to Cloudflare Workers AI to produce the reply; this site doesn't store them. Saved phrases and memory stay in this browser; if memory is on, a short summary is sent with each message.</p>
 <footer>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT · <a href="tools.html#web-apps">More web apps</a></footer></div></main></div>
 <script>
 /* Paste the Worker address between the quotes, e.g. 'https://kaiwa.yourname.workers.dev' */
@@ -152,17 +162,24 @@ const status = t => { $('status').textContent = t; };
 const bottom = () => { $('log').scrollTop = $('log').scrollHeight; };
 
 /* ---------- voice out ---------- */
-const loadVoices = () => { voices = synth ? synth.getVoices().filter(v => /^ja/i.test(v.lang)) : []; };
-if (synth) { loadVoices(); synth.addEventListener?.('voiceschanged', loadVoices); }
-const rank = v => (/natural|neural|premium|enhanced|online/i.test(v.name) ? 2 : 0) + (/google|kyoko|o-ren|otoya|nanami/i.test(v.name) ? 1 : 0);
+const rank = v => (/natural|neural|premium|online/i.test(v.name) ? 4 : /enhanced/i.test(v.name) ? 3 : 0) + (/google|siri|kyoko|o-ren|nanami/i.test(v.name) ? 1 : 0);
+function loadVoices() {
+  voices = synth ? synth.getVoices().filter(v => /^ja/i.test(v.lang)).sort((a, b) => rank(b) - rank(a)) : [];
+  const want = store.get('voice', '');
+  $('voice').replaceChildren(...voices.map(v => { const o = el('option', '', v.name.replace(/ - Japanese.*$/, '')); o.value = v.voiceURI; o.selected = v.voiceURI === want; return o; }));
+  if (!voices.length) $('voice').append(el('option', '', 'No Japanese voice found on this device'));
+  $('tryVoice').disabled = !voices.length;
+}
+loadVoices();
+if (synth) { synth.addEventListener?.('voiceschanged', loadVoices); }
 function hush() { utter = null; synth?.cancel(); }
 function speak(text) {
   return new Promise(done => {
     if (!synth) return done(false);
     hush();
     const u = utter = new SpeechSynthesisUtterance(text);
-    u.lang = 'ja-JP'; u.rate = $('optSlow').checked ? 0.7 : 0.95;
-    const v = [...voices].sort((a, b) => rank(b) - rank(a))[0]; if (v) u.voice = v;
+    u.lang = 'ja-JP'; u.rate = $('optSlow').checked ? 0.8 : 1;
+    const v = voices.find(x => x.voiceURI === $('voice').value) || voices[0]; if (v) u.voice = v;
     const guard = setTimeout(() => finish(false), 4000 + text.length * 450);
     const finish = ok => { clearTimeout(guard); done(ok && utter === u); };
     u.onend = () => finish(true); u.onerror = () => finish(false);
@@ -258,12 +275,45 @@ function fail(e) {
   msg('error', e.message);
 }
 
+/* ---------- memory: kept in this browser, summarised to the tutor ---------- */
+const MEM = { on: true, facts: [], fixes: [] };
+const mem = () => { const m = { ...MEM, ...store.get('mem', {}) }; return { on: m.on !== false, facts: [].concat(m.facts), fixes: [].concat(m.fixes) }; };
+function editMem(fn) { const m = mem(); fn(m); store.set('mem', m); drawMem(); }
+function addFact(m, text) {
+  const t = text.trim().replace(/\.$/, '').slice(0, 100); if (!t) return;
+  const same = f => f.toLowerCase() === t.toLowerCase() || (/^name is /i.test(t) && /^name is /i.test(f));
+  m.facts = [t, ...m.facts.filter(f => !same(f))].slice(0, 20);
+}
+// Learned things are only kept once the learner moves on, so "Not what I said" can still undo them.
+function keep(s) {
+  const p = s?.pending; if (!p) return; s.pending = null; if (!mem().on) return;
+  editMem(m => {
+    if (p.remember) addFact(m, p.remember);
+    if (p.fix) { const i = m.fixes.findIndex(f => f.jp === p.fix.jp), old = i >= 0 ? m.fixes.splice(i, 1)[0] : { n: 0 }; m.fixes = [{ ...p.fix, said: p.said, n: old.n + 1, ok: 0 }, ...m.fixes].slice(0, 40); }
+    const hit = p.used && m.fixes.find(f => f.jp === p.used.jp);
+    if (hit && !s.credited.has(hit.jp)) { s.credited.add(hit.jp); hit.ok += 1; if (hit.ok >= 2) m.fixes = m.fixes.filter(f => f !== hit); } // right in two sessions: learned
+  });
+}
+function recall() {
+  const m = mem(); if (!m.on) return { facts: [], practice: [] };
+  return { facts: m.facts.slice(0, 12), practice: [...m.fixes].sort((a, b) => (b.n - b.ok) - (a.n - a.ok)).slice(0, 4) };
+}
+let sure = false;
+function drawMem() {
+  const m = mem(), n = m.facts.length, k = m.fixes.length; $('optMem').checked = m.on;
+  $('memNote').hidden = !LIVE; $('memNote').textContent = !m.on ? 'Memory is off.' : n || k ? `Aki remembers ${n} ${n === 1 ? 'thing' : 'things'} about you and ${k} ${k === 1 ? 'phrase' : 'phrases'} to practice.` : 'Aki will remember what you share and the mistakes you make.';
+  const row = (body, fn) => { const li = el('li', 'memrow'); li.append(body, btn('Forget', fn)); return li; }, none = t => el('li', 'small', t);
+  $('factList').replaceChildren(...(n ? m.facts.map(f => row(el('p', '', f), () => editMem(x => { x.facts = x.facts.filter(y => y !== f); }))) : [none('Nothing yet.')]));
+  $('fixList').replaceChildren(...(k ? m.fixes.map(f => { const d = el('div'); lines(d, f); if (f.note) d.append(el('p', 'small', f.note)); return row(d, () => editMem(x => { x.fixes = x.fixes.filter(y => y.jp !== f.jp); })); }) : [none('Corrections from your sessions show up here, and drop off once you get them right in two sessions.')]));
+  sure = false; $('memClear').textContent = 'Forget everything';
+}
+
 /* ---------- conversation ---------- */
 async function nextTurn() {
   const mine = S; setBusy(true, 'Aki is thinking…'); msg('error', ''); $('hintBtn').hidden = $('hints').hidden = true;
   let t;
   try {
-    t = LIVE ? await api('/chat', { scene: S.scene, level: S.level, messages: S.turns.map(x => ({ role: x.role, content: x.jp })) }) : DEMO[Math.min(S.turns.filter(x => x.role === 'assistant').length, DEMO.length - 1)];
+    t = LIVE ? await api('/chat', { scene: S.scene, level: S.level, memory: { facts: S.memory.facts, practice: S.memory.practice.map(f => ({ jp: f.jp, said: f.said, note: f.note })) }, messages: S.turns.map(x => ({ role: x.role, content: x.jp })) }) : DEMO[Math.min(S.turns.filter(x => x.role === 'assistant').length, DEMO.length - 1)];
   } catch (e) {
     if (S !== mine) return;
     // take the unanswered message back so it can be resent
@@ -272,6 +322,7 @@ async function nextTurn() {
   }
   if (S !== mine) return;
   const you = S.turns.at(-1);
+  if (LIVE && you?.role === 'user') S.pending = { fix: t.correction, said: you.jp, remember: t.remember, used: S.memory.practice[(t.used || 0) - 1] };
   if (t.correction && you?.role === 'user') {
     you.fix = t.correction; const f = el('div', 'fix'); f.append(el('p', 'label', 'More natural')); lines(f, t.correction);
     if (t.correction.note) f.append(el('p', 'why', t.correction.note));
@@ -291,7 +342,7 @@ async function nextTurn() {
 async function say(text, known) {
   text = text.trim(); if (!S || S.busy || S.done || !text) return;
   if (rec) { rec.cancelled = true; stopRec(rec); }
-  hush();
+  hush(); keep(S);
   $('log').querySelectorAll('.redo').forEach(x => x.remove());
   const node = el('div', 'turn you'), b = el('div', 'bubble'); lines(b, known || { jp: text }); node.append(b);
   const mine = { role: 'user', jp: text, node };
@@ -302,7 +353,7 @@ async function say(text, known) {
 function redo(turn) {
   if (!S || S.busy) return; const i = S.turns.indexOf(turn); if (i < 0) return;
   hush(); if (rec) { rec.cancelled = true; stopRec(rec); }
-  S.turns.splice(i).forEach(t => t.node.remove()); $('hintBtn').hidden = $('hints').hidden = true;
+  S.pending = null; S.turns.splice(i).forEach(t => t.node.remove()); $('hintBtn').hidden = $('hints').hidden = true;
   $('text').value = turn.jp; status('Fix the text and send it, or tap Speak again.'); $('text').focus();
 }
 
@@ -318,7 +369,7 @@ function showRecap(title, text, items) {
   $('recapTitle').focus();
 }
 function finish(quiet) {
-  const old = S; S = null; hush(); if (rec) { rec.cancelled = true; stopRec(rec); }
+  const old = S; keep(old); S = null; hush(); if (rec) { rec.cancelled = true; stopRec(rec); }
   $('session').hidden = true;
   if (quiet) { $('setup').hidden = false; return; }
   const mine = old.turns.filter(t => t.role === 'user'), fixes = mine.filter(t => t.fix).map(t => ({ ...t.fix, said: t.jp }));
@@ -344,7 +395,7 @@ $('setup').onsubmit = e => {
   // phones only allow sound and audio processing that begin from a tap, so unlock both here
   const AC = window.AudioContext || window.webkitAudioContext; if (AC && !audioCtx) audioCtx = new AC(); audioCtx?.resume();
   if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
-  S = { scene, level: $('level').value, turns: [], busy: false, done: false };
+  S = { scene, level: $('level').value, turns: [], busy: false, done: false, memory: recall(), pending: null, credited: new Set() };
   $('log').replaceChildren(); $('sceneTitle').textContent = sc[2]; $('setup').hidden = true; $('session').hidden = false; $('sceneTitle').focus(); msg('error', '');
   nextTurn();
 };
@@ -352,8 +403,16 @@ $('mic').onclick = () => rec ? stopRec(rec) : listen();
 $('typing').onsubmit = e => { e.preventDefault(); say($('text').value); };
 $('hintBtn').onclick = () => { const open = $('hints').hidden; $('hints').hidden = !open; $('hintBtn').setAttribute('aria-expanded', open); };
 $('end').onclick = () => finish(false);
+$('voice').onchange = () => { store.set('voice', $('voice').value); speak('こんにちは。一緒に話しましょう。'); };
+$('tryVoice').onclick = () => speak('こんにちは。一緒に話しましょう。');
+$('showMem').hidden = !LIVE; drawMem();
+$('showMem').onclick = () => { drawMem(); $('setup').hidden = true; $('memory').hidden = false; $('memTitle').focus(); };
+$('memBack').onclick = () => { $('memory').hidden = true; $('setup').hidden = false; };
+$('optMem').onchange = () => editMem(m => { m.on = $('optMem').checked; });
+$('addFact').onsubmit = e => { e.preventDefault(); editMem(m => addFact(m, $('factText').value)); $('factText').value = ''; };
+$('memClear').onclick = () => { if (!sure) { sure = true; $('memClear').textContent = 'Tap again to delete it all'; return; } editMem(m => { m.facts = []; m.fixes = []; }); };
 $('again').onclick = () => { hush(); $('recap').hidden = true; $('setup').hidden = false; };
 $('showSaved').onclick = () => { const s = saved(); showRecap('Saved phrases', s.length ? '' : 'Nothing saved yet. Tap Save under a phrase while you practice.', s); };
-addEventListener('pagehide', () => { hush(); if (rec) { rec.cancelled = true; stopRec(rec); } });
+addEventListener('pagehide', () => { keep(S); hush(); if (rec) { rec.cancelled = true; stopRec(rec); } });
 })();
 </script></body></html>
