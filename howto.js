@@ -16,9 +16,9 @@ const card = el('div', 'card'), h = el('h2', '', 'How do you say it?'), back = b
 back.className = 'back'; input.id = 'howtoText'; input.maxLength = 120; input.autocomplete = 'off'; lab.htmlFor = input.id; go.type = 'submit'; out.setAttribute('role', 'status');
 line.append(input, go); form.append(lab, line, tip); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to translate');
 seg.append(...Object.entries(MODE).map(([k, m]) => { const b = btn(m.tab, () => { mode = k; store.set('howmode', k); turn++; go.disabled = false; input.value = ''; out.replaceChildren(); draw(); input.focus(); }); b.dataset.mode = k; return b; }));
-// Causette can also answer in Québec French, once the backend offers it.
-const where = el('div', 'chips seg'); where.hidden = true; where.setAttribute('role', 'group'); where.setAttribute('aria-label', 'Which French');
-if (T.also) where.append(...[['France', false], [T.also.name, true]].map(([t, f]) => btn(t, () => { far = f; store.set('howfar', f); turn++; go.disabled = false; out.replaceChildren(); draw(); })));
+// Causette can also answer in Québec French, and Plática in South Texas Spanish, once the backend offers them.
+const where = el('div', 'chips seg'); where.hidden = true; where.setAttribute('role', 'group'); where.setAttribute('aria-label', 'Which variety');
+if (T.also) where.append(...[[T.also.home, false], [T.also.name, true]].map(([t, f]) => btn(t, () => { far = f; store.set('howfar', f); turn++; go.disabled = false; out.replaceChildren(); draw(); })));
 addEventListener('voice', () => draw());
 card.append(back, h, ...(T.also ? [where] : []), seg, form, out, recent); box.append(card);
 
@@ -29,11 +29,11 @@ function answer(items, q, m) {
     const jp = el('p', 'jp', l.jp); jp.lang = T.locale; T.mark?.(jp); d.append(jp);
     if (l.kana) { const k = el('p', 'kana', l.kana); k.lang = T.locale; if (l.kana.replace(/ /g, '') !== l.jp) d.append(k); const r = T.romaji?.(l.kana); if (r) d.append(el('p', 'roma', r)); }
     if (l.en && (i || m === 'phrase')) d.append(el('p', 'en', l.en));
-    const a = el('div', 'mini'); a.append(btn('Hear it', () => U.speak(l.jp, l.kana, m === 'word' && !i ? 'letter' : 'phrase', alt())), U.saveBtn(far ? { ...l, v: T.also.lang } : l)); d.append(a); wrap.append(d);
+    const a = el('div', 'mini'); a.append(btn('Hear it', () => U.speak(l.jp, l.kana, m === 'word' && !i ? 'letter' : 'phrase', alt())), U.saveBtn(far && T.also.locale ? { ...l, v: T.also.lang } : l)); d.append(a); wrap.append(d);
   });
   out.replaceChildren(wrap);
 }
-const alt = () => (far ? T.also : null), here = p => Boolean(T.also && p.k.startsWith(T.also.lang + ':')) === far;
+const alt = () => (far && T.also.locale ? T.also : null), here = p => Boolean(T.also && p.k.startsWith(T.also.lang + ':')) === far;
 const clean = (l, en) => ({ jp: l.jp, kana: l.kana || '', en: (l.en || '').replace(/\s*\((?:casual|formal|polite|standard|informal|friendly|everyday)[^)]*\)\s*$/i, '').trim() || en });
 async function look(q) {
   q = q.trim().replace(/\s+/g, ' '); if (!q) { input.focus(); return; }

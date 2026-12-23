@@ -1,6 +1,5 @@
 /* Causette's Québécois tab: Québec French next to the French of France. [English, Québec, France, note] */
 (() => { 'use strict';
-const U = window.tutor, { el, btn } = U, box = document.getElementById('quebec'), QC = { lang: 'qc', locale: 'fr-CA' };
 const WORDS = [
 ['Meals', 'Every meal is one step off. If someone invites you to dîner in Montréal, come at noon.', [
 ['breakfast', 'le déjeuner', 'le petit déjeuner'], ['lunch', 'le dîner', 'le déjeuner'], ['dinner', 'le souper', 'le dîner']]],
@@ -38,53 +37,17 @@ const ASK = [['C’est loin.', 'C’est-tu loin ?', 'Is it far?'], ['Tu viens.',
 const SHORT = [['je suis', 'chu', 'Chu prêt.', 'I’m ready.'], ['je vais', 'm’as', 'M’as t’appeler.', 'I’m going to call you.'], ['il, ils', 'y', 'Y arrive demain.', 'He’s coming tomorrow.'], ['elle', 'a', 'A travaille à soir.', 'She works tonight.'], ['et puis', 'pis', 'Toi pis moi.', 'You and me.'], ['ça fait que', 'faque', 'Faque on reste ici.', 'So we’re staying here.'], ['bien', 'ben', 'C’est ben bon.', 'It’s really good.']];
 const SMALL = [['pantoute', 'pas du tout', 'not at all'], ['icitte', 'ici', 'here'], ['astheure', 'maintenant', 'now'], ['à soir', 'ce soir', 'tonight'], ['coudonc', 'dis donc', 'say, by the way'], ['Ben là !', 'Quand même !', 'Oh, come on!']];
 
-/* ---------- pieces ---------- */
-let now = 0; const fr = (t, l = 'fr-CA') => { const n = el('b', '', t.replace(/ (?=[?!])/g, '\u00a0')); n.lang = l; return n; };
-const say = (b, text, home) => { b.type = 'button'; b.addEventListener('click', async () => { const me = ++now; box.querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); await U.speak(text, '', /\s/.test(text) ? 'phrase' : 'letter', home ? QC : null); if (me === now) b.classList.remove('on'); }); return b; };
-const side = (text, home) => { const b = say(el('button', 'side ' + (home ? 'qc' : 'pa')), text, home); b.append(fr(text, home ? 'fr-CA' : 'fr-FR')); b.setAttribute('aria-label', `${text}, ${home ? 'Québec' : 'France'}`); return b; };
-const card = (...n) => { const c = el('section', 'card'); c.append(...n); return c; }, h = t => el('h2', '', t), p = (t, c) => el('p', c || '', t);
-function group([name, about, list]) {
-  const ul = el('ul', 'duo'); ul.append(...list.map(([en, qc, pa, note]) => { const li = el('li'), top = el('div', 'dtop'); top.append(p(en), U.saveBtn({ jp: qc, kana: '', en, v: 'qc' })); li.append(top, side(qc, 1), side(pa)); if (note) li.append(p(note, 'small')); return li; }));
-  const key = el('div', 'dkey'), k = (f, t) => { const s = el('span'), i = el('i', 'tag'); i.style.setProperty('--f', `url(${f})`); s.append(i, t); return s; }; key.setAttribute('aria-hidden', 'true'); key.append(k('flag-quebec.svg', 'Québec'), k('flag-france.svg', 'France'));
-  return card(h(name), ...(about ? [p(about)] : []), key, ul);
-}
-const table = (heads, rows) => { const w = el('div', 'qscroll'), t = el('table'), r = el('tr'); r.append(...heads.map(x => { const c = el('th', '', x); c.scope = 'col'; return c; })); t.append(r, ...rows); w.append(t); return w; };
-const cells = (...c) => { const r = el('tr'); r.append(...c.map(x => { const d = el('td'); d.append(x); return d; })); return r; };
-const hear = text => { const b = say(el('button', 'hear'), text, 1); b.append(fr(text)); return b; };
+regionTab({
+  id: 'quebec', home: { name: 'Québec', locale: 'fr-CA', flag: 'flag-quebec.svg' }, away: { name: 'France', locale: 'fr-FR', flag: 'flag-france.svg' }, voice: TUTOR.also,
+  title: 'French, the Québec way', intro: 'The rest of Causette teaches the French of France. This part is for Québec: what people say there, how it sounds, and what the same thing is in France. Tap anything to hear it.',
+  note: (kind, name) => kind === 'natural' ? `Québec side: ${TUTOR.also.person}, a natural Canadian French voice.` : kind === 'device' ? `Québec side: ${name}, the Canadian French voice on this device.` : 'This device has no Canadian French voice, so both sides use a voice from France.',
+  words: WORDS, lines: LINES, sounds: SOUNDS, cheers: ['Attache ta tuque, you’re ready for Montréal.', 'Pas pire ! That means not bad.', 'Lâche pas la patate ! Don’t give up.'],
+  grammar: ({ card, h, p, table, cells, word, hear }) => [
 
-const VIEW = {
-  words: ['Words', () => WORDS.map(group)],
-  lines: ['Phrases', () => LINES.map(group)],
-  sounds: ['Sounds', () => [card(h('What your ear will notice'), p('Tap a word to hear it. These voices speak carefully. Real conversations go further.'), ...SOUNDS.flatMap(([t, about, w]) => { const c = el('div', 'chips'); c.append(...w.map(hear)); return [el('h3', '', t), p(about), c]; }))]],
-  grammar: ['Grammar', () => [
-    card(h('Ask with -tu'), p('Put -tu after the verb and a statement becomes a yes-or-no question. It doesn’t mean “you,” so it works with anyone: C’est-tu loin\u00a0? It’s for talking, not for formal writing.'), table(['Statement', 'Question', ''], ASK.map(([a, b, e]) => cells(fr(a), hear(b), e)))),
-    card(h('Words squeezed together'), p('In quick speech the small words shrink. Learn to recognize them first. They look odd because people rarely write them outside of texts.'), table(['Full form', 'You hear', 'Example'], SHORT.map(([a, b, x, e]) => { const d = el('div'); d.append(hear(x), p(e, 'small')); return cells(a, fr(b), d); }))),
+    card(h('Ask with -tu'), p('Put -tu after the verb and a statement becomes a yes-or-no question. It doesn’t mean “you,” so it works with anyone: C’est-tu loin\u00a0? It’s for talking, not for formal writing.'), table(['Statement', 'Question', ''], ASK.map(([a, b, e]) => cells(word(a), hear(b), e)))),
+    card(h('Words squeezed together'), p('In quick speech the small words shrink. Learn to recognize them first. They look odd because people rarely write them outside of texts.'), table(['Full form', 'You hear', 'Example'], SHORT.map(([a, b, x, e]) => { const d = document.createElement('div'); d.append(hear(x), p(e, 'small')); return cells(a, word(b), d); }))),
     card(h('Small words you’ll hear all day'), table(['Québec', 'France', ''], SMALL.map(([a, b, e]) => cells(hear(a), b, e)))),
     card(h('Tu comes sooner'), p('People move from vous to tu faster than in France, even with someone they’ve just met. Vous is still the safe choice with older people and in anything official. If they say tu to you, say tu back.'), p('Telling someone not to do something also changes order. France says “Ne t’inquiète pas.” Québec says:'), hear('Inquiète-toi pas.')),
-    card(h('Why it split'), p('French settlers arrived in the 1600s. After Britain took over in 1763, contact with France dropped off, and the two went their own ways. Some of what sounds new to a Parisian is really old: déjeuner, dîner and souper were the usual names of the meals in France too, and astheure is simply “à cette heure.”'), p('The blue and white flag is the fleurdelisé, Québec’s flag since January 21, 1948.'))]],
-  quiz: ['Quiz', () => [quiz()]]
-};
-const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function quiz() {
-  const c = card(), sets = [WORDS, LINES].map(s => s.flatMap(g => g[2])), q = mix(sets.flat()).slice(0, 8); let i = 0, right = 0;
-  const next = () => {
-    if (i === q.length) { c.replaceChildren(h(`${right} of ${q.length}`), p(right === q.length ? 'Attache ta tuque, you’re ready for Montréal.' : right > 4 ? 'Pas pire ! That means not bad.' : 'Lâche pas la patate ! Don’t give up.'), btn('Another round', () => { c.replaceWith(quiz()); })); return; }
-    const x = q[i], opts = el('div', 'picks'), res = el('div'); let over = false; res.setAttribute('role', 'status');
-    mix([x, ...mix(sets.find(s => s.includes(x)).filter(y => y[0] !== x[0])).slice(0, 3)]).forEach(y => opts.append(btn(y[0], e => { if (over) return; over = true; const ok = y === x, me = e.currentTarget; me.classList.add(ok ? 'right' : 'wrong'); if (ok) right++; else [...opts.children].find(b => b.textContent === x[0]).classList.add('right');
-      const a = el('div', 'answer'), s = p('In France: '), n = btn(i + 1 === q.length ? 'See your score' : 'Next', () => { i++; next(); }), d = el('div', 'actions'); s.append(fr(x[2], 'fr-FR')); a.append(s); if (x[3]) a.append(p(x[3], 'small')); n.className = ''; d.append(n); res.append(a, d); n.focus({ preventScroll: true }); })));
-    c.replaceChildren(p(`${i + 1} of ${q.length}`, 'small'), h('What does this mean in Québec?'), side(x[1], 1), opts, res);
-  };
-  next(); return c;
-}
-
-/* ---------- page ---------- */
-const head = el('section', 'card qhead'), post = el('div', 'qpost'), pole = el('div', 'pole'), nav = el('div', 'chips'), body = el('div', 'qbody'), voice = el('p', 'small');
-pole.dataset.flag = 'flag-quebec.svg'; pole.dataset.ratio = '1.5'; post.append(pole); post.setAttribute('aria-hidden', 'true');
-const text = el('div'); text.append(h('French, the Québec way'), p('The rest of Causette teaches the French of France. This part is for Québec: what people say there, how it sounds, and what the same thing is in France. Tap anything to hear it.'), voice);
-head.append(text, post, nav); box.append(head, body); window.plantFlags?.(head);
-let view = Object.hasOwn(VIEW, U.store.get('qview', '')) ? U.store.get('qview', '') : 'words';
-nav.append(...Object.entries(VIEW).map(([k, [t]]) => { const b = btn(t, () => { view = k; U.store.set('qview', k); draw(); }); b.dataset.v = k; return b; }));
-function draw() { ++now; nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view)); body.replaceChildren(...VIEW[view][1]()); }
-function note() { const v = U.accent(QC); voice.textContent = v === 'natural' ? 'Québec side: a natural Canadian French voice.' : v === 'device' ? 'Québec side: the Canadian French voice on this device.' : 'This device has no Canadian French voice, so both sides use a voice from France. On an iPhone, add one in Settings: search for Spoken Content, open Voices, then French (Canada).'; }
-addEventListener('voice', note); window.speechSynthesis?.addEventListener?.('voiceschanged', () => setTimeout(note)); box.addEventListener('shown', note); draw(); note();
+    card(h('Why it split'), p('French settlers arrived in the 1600s. After Britain took over in 1763, contact with France dropped off, and the two went their own ways. Some of what sounds new to a Parisian is really old: déjeuner, dîner and souper were the usual names of the meals in France too, and astheure is simply “à cette heure.”'), p('The blue and white flag is the fleurdelisé, Québec’s flag since January 21, 1948.'))]
+});
 })();
