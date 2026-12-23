@@ -4,7 +4,7 @@
   "start_url": "kaiwa.html",
   "scope": "kaiwa.html",
   "display": "standalone",
-  "background_color": "#e6ecf2",
+  "background_color": "#ffffff",
   "theme_color": "#1f3b73",
   "icons": [
     {

@@ -1,0 +1,21 @@
+{
+  "name": "Causette: French conversation",
+  "short_name": "Causette",
+  "start_url": "causette.html",
+  "scope": "causette.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#94162a",
+  "icons": [
+    {
+      "src": "causette-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "causette-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

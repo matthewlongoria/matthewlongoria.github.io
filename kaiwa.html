@@ -1,87 +1,23 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kaiwa: Japanese Conversation Practice | Field &amp; Signal</title><meta name="description" content="Kaiwa: a free browser prototype for practicing spoken Japanese with an AI partner, with corrections, rōmaji and suggested replies. By Matthew Longoria, M. Eng., EIT."><link rel="canonical" href="https://fieldandsignal.tech/kaiwa.html"><meta name="theme-color" content="#1f3b73"><link rel="icon" href="favicon.svg"><link rel="manifest" href="kaiwa.webmanifest"><link rel="apple-touch-icon" href="kaiwa-icon-192.png"><meta property="og:type" content="website"><meta property="og:title" content="Kaiwa 会話: practice speaking Japanese"><meta property="og:description" content="Talk with an AI partner, get corrections, and pick up where you left off. Free in the browser."><meta property="og:url" content="https://fieldandsignal.tech/kaiwa.html"><meta property="og:image" content="https://fieldandsignal.tech/kaiwa-share.png"><meta name="twitter:card" content="summary_large_image">
-<style>
-/* Kaiwa has its own look: indigo-dyed noren cloth (ai), white, and red correction ink (shu). */
-:root{--ai:#1f3b73;--kon:#13264d;--wall:#e6ecf2;--paper:#fff;--ink:#16203a;--soft:#4a5672;--line:#b9c5d6;--mist:#dbe5f3;--shu:#c02c1a;
---mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;--gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;color-scheme:light}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.6 var(--gothic)}
-a{color:var(--ai);text-underline-offset:4px}
-.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:9}
-.wrap{max-width:800px;margin:auto;padding:0 20px 56px}
-.site-header{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:14px 0;font-size:15px}
-.brand{color:var(--ink);text-decoration:none;font-weight:700}.brand small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
-.site-header nav{display:flex;gap:18px;flex-wrap:wrap}
-h1,h2,h3,p,ul{margin-top:0}
-h1{font-size:clamp(30px,6.4vw,46px);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
-h2{font-size:23px;line-height:1.3;margin-bottom:12px}h3{font-size:18px;margin:24px 0 6px}
-.lead{font-size:18px;max-width:60ch;margin-bottom:12px}
-/* the noren */
-.noren{position:relative;padding-top:9px;margin:4px 0 26px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kaiwa: Japanese Conversation Practice | Field &amp; Signal</title><meta name="description" content="Kaiwa: a free browser prototype for practicing spoken Japanese with an AI partner, with corrections, suggested replies and memory between sessions. By Matthew Longoria, M. Eng., EIT."><link rel="canonical" href="https://fieldandsignal.tech/kaiwa.html"><meta name="theme-color" content="#1f3b73"><link rel="icon" href="favicon.svg"><link rel="manifest" href="kaiwa.webmanifest"><link rel="apple-touch-icon" href="kaiwa-icon-192.png"><meta property="og:type" content="website"><meta property="og:title" content="Kaiwa: practice speaking Japanese"><meta property="og:description" content="Talk with an AI partner, get corrections, and pick up where you left off. Free in the browser."><meta property="og:url" content="https://fieldandsignal.tech/kaiwa.html"><meta property="og:image" content="https://fieldandsignal.tech/kaiwa-share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="tutor.css"><style>
+/* Mount Fuji in blossom season, with an indigo noren (shop curtain) hung below it. */
+:root{--ai:#263f7d;--kon:#172a58;--wall:#fdf3f6;--paper:#fff;--ink:#1b2340;--soft:#535b7a;--line:#d9c6d6;--mist:#f9e3eb;--shu:#c02c1a;--tall:clamp(340px,38vw,560px);--drop:96px;--display:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;--body:"Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;color-scheme:light}
+.noren{position:relative;padding-top:9px}
 .noren::before{content:"";position:absolute;top:0;left:-8px;right:-8px;height:10px;border-radius:5px;background:var(--kon);z-index:1}
 .cloth{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.cloth>div{background:var(--ai) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='28' viewBox='0 0 48 28'%3E%3Cpath d='M0 0l24 14L48 0M0 28l24-14 24 14M24 0v28M0 0v28' fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='1.4' stroke-dasharray='4 3'/%3E%3C/svg%3E") center bottom;color:#fff;padding:26px 16px 24px;display:flex;align-items:center;justify-content:center;gap:22px;transform-origin:top}
-.cloth svg{width:clamp(96px,24vw,168px);height:auto;fill:#fff;flex:none}
-.cloth p{margin:0;font-size:19px;line-height:1.35}.cloth b{display:block;font-size:25px}
-.shop{display:none;font:600 30px/1.2 var(--mincho);letter-spacing:.12em}
-body:has(#session:not([hidden])) .intro,body:has(#session:not([hidden])) .cloth .kanji{display:none}
-body:has(#session:not([hidden])) .cloth>div{padding:12px 10px}
-body:has(#session:not([hidden])) .shop{display:block}
-body:has(#session:not([hidden])) .noren{margin-bottom:14px}
-body:has(#recap:not([hidden])) .intro,body:has(#memory:not([hidden])) .intro{display:none}
-@media(prefers-reduced-motion:no-preference){body:has(#session:not([hidden])) .cloth>div{animation:part .7s cubic-bezier(.2,.7,.3,1)}body:has(#session:not([hidden])) .cloth>div:last-child{--d:-1}@keyframes part{from{transform:skewX(calc(var(--d,1)*14deg)) scaleY(1.6)}}.log{scroll-behavior:smooth}}
-/* controls */
-.card{background:var(--paper);padding:24px;border-radius:4px;border-bottom:4px solid var(--ai)}
-label{display:block;margin:0 0 16px;font-weight:600;font-size:16px}
-input,select,button{font:inherit;color:inherit}
-input:not([type=checkbox],[type=radio]),select{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid #7888a5;border-radius:4px;background:#fff;margin-top:4px}
-::placeholder{color:#5d6985}
-button{min-height:48px;padding:10px 20px;border:1.5px solid var(--ai);border-radius:4px;background:var(--ai);color:#fff;font-weight:600;cursor:pointer}
-button:hover{background:var(--kon)}button.secondary{background:#fff;color:var(--ai)}button.secondary:hover{background:var(--mist)}
-button:disabled{opacity:.5;cursor:default}
-:is(a,button,input,select,summary,.log):focus-visible{outline:3px solid var(--shu);outline-offset:2px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px}#start{flex:1 1 200px;font-size:19px;min-height:56px}
-.msg{margin:12px 0;padding:12px 14px;border-left:4px solid var(--ai);background:var(--mist);font-size:16px}.msg.error{border-color:var(--shu);background:#fdeeeb;color:#7d1a0d}
-.small,.disclaimer,footer{font-size:14px;color:var(--soft)}.disclaimer{margin:28px 0 12px;max-width:75ch}
-/* scenes hang like vertical shop signs */
-.scenes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:0 0 20px}
-.scenes label{margin:0;position:relative;font-size:13px;line-height:1.25}
-.scenes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.scenes span{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;height:100%;padding:14px 4px 10px;text-align:center;border:1.5px solid var(--line);border-top:6px solid var(--ai);background:#fff}
-.scenes b{writing-mode:vertical-rl;font:600 22px/1.2 var(--mincho);letter-spacing:.08em;height:136px;text-align:center}
-.scenes input:checked+span{background:var(--ai);border-color:var(--ai);color:#fff}
-.scenes input:hover:not(:checked)+span{background:var(--mist)}
-.scenes input:focus-visible+span{outline:3px solid var(--shu);outline-offset:2px}
-.voice{margin:0 0 6px}.voice label{margin:0 0 4px}.voice select{margin:0;min-width:0}#tryVoice,#addFact button,#typing button{flex:none;white-space:nowrap}
-.voice details{font-size:15px;margin-top:8px}summary{cursor:pointer;color:var(--ai);min-height:32px}.voice ul{padding-left:20px}
-.checks{display:flex;gap:4px 20px;flex-wrap:wrap;margin:6px 0 8px}.checks label{font-weight:400;margin:0;min-height:36px;display:flex;align-items:center;gap:8px;font-size:15px}
-.checks input{width:19px;height:19px;margin:0;accent-color:var(--ai)}
-/* conversation */
-.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}.bar h2{margin:0}
-.log{display:flex;flex-direction:column;gap:16px;padding:14px 2px;height:min(46vh,480px);overflow-y:auto;overscroll-behavior:contain;border-block:1px solid var(--line)}
-.turn{max-width:88%}.turn.you{align-self:flex-end}
-.bubble{padding:12px 16px;background:var(--mist);border-radius:2px 16px 16px 16px}
-.you .bubble{background:var(--ai);color:#fff;border-radius:16px 2px 16px 16px}
-.jp{font-size:22px;line-height:1.55;margin:0;overflow-wrap:anywhere}
-.kana,.roma,.en{margin:3px 0 0;font-size:16px;line-height:1.45;overflow-wrap:anywhere;color:var(--soft)}.en{color:inherit}.you .bubble :is(.kana,.roma){color:#d7e2f5}
-.hide-kana .kana,.hide-roma .roma,.hide-en .turn:not(.open) .bubble .en,.session:not(.hide-en) .en-btn{display:none}
-.mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mini button,.memrow button{min-height:40px;padding:5px 14px;font-size:15px}
-.fix{margin-top:10px;padding:12px 14px;border:2px solid var(--shu);border-radius:4px;background:#fff}
-.fix .label,.fix .jp{color:var(--shu)}.fix .label{font-weight:700;font-size:15px;margin:0}.fix .jp{font-size:20px;font-weight:600}.fix .why{margin:6px 0 0;font-size:16px}
-#hintBtn{margin-top:14px}.hints{display:grid;gap:8px;margin:10px 0}.hints button{text-align:left;font-weight:400;padding:10px 14px}.hints .jp{font-size:19px}
-.talk{display:flex;align-items:center;gap:16px;margin:16px 0 12px}
-#mic{flex:none;width:92px;height:92px;padding:0;border-radius:50%;border:0;background:var(--shu);font-size:18px}#mic:hover{background:#9f2111}
-#mic.live{background:#fff;color:var(--shu);box-shadow:inset 0 0 0 7px var(--shu)}#status{margin:0;font-size:17px;min-width:0}
-.meter{height:6px;border-radius:9px;background:var(--mist);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--shu)}
-.typing{display:flex;gap:10px}.typing input{margin:0;min-width:0}
-.saved{padding:0;list-style:none;margin:0}.saved li{padding:12px 0;border-bottom:1px solid var(--line)}
-.memrow{display:flex;justify-content:space-between;align-items:center;gap:12px}.memrow p{margin:0;overflow-wrap:anywhere}#addFact{margin-top:12px}
-@media(max-width:640px){.wrap{padding:0 14px 40px}.card{padding:16px}.scenes{grid-template-columns:repeat(4,minmax(0,1fr))}.turn{max-width:94%}.cloth>div{flex-direction:column;gap:12px;text-align:center;padding:22px 8px 20px}.lead{font-size:17px}body:has(#session:not([hidden])) .site-header{padding:10px 0}body:has(#session:not([hidden])) .site-header :is(nav,small){display:none}}
-</style></head><body><a class="skip" href="#main">Skip to practice</a><div class="wrap"><header class="site-header"><a class="brand" href="index.html">F/S · Field &amp; Signal<small>Matthew Longoria, M. Eng., EIT</small></a><nav aria-label="Navigation"><a href="tools.html#web-apps">Web apps</a><a href="kiwami-reader.html">Kiwami Reader</a><a href="mailto:matthewalongoria@gmail.com">Contact</a></nav></header><main id="main"><div class="app">
-<div class="noren"><div class="cloth"><div><svg class="kanji" viewBox="0 0 1000 1000" aria-hidden="true"><path d="M253 388 261 416H721C735 416 745 411 748 400C704 362 632 308 632 308L569 388ZM539 102C599 257 730 385 884 455C892 408 925 353 979 337L980 321C830 287 646 206 555 90C588 88 601 81 605 67L421 22C380 161 200 359 25 461L31 472C237 401 449 250 539 102ZM100 829 171 967C183 965 194 957 201 945C439 897 603 861 722 830C745 869 762 910 772 949C907 1045 999 763 604 652L594 659C633 699 674 749 707 803L321 822C380 755 444 667 494 591H906C921 591 931 586 934 576C887 535 810 478 810 478L741 563H80L88 591H343C325 662 296 753 270 824Z"/></svg><p class="kanji"><b>kai</b>to meet</p><span class="shop" lang="ja" id="shopA" aria-hidden="true"></span></div><div><svg class="kanji" viewBox="0 0 1000 1000" aria-hidden="true"><path d="M83 105 91 133H382C396 133 406 128 409 117C373 84 313 37 313 37L261 105ZM79 361 87 389H380C394 389 404 384 406 374C371 341 314 296 314 296L264 361ZM79 491 87 519H380C393 519 403 514 406 503C371 471 313 426 313 426L263 491ZM31 231 39 260H438C451 260 461 255 464 244C428 210 368 163 368 163L316 231ZM815 31C738 83 582 150 450 184L454 197C511 195 572 190 630 182V358H429L437 387H630V573H591L476 527V969H492C538 969 586 945 586 934V885H794V956H813C853 956 908 931 909 923V620C928 616 942 607 948 600L837 516L784 573H744V387H947C961 387 972 382 974 371C935 332 867 275 867 275L808 358H744V164C792 155 837 144 873 133C903 142 924 140 934 131ZM794 602V856H586V602ZM286 643V859H185V643ZM79 615V969H95C139 969 185 945 185 935V887H286V951H304C341 951 393 928 394 920V659C412 655 425 647 431 640L326 560L276 615H188L79 571Z"/></svg><p class="kanji"><b>wa</b>to talk</p><span class="shop" id="shopB" aria-hidden="true">Kaiwa</span></div></div></div>
+.cloth>div{background:var(--ai) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='28' viewBox='0 0 48 28'%3E%3Cpath d='M0 0l24 14L48 0M0 28l24-14 24 14M24 0v28M0 0v28' fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='1.4' stroke-dasharray='4 3'/%3E%3C/svg%3E") center bottom;color:#fff;padding:18px 16px;display:flex;align-items:center;justify-content:center;gap:20px;transform-origin:top}
+.cloth svg{width:clamp(74px,15vw,116px);height:auto;fill:#fff;flex:none}.cloth p{margin:0;font-size:18px;line-height:1.35}.cloth b{display:block;font-size:24px}
+.scenes{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}.scenes label{font-size:13px}.scenes span{justify-content:space-between;gap:10px;padding:14px 4px 10px;border-top:6px solid var(--ai)}
+.scenes b{writing-mode:vertical-rl;font:600 22px/1.2 var(--display)!important;letter-spacing:.08em;height:136px}
+.scenery>.branch{position:absolute;top:0;right:0;width:clamp(170px,33vw,560px);height:auto}.scenery>.branch.left{right:auto;left:0;width:clamp(150px,28vw,480px);transform:scaleX(-1)}body:has(#session:not([hidden])) .branch{width:210px!important}
+.shop{letter-spacing:.12em}.drift i{width:13px;height:13px;border-radius:85% 0 60% 50%;background:#f7a8c0;scale:var(--s)}
+.card{border-bottom-color:#e58ba8}body:has(#session:not([hidden])) .cloth>div{padding:9px}
+@media(max-width:640px){:root{--drop:70px}.scenery>.branch{top:64px}.scenes{grid-template-columns:repeat(4,minmax(0,1fr))}.cloth>div{gap:12px;padding:16px 6px}.cloth p{font-size:15px}.cloth b{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){body:has(#session:not([hidden])) .cloth>div{animation:part .7s cubic-bezier(.2,.7,.3,1)}.cloth>div:last-child{--d:-1}@keyframes part{from{transform:skewX(calc(var(--d,1)*14deg)) scaleY(1.6)}}}
+</style></head><body><a class="skip" href="#main">Skip to practice</a><div class="scenery"><img src="tutor-japan.svg" alt=""><img class="branch" src="tutor-branch.svg" alt=""><img class="branch left" src="tutor-branch.svg" alt=""><div class="drift" aria-hidden="true"><i style="left:32%;--t:16.9s;--w:-2.7s;--x:-16px;--r:362deg;--s:1.0"></i><i style="left:10%;--t:17.1s;--w:-19.1s;--x:-50px;--r:252deg;--s:0.9"></i><i style="left:26%;--t:21.0s;--w:-9.9s;--x:-30px;--r:363deg;--s:0.8"></i><i style="left:21%;--t:13.3s;--w:-3.2s;--x:-37px;--r:319deg;--s:1.1"></i><i style="left:87%;--t:18.8s;--w:-3.3s;--x:-19px;--r:141deg;--s:0.7"></i><i style="left:5%;--t:19.2s;--w:-5.7s;--x:-18px;--r:488deg;--s:1.2"></i><i style="left:51%;--t:18.1s;--w:-19.3s;--x:-69px;--r:492deg;--s:1.1"></i><i style="left:58%;--t:20.6s;--w:-2.8s;--x:-77px;--r:169deg;--s:0.5"></i><i style="left:65%;--t:13.2s;--w:-20.3s;--x:-59px;--r:518deg;--s:1.0"></i><i style="left:40%;--t:15.2s;--w:-17.5s;--x:-24px;--r:299deg;--s:0.9"></i><i style="left:54%;--t:16.8s;--w:-19.0s;--x:-163px;--r:263deg;--s:1.3"></i><i style="left:87%;--t:18.0s;--w:-14.7s;--x:-87px;--r:397deg;--s:1.2"></i><i style="left:74%;--t:12.0s;--w:-13.8s;--x:-24px;--r:256deg;--s:0.7"></i><i style="left:10%;--t:15.8s;--w:-13.4s;--x:-47px;--r:165deg;--s:0.8"></i><i style="left:10%;--t:15.1s;--w:-3.2s;--x:-95px;--r:338deg;--s:1.1"></i><i style="left:17%;--t:11.4s;--w:-12.9s;--x:-159px;--r:313deg;--s:1.1"></i></div></div><div class="wrap"><div class="top"><header class="site-header"><a class="brand" href="index.html">F/S · Field &amp; Signal<small>Matthew Longoria, M. Eng., EIT</small></a><nav aria-label="Speaking practice languages"><a href="kaiwa.html" aria-current=page>Japanese</a><a href="platica.html">Spanish</a><a href="causette.html">French</a></nav></header><div class="noren sign"><div class="cloth"><div><svg class="name" viewBox="0 0 1000 1000" aria-hidden="true"><path d="M253 388 261 416H721C735 416 745 411 748 400C704 362 632 308 632 308L569 388ZM539 102C599 257 730 385 884 455C892 408 925 353 979 337L980 321C830 287 646 206 555 90C588 88 601 81 605 67L421 22C380 161 200 359 25 461L31 472C237 401 449 250 539 102ZM100 829 171 967C183 965 194 957 201 945C439 897 603 861 722 830C745 869 762 910 772 949C907 1045 999 763 604 652L594 659C633 699 674 749 707 803L321 822C380 755 444 667 494 591H906C921 591 931 586 934 576C887 535 810 478 810 478L741 563H80L88 591H343C325 662 296 753 270 824Z"/></svg><p class="name"><b>kai</b>to meet</p><span class="shop" lang="ja" id="shopA" aria-hidden="true"></span></div><div><svg class="name" viewBox="0 0 1000 1000" aria-hidden="true"><path d="M83 105 91 133H382C396 133 406 128 409 117C373 84 313 37 313 37L261 105ZM79 361 87 389H380C394 389 404 384 406 374C371 341 314 296 314 296L264 361ZM79 491 87 519H380C393 519 403 514 406 503C371 471 313 426 313 426L263 491ZM31 231 39 260H438C451 260 461 255 464 244C428 210 368 163 368 163L316 231ZM815 31C738 83 582 150 450 184L454 197C511 195 572 190 630 182V358H429L437 387H630V573H591L476 527V969H492C538 969 586 945 586 934V885H794V956H813C853 956 908 931 909 923V620C928 616 942 607 948 600L837 516L784 573H744V387H947C961 387 972 382 974 371C935 332 867 275 867 275L808 358H744V164C792 155 837 144 873 133C903 142 924 140 934 131ZM794 602V856H586V602ZM286 643V859H185V643ZM79 615V969H95C139 969 185 945 185 935V887H286V951H304C341 951 393 928 394 920V659C412 655 425 647 431 640L326 560L276 615H188L79 571Z"/></svg><p class="name"><b>wa</b>to talk</p><span class="shop" aria-hidden="true">Kaiwa</span></div></div></div></div><main id="main"><div class="app">
 <div class="intro"><h1>Kaiwa means conversation</h1><p class="lead">The Japanese word <span lang="ja">会話</span> joins “meet” and “talk.” That’s the idea here: meet Aki, an AI partner, and talk. Aki fixes your mistakes, helps when you’re stuck, and remembers you next time.</p><p><button type="button" class="secondary" id="hearName">Hear “kaiwa”</button></p></div>
 
 <form id="setup" class="card">
-<div id="demoNote" class="msg warn" hidden>The live tutor isn't connected yet. You can still run a short scripted café lesson with spoken Japanese; its replies are fixed and your answers aren't checked.</div>
 <div id="liveSetup"><h2>Pick a place to talk</h2><div class="scenes" id="scenes" role="radiogroup" aria-label="Scene"></div>
 <label id="customWrap" hidden>Describe the scene<input id="custom" maxlength="200" placeholder="I'm asking a neighbor about recycling day"></label>
 <label>Level<select id="level"><option value="first">First steps: very short sentences</option><option value="n5">N5: simple everyday talk</option><option value="n4">N4: longer, more natural</option></select></label>
@@ -92,12 +28,12 @@ button:disabled{opacity:.5;cursor:default}
 
 <section id="session" class="card session" hidden aria-labelledby="sceneTitle">
 <div class="bar"><h2 id="sceneTitle" tabindex="-1"></h2><button type="button" class="secondary" id="end">Finish</button></div>
-<div class="checks"><label><input type="checkbox" id="optKana">Kana</label><label><input type="checkbox" id="optRoma">Rōmaji</label><label><input type="checkbox" id="optEn">English</label><label><input type="checkbox" id="optSlow">Slow voice</label><label id="handsWrap"><input type="checkbox" id="optHands">Hands-free</label></div>
+<div class="checks"><label class="kanaOnly"><input type="checkbox" id="optKana">Kana</label><label class="kanaOnly"><input type="checkbox" id="optRoma">Rōmaji</label><label><input type="checkbox" id="optEn">English</label><label><input type="checkbox" id="optSlow">Slow voice</label><label id="handsWrap"><input type="checkbox" id="optHands">Hands-free</label></div>
 <div class="log" id="log" role="log" aria-label="Conversation" tabindex="0"></div>
 <button type="button" class="secondary" id="hintBtn" aria-expanded="false" hidden>What could I say?</button><div class="hints" id="hints" hidden></div>
 <div class="talk"><button type="button" id="mic">Speak</button><p id="status" role="status"></p></div>
 <div class="meter" aria-hidden="true"><i id="level-bar"></i></div>
-<form class="typing" id="typing" style="margin-top:12px"><input id="text" lang="ja" maxlength="300" autocomplete="off" aria-label="Type your reply" placeholder="Or type a reply"><button type="submit" class="secondary">Send</button></form>
+<form class="typing" id="typing" style="margin-top:12px"><input id="text" lang="ja-JP" maxlength="300" autocomplete="off" aria-label="Type your reply" placeholder="Or type a reply"><button type="submit" class="secondary">Send</button></form>
 <div id="error" role="alert"></div></section>
 
 <section id="memory" class="card" hidden><h2 id="memTitle" tabindex="-1">What Aki remembers</h2><p>This stays in this browser and is sent with your messages so Aki can use it. Turn it off or delete anything you like.</p>
@@ -108,385 +44,30 @@ button:disabled{opacity:.5;cursor:default}
 
 <section id="recap" class="card" hidden><h2 id="recapTitle" tabindex="-1">Session recap</h2><p id="recapText"></p><ul class="saved" id="recapList"></ul><div class="actions"><button type="button" id="again">Back to scenes</button></div></section>
 
+
 <p class="disclaimer">Prototype. AI replies, readings and corrections can be wrong, so check anything important. It doesn't score pronunciation. When you use the live tutor, your recording and text go to Cloudflare Workers AI to produce the reply, and natural voices are spoken by Microsoft Azure; this site doesn't store them. Saved phrases and memory stay in this browser; if memory is on, a short summary is sent with each message.</p>
 <footer>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT · <a href="tools.html#web-apps">More web apps</a></footer></div></main></div>
-<script>
-/* Paste the Worker address between the quotes, e.g. 'https://kaiwa.yourname.workers.dev' */
-const KAIWA_BACKEND = 'https://kaiwa.matthewalongoria.workers.dev';
-</script>
-<script id="romaji">
-/* Rōmaji is computed from the kana reading, so it always matches the kana shown. */
-const toRomaji = (() => {
-  const T = {}, add = (k, r) => k.split(' ').forEach((c, i) => T[c] = r.split(' ')[i]);
-  add('あ い う え お か き く け こ が ぎ ぐ げ ご さ し す せ そ ざ じ ず ぜ ぞ た ち つ て と だ ぢ づ で ど', 'a i u e o ka ki ku ke ko ga gi gu ge go sa shi su se so za ji zu ze zo ta chi tsu te to da ji zu de do');
-  add('な に ぬ ね の は ひ ふ へ ほ ば び ぶ べ ぼ ぱ ぴ ぷ ぺ ぽ ま み む め も や ゆ よ ら り る れ ろ わ を ん ゔ', 'na ni nu ne no ha hi fu he ho ba bi bu be bo pa pi pu pe po ma mi mu me mo ya yu yo ra ri ru re ro wa o n vu');
-  add('ぁ ぃ ぅ ぇ ぉ ゃ ゅ ょ', 'a i u e o ya yu yo');
-  const Y = { き: 'ky', ぎ: 'gy', し: 'sh', じ: 'j', ち: 'ch', ぢ: 'j', に: 'ny', ひ: 'hy', び: 'by', ぴ: 'py', み: 'my', り: 'ry' };
-  for (const k in Y) { T[k + 'ゃ'] = Y[k] + 'a'; T[k + 'ゅ'] = Y[k] + 'u'; T[k + 'ょ'] = Y[k] + 'o'; }
-  add('ふぁ ふぃ ふぇ ふぉ てぃ でぃ とぅ どぅ しぇ じぇ ちぇ うぃ うぇ うぉ ゔぁ ゔぃ ゔぇ ゔぉ つぁ でゅ', 'fa fi fe fo ti di tu du she je che wi we wo va vi ve vo tsa dyu');
-  const P = { '。': '.', '、': ',', '？': '?', '！': '!', '「': '"', '」': '"', '・': ' ', '〜': '~', '…': '...' };
-  const WA = /^(は|では|には|とは|のは|からは|までは|こんにちは|こんばんは|それでは|または)$/;
-  function word(w) {
-    let core = w.replace(/[。、？！「」…]/g, '');
-    if (core === 'へ') w = w.replace('へ', 'え');
-    else if (WA.test(core) || /^(では|それでは)(ない|ありません|なく)/.test(core)) w = w.replace(/は(?!.*は)/, 'わ');
-    let out = '', dbl = false;
-    for (let i = 0; i < w.length; i++) {
-      const c = w[i];
-      if (c === 'っ') { dbl = true; continue; }
-      if (c === 'ー') { const v = out.match(/[aeiou](?=[^aeiou]*$)/); out += v ? v[0] : ''; continue; }
-      let r = T[c + (w[i + 1] || '')];
-      if (r) i++; else r = T[c] ?? P[c] ?? (/[ -~]/.test(c) ? c : null);
-      if (r === null) return null;
-      if (dbl) { if (/^[a-z]/.test(r) && !/^[aeiou]/.test(r)) r = (r.startsWith('ch') ? 't' : r[0]) + r; dbl = false; }
-      if (c === 'ん' && /[あいうえおやゆよ]/.test(w[i + 1] || '')) r = "n'";
-      out += r;
-    }
-    return out;
-  }
-  return kana => {
-    const h = String(kana || '').normalize('NFKC').replace(/[ァ-ヴ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/\?/g, '？').replace(/!/g, '！');
-    const words = h.trim().split(/\s+/).filter(Boolean).map(word);
-    if (!words.length || words.includes(null)) return ''; // kanji slipped into the reading: show nothing rather than something wrong
-    const s = words.join(' ').replace(/ +([.,?!])/g, '$1').replace(/([.,?!])(?=[a-z])/g, '$1 ');
-    return s.replace(/(^|[.?!] )([a-z])/g, (m, a, b) => a + b.toUpperCase());
-  };
-})();
-</script>
-<script>
-(() => { 'use strict';
-const $ = id => document.getElementById(id);
-const BASE = KAIWA_BACKEND.trim().replace(/\/+$/, ''), LIVE = Boolean(BASE);
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('kaiwa.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('kaiwa.' + k, JSON.stringify(v)); } catch {} } };
-const SCENES = [
-  ['chat', '雑談', 'Small talk', 'Friendly small talk between two people who just met.'],
-  ['cafe', 'カフェ', 'Café', 'The learner is a customer ordering at a small café. You are the staff.'],
-  ['ramen', 'ラーメン屋', 'Ramen shop', 'The learner is ordering at a busy ramen shop. You are the cook behind the counter.'],
-  ['konbini', 'コンビニ', 'Mini-mart', 'The learner is paying at a convenience store. You are the clerk asking about bags, heating food and payment.'],
-  ['station', '駅', 'Finding the way', 'The learner is lost near a train station and asks you, a passer-by, for directions.'],
-  ['hotel', 'ホテル', 'Hotel check-in', 'The learner is checking in at a hotel. You are at the front desk.'],
-  ['games', 'ゲーム', 'Talking games', 'You and the learner are friends chatting about video games you like.'],
-  ['custom', '自由', 'Your own scene', '']
-];
-const L = (jp, kana, en) => ({ jp, kana, en });
-const DEMO = [
-  { reply: L('いらっしゃいませ。何名様ですか？', 'いらっしゃいませ。 なんめいさま です か？', 'Welcome. How many people?'), hints: [L('一人です。', 'ひとり です。', 'Just me.'), L('二人です。', 'ふたり です。', 'Two people.')] },
-  { reply: L('こちらへどうぞ。ご注文は？', 'こちら へ どうぞ。 ごちゅうもん は？', 'This way, please. What would you like?'), hints: [L('コーヒーをお願いします。', 'コーヒー を おねがいします。', 'Coffee, please.'), L('おすすめは何ですか？', 'おすすめ は なん です か？', 'What do you recommend?')] },
-  { reply: L('ホットとアイス、どちらがいいですか？', 'ホット と アイス、 どちら が いい です か？', 'Would you like it hot or iced?'), hints: [L('ホットでお願いします。', 'ホット で おねがいします。', 'Hot, please.'), L('アイスをください。', 'アイス を ください。', 'Iced, please.')] },
-  { reply: L('かしこまりました。ケーキはいかがですか？', 'かしこまりました。 ケーキ は いかが です か？', 'Certainly. Would you like some cake?'), hints: [L('はい、ください。', 'はい、 ください。', 'Yes, please.'), L('いいえ、大丈夫です。', 'いいえ、 だいじょうぶ です。', "No, I'm fine.")] },
-  { reply: L('ありがとうございます。少々お待ちください。', 'ありがとう ございます。 しょうしょう おまち ください。', 'Thank you. One moment, please.'), hints: [], done: true }
-];
-
-let S = null, audioCtx = null, rec = null, voices = [], utter = null;
-const synth = window.speechSynthesis;
-const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext));
-
-/* ---------- small DOM helpers (text only, never HTML from the model) ---------- */
-const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
-const btn = (text, fn) => { const b = el('button', 'secondary', text); b.type = 'button'; b.onclick = fn; return b; };
-function lines(box, l) {
-  const jp = el('p', 'jp', l.jp); jp.lang = 'ja'; box.append(jp);
-  if (l.kana) { const k = el('p', 'kana', l.kana); k.lang = 'ja'; box.append(k); const r = toRomaji(l.kana); if (r) box.append(el('p', 'roma', r)); }
-  if (l.en) box.append(el('p', 'en', l.en));
-}
-const msg = (id, text) => { $(id).replaceChildren(...(text ? [el('div', 'msg error', text)] : [])); };
-const status = t => { $('status').textContent = t; };
-const bottom = () => { $('log').scrollTop = $('log').scrollHeight; };
-
-/* ---------- voice out ---------- */
-const rank = v => (/natural|neural|premium|online/i.test(v.name) ? 4 : /enhanced/i.test(v.name) ? 3 : 0) + (/google|siri|kyoko|o-ren|nanami/i.test(v.name) ? 1 : 0);
-let cloud = false, turnId = 0;
-const player = new Audio(), clips = new Map(); // one player, unlocked by the first tap, so phones let it speak later
-let unlocked = false, settle = null;
-function unlock() {
-  if (unlocked || !cloud || settle) return; unlocked = true;
-  player.src = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAAAAA=='; player.play().catch(e => { if (e.name === 'NotAllowedError') unlocked = false; });
-}
-async function cloudClip(text, voice) {
-  const key = voice + text; if (clips.has(key)) return clips.get(key);
-  const pass = store.get('pass', '');
-  const res = await fetch(BASE + '/speak', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', ...(pass && { 'X-Kaiwa-Passcode': encodeURIComponent(pass) }) }, body: JSON.stringify({ text, voice }) });
-  if (!res.ok) throw new Error('voice');
-  const url = URL.createObjectURL(await res.blob()); clips.set(key, url);
-  if (clips.size > 60) { const [k, u] = clips.entries().next().value; URL.revokeObjectURL(u); clips.delete(k); }
-  return url;
-}
-// Resolves true when finished, false when interrupted, null when this voice failed and the device voice should step in.
-async function cloudSpeak(text, voice) {
-  hush(); const id = ++turnId;
-  try {
-    const url = await cloudClip(text, voice); if (id !== turnId) return false;
-    player.src = url; player.preservesPitch = true; player.playbackRate = player.defaultPlaybackRate = $('optSlow').checked ? 0.82 : 1;
-    return await new Promise((done, bad) => {
-      settle = done; player.onended = () => done(true); player.onerror = bad;
-      player.onplaying = () => { player.onpause = () => { if (!player.ended) done(false); }; }; // paused from the lock screen or by a call
-      player.play().catch(bad);
-    });
-  } catch { return id === turnId ? null : false; } finally { if (id === turnId) settle = player.onended = player.onerror = player.onplaying = player.onpause = null; }
-}
-function loadVoices() {
-  voices = synth ? synth.getVoices().filter(v => /^ja/i.test(v.lang)).sort((a, b) => rank(b) - rank(a)) : [];
-  const want = store.get('voice', '');
-  $('voice').replaceChildren(...voices.map(v => { const o = el('option', '', v.name.replace(/ - Japanese.*$/, '')); o.value = v.voiceURI; o.selected = v.voiceURI === want; return o; }));
-  if (cloud) $('voice').prepend(...[['cloud:female', 'Female, natural'], ['cloud:male', 'Male, natural']].map(([v, t]) => { const o = el('option', '', t); o.value = v; return o; }));
-  if (cloud) $('voice').value = [...$('voice').options].some(o => o.value === want) ? want : 'cloud:female';
-  $('voiceHelp').hidden = cloud;
-  if (!voices.length && !cloud) $('voice').append(el('option', '', 'No Japanese voice found on this device'));
-  $('tryVoice').disabled = !voices.length && !cloud;
-}
-loadVoices();
-if (synth) { synth.addEventListener?.('voiceschanged', loadVoices); }
-function hush() { utter = null; turnId++; synth?.cancel(); player.onended = player.onerror = player.onplaying = player.onpause = null; settle?.(false); settle = null; player.pause(); }
-async function speak(text) {
-  const pick = $('voice').value;
-  if (cloud && pick.startsWith('cloud:')) { const said = await cloudSpeak(text, pick.slice(6)); if (said !== null) return said; }
-  return deviceSpeak(text);
-}
-function deviceSpeak(text) {
-  return new Promise(done => {
-    if (!synth) return done(false);
-    hush();
-    const u = utter = new SpeechSynthesisUtterance(text);
-    u.lang = 'ja-JP'; u.rate = $('optSlow').checked ? 0.8 : 1;
-    const v = voices.find(x => x.voiceURI === $('voice').value) || voices[0]; if (v) u.voice = v;
-    const guard = setTimeout(() => finish(false), 4000 + text.length * 450);
-    const finish = ok => { clearTimeout(guard); done(ok && utter === u); };
-    u.onend = () => finish(true); u.onerror = () => finish(false);
-    synth.speak(u);
-  });
-}
-
-/* ---------- voice in: record, stop on silence, convert to 16 kHz WAV ---------- */
-async function toWav(blob) {
-  const buf = await audioCtx.decodeAudioData(await blob.arrayBuffer());
-  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(buf.duration * 16000)), 16000);
-  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
-  const pcm = (await off.startRendering()).getChannelData(0), out = new DataView(new ArrayBuffer(44 + pcm.length * 2));
-  const tag = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
-  tag(0, 'RIFF'); out.setUint32(4, 36 + pcm.length * 2, true); tag(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
-  out.setUint32(24, 16000, true); out.setUint32(28, 32000, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); tag(36, 'data'); out.setUint32(40, pcm.length * 2, true);
-  for (let i = 0; i < pcm.length; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 32767, true);
-  const bytes = new Uint8Array(out.buffer); let s = '';
-  for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
-  return btoa(s);
-}
-async function listen() {
-  const mine = S;
-  if (!mine || mine.busy || rec) return;
-  hush(); msg('error', '');
-  const r = rec = { stream: null, recorder: null, cancelled: false, heard: false };
-  $('mic').textContent = 'Stop'; $('mic').classList.add('live'); status('Opening the microphone…');
-  try {
-    r.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-    if (r.cancelled || S !== mine) return release(r);
-    await audioCtx.resume();
-    const node = audioCtx.createAnalyser(), src = audioCtx.createMediaStreamSource(r.stream), data = new Float32Array(1024);
-    node.fftSize = 1024; src.connect(node); r.src = src;
-    const chunks = []; r.recorder = new MediaRecorder(r.stream);
-    r.recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
-    r.recorder.onstop = async () => {
-      const type = r.recorder.mimeType; release(r);
-      if (r.cancelled || S !== mine) return;
-      if (!r.heard) return status("I didn't hear anything. Tap Speak to try again.");
-      await heard(mine, new Blob(chunks, { type }));
-    };
-    r.recorder.start(250); status('Listening. Stops when you pause.');
-    const began = performance.now(); let last = began, floor = 0.006;
-    r.timer = setInterval(() => {
-      node.getFloatTimeDomainData(data);
-      const rms = Math.sqrt(data.reduce((a, v) => a + v * v, 0) / data.length), now = performance.now();
-      const gate = Math.max(0.012, floor * 3);
-      if (rms > gate) { last = now; r.heard = true; } else floor = floor * 0.95 + rms * 0.05;
-      $('level-bar').style.width = Math.min(100, rms * 500) + '%';
-      if ((r.heard && now - last > 1700) || (!r.heard && now - began > 9000) || now - began > 29000) stopRec(r);
-    }, 60);
-  } catch (e) {
-    release(r); if (S !== mine) return;
-    $('optHands').checked = false; status('');
-    msg('error', e.name === 'NotAllowedError' ? 'Microphone access is blocked. Allow it in your browser settings, or type instead.' : 'No microphone could be opened. You can type instead.');
-  }
-}
-function stopRec(r) { clearInterval(r.timer); if (r.recorder?.state === 'recording') r.recorder.stop(); else { r.cancelled = true; release(r); status(''); } }
-function release(r) {
-  clearInterval(r.timer); r.src?.disconnect(); r.stream?.getTracks().forEach(t => t.stop());
-  if (rec === r) { rec = null; $('mic').textContent = 'Speak'; $('mic').classList.remove('live'); $('level-bar').style.width = 0; }
-}
-async function heard(mine, blob) {
-  setBusy(true, 'Working out what you said…');
-  try {
-    const { text } = await api('/transcribe', { audio: await toWav(blob) });
-    if (S !== mine) return;
-    setBusy(false);
-    if (!text) return status("I couldn't make that out. Try again a little slower.");
-    await say(text);
-  } catch (e) { if (S === mine) fail(e); }
-}
-
-/* ---------- backend ---------- */
-async function api(path, body) {
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
-  try {
-    const res = await fetch(BASE + path, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(store.get('pass', '') && { 'X-Kaiwa-Passcode': encodeURIComponent(store.get('pass', '')) }) }, body: JSON.stringify(body) });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw Object.assign(new Error(data.message || 'The tutor had a problem. Please try again.'), { code: data.error });
-    return data;
-  } catch (e) {
-    if (e.code) throw e;
-    if (e.name === 'AbortError') throw new Error('The tutor took too long to answer. Please try again.');
-    if (e instanceof TypeError) throw new Error("Couldn't reach the tutor. Check your connection and try again.");
-    throw e;
-  } finally { clearTimeout(t); }
-}
-function setBusy(b, text = '') { if (S) S.busy = b; $('mic').disabled = b || !LIVE || !canRecord; $('typing').querySelector('button').disabled = b; $('hints').querySelectorAll('button').forEach(x => x.disabled = b); status(text); }
-function fail(e) {
-  setBusy(false); $('optHands').checked = false;
-  if (e.code === 'passcode') { finish(true); $('passWrap').hidden = false; msg('setupError', e.message); $('pass').focus(); return; }
-  msg('error', e.message);
-}
-
-/* ---------- memory: kept in this browser, summarised to the tutor ---------- */
-const MEM = { on: true, facts: [], fixes: [] };
-const mem = () => { const m = { ...MEM, ...store.get('mem', {}) }; return { on: m.on !== false, facts: [].concat(m.facts), fixes: [].concat(m.fixes) }; };
-function editMem(fn) { const m = mem(); fn(m); store.set('mem', m); drawMem(); }
-function addFact(m, text) {
-  const t = text.trim().replace(/\.$/, '').slice(0, 100); if (!t) return;
-  const same = f => f.toLowerCase() === t.toLowerCase() || (/^name is /i.test(t) && /^name is /i.test(f));
-  m.facts = [t, ...m.facts.filter(f => !same(f))].slice(0, 20);
-}
-// Learned things are only kept once the learner moves on, so "Not what I said" can still undo them.
-function keep(s) {
-  const p = s?.pending; if (!p) return; s.pending = null; if (!mem().on) return;
-  editMem(m => {
-    if (p.remember) addFact(m, p.remember);
-    if (p.fix) { const i = m.fixes.findIndex(f => f.jp === p.fix.jp), old = i >= 0 ? m.fixes.splice(i, 1)[0] : { n: 0 }; m.fixes = [{ ...p.fix, said: p.said, n: old.n + 1, ok: 0 }, ...m.fixes].slice(0, 40); }
-    const hit = p.used && m.fixes.find(f => f.jp === p.used.jp);
-    if (hit && !s.credited.has(hit.jp)) { s.credited.add(hit.jp); hit.ok += 1; if (hit.ok >= 2) m.fixes = m.fixes.filter(f => f !== hit); } // right in two sessions: learned
-  });
-}
-function recall() {
-  const m = mem(); if (!m.on) return { facts: [], practice: [] };
-  return { facts: m.facts.slice(0, 12), practice: [...m.fixes].sort((a, b) => (b.n - b.ok) - (a.n - a.ok)).slice(0, 4) };
-}
-let sure = false;
-function drawMem() {
-  const m = mem(), n = m.facts.length, k = m.fixes.length; $('optMem').checked = m.on;
-  $('memNote').hidden = !LIVE; $('memNote').textContent = !m.on ? 'Memory is off.' : n || k ? `Aki remembers ${n} ${n === 1 ? 'thing' : 'things'} about you and ${k} ${k === 1 ? 'phrase' : 'phrases'} to practice.` : 'Aki will remember what you share and the mistakes you make.';
-  const row = (body, fn) => { const li = el('li', 'memrow'); li.append(body, btn('Forget', fn)); return li; }, none = t => el('li', 'small', t);
-  $('factList').replaceChildren(...(n ? m.facts.map(f => row(el('p', '', f), () => editMem(x => { x.facts = x.facts.filter(y => y !== f); }))) : [none('Nothing yet.')]));
-  $('fixList').replaceChildren(...(k ? m.fixes.map(f => { const d = el('div'); lines(d, f); if (f.note) d.append(el('p', 'small', f.note)); return row(d, () => editMem(x => { x.fixes = x.fixes.filter(y => y.jp !== f.jp); })); }) : [none('Corrections from your sessions show up here, and drop off once you get them right in two sessions.')]));
-  sure = false; $('memClear').textContent = 'Forget everything';
-}
-
-/* ---------- conversation ---------- */
-async function nextTurn() {
-  const mine = S; setBusy(true, 'Aki is thinking…'); msg('error', ''); $('hintBtn').hidden = $('hints').hidden = true;
-  let t;
-  try {
-    t = LIVE ? await api('/chat', { scene: S.scene, level: S.level, memory: { facts: S.memory.facts, practice: S.memory.practice.map(f => ({ jp: f.jp, said: f.said, note: f.note })) }, messages: S.turns.map(x => ({ role: x.role, content: x.jp })) }) : DEMO[Math.min(S.turns.filter(x => x.role === 'assistant').length, DEMO.length - 1)];
-  } catch (e) {
-    if (S !== mine) return;
-    // take the unanswered message back so it can be resent
-    const last = S.turns.at(-1); if (last?.role === 'user') { S.turns.pop(); last.node.remove(); $('text').value = last.jp; }
-    return fail(e);
-  }
-  if (S !== mine) return;
-  const you = S.turns.at(-1);
-  if (LIVE && you?.role === 'user') S.pending = { fix: t.correction, said: you.jp, remember: t.remember, used: t.correction ? null : S.memory.practice[(t.used || 0) - 1] };
-  if (t.correction && you?.role === 'user') {
-    you.fix = t.correction; const f = el('div', 'fix'); f.append(el('p', 'label', 'More natural')); lines(f, t.correction);
-    if (t.correction.note) f.append(el('p', 'why', t.correction.note));
-    const m = el('div', 'mini'); m.append(btn('Hear it', () => speak(t.correction.jp)), saveBtn(t.correction)); f.append(m); you.node.append(f);
-  }
-  const node = el('div', 'turn'), b = el('div', 'bubble'), m = el('div', 'mini'); lines(b, t.reply);
-  const en = btn('English', () => { node.classList.toggle('open'); }); en.className += ' en-btn';
-  m.append(btn('Replay', () => speak(t.reply.jp)), en, saveBtn(t.reply)); node.append(b, m); $('log').append(node);
-  S.turns.push({ role: 'assistant', jp: t.reply.jp, node }); bottom();
-  $('hints').replaceChildren(...t.hints.map(h => { const x = btn('', () => say(h.jp, h)); lines(x, h); return x; }));
-  $('hintBtn').hidden = !t.hints.length; $('hintBtn').setAttribute('aria-expanded', 'false');
-  setBusy(false, t.done ? 'End of the scripted lesson. Tap Finish.' : LIVE && canRecord ? 'Your turn.' : LIVE ? 'Your turn. Type a reply.' : 'Your turn. Type, or pick a suggestion.');
-  S.done = Boolean(t.done);
-  const ok = await speak(t.reply.jp);
-  if (ok && S === mine && !S.busy && $('optHands').checked && !$('text').value) listen();
-}
-async function say(text, known) {
-  text = text.trim(); if (!S || S.busy || S.done || !text) return;
-  if (rec) { rec.cancelled = true; stopRec(rec); }
-  hush(); keep(S);
-  $('log').querySelectorAll('.redo').forEach(x => x.remove());
-  const node = el('div', 'turn you'), b = el('div', 'bubble'); lines(b, known || { jp: text }); node.append(b);
-  const mine = { role: 'user', jp: text, node };
-  if (LIVE) { const m = el('div', 'mini redo'); m.append(btn('Not what I said', () => redo(mine))); node.append(m); }
-  $('log').append(node); S.turns.push(mine); $('text').value = ''; bottom();
-  await nextTurn();
-}
-function redo(turn) {
-  if (!S || S.busy) return; const i = S.turns.indexOf(turn); if (i < 0) return;
-  hush(); if (rec) { rec.cancelled = true; stopRec(rec); }
-  S.pending = null; S.turns.splice(i).forEach(t => t.node.remove()); $('hintBtn').hidden = $('hints').hidden = true;
-  $('text').value = turn.jp; status('Fix the text and send it, or tap Speak again.'); $('text').focus();
-}
-
-/* ---------- saved phrases and recap ---------- */
-const saved = () => store.get('saved', []);
-function saveBtn(l) {
-  const has = () => saved().some(x => x.jp === l.jp), b = btn('', () => { const s = saved(); store.set('saved', has() ? s.filter(x => x.jp !== l.jp) : [{ jp: l.jp, kana: l.kana, en: l.en }, ...s].slice(0, 300)); draw(); });
-  const draw = () => { b.textContent = has() ? 'Saved' : 'Save'; b.setAttribute('aria-pressed', has()); }; draw(); return b;
-}
-function showRecap(title, text, items) {
-  $('setup').hidden = $('session').hidden = true; $('recap').hidden = false; $('recapTitle').textContent = title; $('recapText').textContent = text;
-  $('recapList').replaceChildren(...items.map(l => { const li = el('li'); if (l.said) { const p = el('p', 'small', 'You said: ' + l.said); li.append(p); } lines(li, l); if (l.note) li.append(el('p', 'small', l.note)); const m = el('div', 'mini'); m.append(btn('Hear it', () => speak(l.jp)), saveBtn(l)); li.append(m); return li; }));
-  $('recapTitle').focus();
-}
-function finish(quiet) {
-  const old = S; keep(old); S = null; hush(); if (rec) { rec.cancelled = true; stopRec(rec); }
-  $('session').hidden = true;
-  if (quiet) { $('setup').hidden = false; return; }
-  const mine = old.turns.filter(t => t.role === 'user'), fixes = mine.filter(t => t.fix).map(t => ({ ...t.fix, said: t.jp }));
-  const n = mine.length + (mine.length === 1 ? ' reply' : ' replies');
-  showRecap('Session recap', !LIVE ? `You gave ${n} in the scripted lesson. Answers weren't checked.` : fixes.length ? `You gave ${n}. Practice these out loud:` : mine.length ? `You gave ${n}, with no corrections.` : 'No replies this time.', fixes);
-}
-
-/* ---------- wiring ---------- */
-$('scenes').append(...SCENES.map(([id, jp, en], i) => { const l = el('label'), r = el('input'), s = el('span'), b = el('b', '', jp); r.type = 'radio'; r.name = 'scene'; r.value = id; r.checked = i === 0; b.lang = 'ja'; s.append(b, en); l.append(r, s); return l; }));
-$('scenes').onchange = e => { $('customWrap').hidden = e.target.value !== 'custom'; };
-$('demoNote').hidden = LIVE; $('liveSetup').hidden = !LIVE; $('handsWrap').hidden = !LIVE || !canRecord; $('mic').hidden = !LIVE || !canRecord;
-if (!LIVE) $('start').textContent = 'Start the café lesson';
-const opts = { optKana: 0, optRoma: 1, optEn: 0, optSlow: 1, optHands: 0 };
-const applyOpts = () => { const c = $('session').classList; c.toggle('hide-kana', !$('optKana').checked); c.toggle('hide-roma', !$('optRoma').checked); c.toggle('hide-en', !$('optEn').checked); };
-for (const id in opts) { $(id).checked = store.get(id, Boolean(opts[id])); $(id).onchange = () => { store.set(id, $(id).checked); applyOpts(); }; }
-applyOpts(); $('level').value = store.get('level', 'first');
-$('setup').onsubmit = e => {
-  e.preventDefault(); msg('setupError', '');
-  const sc = LIVE ? SCENES.find(s => s[0] === document.querySelector('[name=scene]:checked').value) : SCENES[1], scene = sc[0] === 'custom' ? $('custom').value.trim() : sc[3];
-  if (!scene) { msg('setupError', 'Describe your scene first.'); $('custom').focus(); return; }
-  if ($('pass').value) { store.set('pass', $('pass').value); $('pass').value = ''; }
-  store.set('level', $('level').value);
-  // phones only allow sound and audio processing that begin from a tap, so unlock both here
-  const AC = window.AudioContext || window.webkitAudioContext; if (AC && !audioCtx) audioCtx = new AC(); audioCtx?.resume();
-  if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
-  const memory = recall(), again = sc[0] === 'chat' && memory.facts.length;
-  S = { scene: again ? 'Friendly catch-up between two people who already know each other. Do not say はじめまして.' : scene, level: $('level').value, turns: [], busy: false, done: false, memory, pending: null, credited: new Set() };
-  $('log').replaceChildren(); $('sceneTitle').textContent = sc[2]; $('shopA').textContent = sc[1]; $('setup').hidden = true; $('session').hidden = false; $('sceneTitle').focus(); msg('error', '');
-  nextTurn();
+<script src="tutor-romaji.js"></script><script>
+window.TUTOR = {
+  id: "kaiwa",
+  backend: "https://kaiwa.matthewalongoria.workers.dev",
+  lang: "ja",
+  locale: "ja-JP",
+  language: "Japanese",
+  partner: "Aki",
+  word: "会話",
+  sample: "こんにちは。一緒に話しましょう。",
+  again: "Do not say はじめまして.",
+  romaji: toRomaji,
+  scenes: [ // id, sign, English label, what the AI is told
+    ["chat", "雑談", "Small talk", "Friendly small talk between two people who just met."],
+    ["cafe", "カフェ", "Café", "The learner is a customer ordering at a small café. You are the staff."],
+    ["ramen", "ラーメン屋", "Ramen shop", "The learner is ordering at a busy ramen shop. You are the cook behind the counter."],
+    ["konbini", "コンビニ", "Mini-mart", "The learner is paying at a convenience store. You are the clerk asking about bags, heating food and payment."],
+    ["station", "駅", "Finding the way", "The learner is lost near a train station and asks you, a passer-by, for directions."],
+    ["hotel", "ホテル", "Hotel check-in", "The learner is checking in at a hotel. You are at the front desk."],
+    ["games", "ゲーム", "Talking games", "You and the learner are friends chatting about video games you like."],
+    ["custom", "自由", "Your own scene", ""]
+  ]
 };
-$('mic').onclick = () => rec ? stopRec(rec) : listen();
-$('typing').onsubmit = e => { e.preventDefault(); say($('text').value); };
-$('hintBtn').onclick = () => { const open = $('hints').hidden; $('hints').hidden = !open; $('hintBtn').setAttribute('aria-expanded', open); };
-$('end').onclick = () => finish(false);
-$('voice').onchange = () => { store.set('voice', $('voice').value); speak('こんにちは。一緒に話しましょう。'); };
-$('tryVoice').onclick = () => speak('こんにちは。一緒に話しましょう。');
-$('hearName').onclick = () => speak('会話');
-$('hearName').hidden = !synth && !LIVE;
-if (LIVE) fetch(BASE + '/').then(r => r.json()).then(d => { cloud = d.voices === true; loadVoices(); }).catch(() => {});
-addEventListener('click', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
-$('showMem').hidden = !LIVE; drawMem();
-$('showMem').onclick = () => { drawMem(); $('setup').hidden = true; $('memory').hidden = false; $('memTitle').focus(); };
-$('memBack').onclick = () => { $('memory').hidden = true; $('setup').hidden = false; };
-$('optMem').onchange = () => editMem(m => { m.on = $('optMem').checked; });
-$('addFact').onsubmit = e => { e.preventDefault(); editMem(m => addFact(m, $('factText').value)); $('factText').value = ''; };
-$('memClear').onclick = () => { if (!sure) { sure = true; $('memClear').textContent = 'Tap again to delete it all'; return; } editMem(m => { m.facts = []; m.fixes = []; }); };
-$('again').onclick = () => { hush(); $('recap').hidden = true; $('setup').hidden = false; };
-$('showSaved').onclick = () => { const s = saved(); showRecap('Saved phrases', s.length ? '' : 'Nothing saved yet. Tap Save under a phrase while you practice.', s); };
-addEventListener('pagehide', () => { keep(S); hush(); if (rec) { rec.cancelled = true; stopRec(rec); } });
-})();
-</script></body></html>
+</script><script src="tutor.js"></script></body></html>
