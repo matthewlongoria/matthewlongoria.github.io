@@ -6,7 +6,8 @@ const root = document.getElementById('write'), NS = 'http://www.w3.org/2000/svg'
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 const btn = (text, fn, cls = 'secondary') => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
 const ja = (tag, cls, text) => { const n = el(tag, cls, text); n.lang = 'ja'; return n; };
-const say = t => window.tutorSpeak?.(t);
+// single は and へ would be read as the particles “wa” and “e”, so lone kana are sent as katakana
+const say = t => window.tutorSpeak?.(t.length < 3 ? toKata(t) : t);
 
 /* ---------- characters ---------- */
 const HIRA = `あ a An antenna on top, with an A hiding in the loop.
@@ -216,10 +217,10 @@ function facts(x) {
   if (!x.kanji) { d.append(el('p', 'big', x.r)); if (x.tip) d.append(el('p', '', x.tip)); return d; }
   d.append(el('p', 'big', x.mean));
   const r = el('dl'); for (const [k, v] of [['Chinese-style reading', x.on], ['Japanese reading', x.kun]]) if (v) { const a = el('div'); a.append(el('dt', '', k), ja('dd', '', v.replace(/\./g, '-'))); r.append(a); } d.append(r);
-  if (x.words.length) { const u = el('ul', 'words'); x.words.forEach(([w, k, e]) => { const li = el('li'), b = btn('', () => say(w)); b.append(ja('b', '', w), ja('span', '', k), el('span', '', e)); b.setAttribute('aria-label', `Hear ${w}, ${e}`); li.append(b); u.append(li); }); d.append(u); }
+  if (x.words.length) { const u = el('ul', 'words'); x.words.forEach(([w, k, e]) => { const li = el('li'), b = btn('', () => say(k)); b.append(ja('b', '', w), ja('span', '', k), el('span', '', e)); b.setAttribute('aria-label', `Hear ${w}, ${e}`); li.append(b); u.append(li); }); d.append(u); }
   return d;
 }
-const sound = x => say(x.kanji ? (x.words[0]?.[0] || x.c) : x.c);
+const sound = x => say(x.kanji ? (x.words[0]?.[1] || x.c) : x.c);
 
 /* ---------- screens ---------- */
 let pads = []; const screen = (...n) => { pads.forEach(p => p.stop()); pads = []; root.replaceChildren(...n); };

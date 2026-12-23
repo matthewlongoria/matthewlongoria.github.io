@@ -56,7 +56,7 @@ function row(p) {
   const jp = el('span', 'jp', p.jp); jp.lang = T.locale; b.append(jp);
   if (p.kana) { const k = el('span', 'kana', p.kana); k.lang = T.locale; b.append(k); const r = T.romaji ? T.romaji(p.kana) : ''; if (r) b.append(el('span', 'roma', r)); }
   if (p.note) b.append(el('span', 'small', p.note));
-  b.onclick = async () => { U.dropRec(); const me = ++now; list.querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); await U.speak(p.jp); if (me === now) b.classList.remove('on'); };
+  b.onclick = async () => { U.dropRec(); const me = ++now; list.querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); await U.speak(p.jp, p.kana, 'phrase'); if (me === now) b.classList.remove('on'); };
   li.append(b); const acts = el('div', 'acts'), out = U.canRecord ? sayIt(p, acts) : ''; acts.append(U.saveBtn(p)); li.append(acts, out); return li;
 }
 function draw() {
@@ -67,6 +67,6 @@ function draw() {
   const scene = !q && window.PHRASES.find(c => c[0] === cat)?.[2], label = scene && T.scenes.find(s => s[0] === scene)[2];
   foot.replaceChildren(...(scene && !U.busy() ? [btn(`Practice with ${U.partner()}: ${label}`, () => U.pick(scene))] : []));
 }
-function refresh() { slow.checked = document.getElementById('optSlow').checked; about.replaceChildren(`Tap a phrase to hear it${U.canRecord ? ', then Say it to see which words come through' : ''}. Voice: ${U.voiceName()}. `, slowL); back.hidden = !U.busy(); draw(); }
+function refresh() { slow.checked = document.getElementById('optSlow').checked; about.replaceChildren(`Tap a phrase to hear it${U.canRecord ? ', then Say it to see which words come through' : ''}. `, slowL); back.hidden = !U.busy(); draw(); }
 find.oninput = draw; box.addEventListener('shown', refresh); refresh();
 })();

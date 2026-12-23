@@ -33,7 +33,7 @@ window.PHRASES = [
 ['¡Que te vaya bien!','','Take care!','Said to someone who’s leaving.']]],
 ['food','Food and drink','tacos',[
 ['Una mesa para dos, por favor.','','A table for two, please.'],
-['¿Me trae la carta, por favor?','','Can you bring me the menu, please?'],
+['¿Me trae el menú, por favor?','','Can you bring me the menu, please?'],
 ['¿Qué me recomienda?','','What do you recommend?'],
 ['Me da tres de pastor, por favor.','','Three al pastor tacos, please.'],
 ['Con todo, por favor.','','With everything, please.','At a taco stand: onion and cilantro.'],

@@ -22,11 +22,11 @@ window.PHRASES = [
 ['はじめまして。','はじめまして。','Nice to meet you.','Only the first time you meet.'],
 ['お名前は何ですか？','おなまえ は なん です か？','What’s your name?'],
 ['アメリカから来ました。','アメリカ から きました。','I’m from the U.S.'],
-['日本語を勉強しています。','にほんご を べんきょう しています。','I’m studying Japanese.'],
+['日本語を勉強しています。','にほんご を べんきょう して います。','I’m studying Japanese.'],
 ['お元気ですか？','おげんき です か？','How are you?','Best for someone you haven’t seen lately.'],
 ['趣味は何ですか？','しゅみ は なん です か？','What are your hobbies?'],
 ['よろしくお願いします。','よろしく おねがいします。','I look forward to getting along.','Said after introducing yourself.'],
-['またね。','またね。','See you.','Casual, with friends.']]],
+['またね。','また ね。','See you.','Casual, with friends.']]],
 ['food','Food and drink','ramen',[
 ['メニューをお願いします。','メニュー を おねがいします。','The menu, please.'],
 ['二人です。','ふたり です。','Two people.','One: ひとり. Three: さんにん.'],
@@ -44,7 +44,7 @@ window.PHRASES = [
 ['現金で払います。','げんきん で はらいます。','I’ll pay in cash.'],
 ['袋をください。','ふくろ を ください。','A bag, please.'],
 ['袋はいりません。','ふくろ は いりません。','I don’t need a bag.'],
-['見ているだけです。','みている だけ です。','I’m just looking.'],
+['見ているだけです。','みて いる だけ です。','I’m just looking.'],
 ['もっと大きいサイズはありますか？','もっと おおきい サイズ は あります か？','Do you have a bigger size?'],
 ['免税できますか？','めんぜい できます か？','Can I get this tax-free?']]],
 ['way','Getting around','station',[
@@ -58,7 +58,7 @@ window.PHRASES = [
 ['右、左、まっすぐ','みぎ、 ひだり、 まっすぐ','right, left, straight']]],
 ['stay','Hotel','hotel',[
 ['チェックインをお願いします。','チェックイン を おねがいします。','I’d like to check in.'],
-['予約しています。','よやく しています。','I have a reservation.'],
+['予約しています。','よやく して います。','I have a reservation.'],
 ['荷物を預けてもいいですか？','にもつ を あずけて も いい です か？','Can I leave my bags here?'],
 ['Wi-Fiのパスワードは何ですか？','わいふぁい の パスワード は なん です か？','What’s the Wi-Fi password?'],
 ['朝ご飯は何時からですか？','あさごはん は なんじ から です か？','What time does breakfast start?'],

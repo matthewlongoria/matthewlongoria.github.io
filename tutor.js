@@ -31,21 +31,22 @@ function unlock() {
   if (unlocked || !cloud || settle) return; unlocked = true;
   player.src = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAAAAA=='; player.play().catch(e => { if (e.name === 'NotAllowedError') unlocked = false; });
 }
-async function cloudClip(text, voice) {
-  const key = voice + text; if (clips.has(key)) return clips.get(key);
+async function cloudClip(text, voice, style) {
+  const key = voice + style + text; if (clips.has(key)) return clips.get(key);
   const pass = passcode();
-  const res = await fetch(BASE + '/speak', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', ...(pass && { 'X-Kaiwa-Passcode': encodeURIComponent(pass) }) }, body: JSON.stringify({ lang: T.lang, text, voice }) });
+  const res = await fetch(BASE + '/speak', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', ...(pass && { 'X-Kaiwa-Passcode': encodeURIComponent(pass) }) }, body: JSON.stringify({ lang: T.lang, text, voice, style }) });
   if (res.status === 401) { passcode(''); locked = true; loadVoices(); }
-  if (!res.ok) throw new Error('voice');
+  if (!res.ok) { barNote = 'Not answering right now, so you hear the basic voice.'; drawVoice(); throw new Error('voice'); }
+  if (barNote) { barNote = ''; drawVoice(); }
   const url = URL.createObjectURL(await res.blob()); clips.set(key, url);
   if (clips.size > 60) { const [k, u] = clips.entries().next().value; URL.revokeObjectURL(u); clips.delete(k); }
   return url;
 }
 // Resolves true when finished, false when interrupted, null when this voice failed and the device voice should step in.
-async function cloudSpeak(text, voice) {
+async function cloudSpeak(text, voice, style) {
   hush(); const id = ++turnId;
   try {
-    const url = await cloudClip(text, voice); if (id !== turnId) return false;
+    const url = await cloudClip(text, voice, style); if (id !== turnId) return false;
     player.src = url; player.preservesPitch = true; player.playbackRate = player.defaultPlaybackRate = $('optSlow').checked ? 0.82 : 1;
     return await new Promise((done, bad) => {
       settle = done; player.onended = () => done(true); player.onerror = bad;
@@ -65,14 +66,33 @@ function loadVoices() {
 function drawVoice() {
   const basic = who() === 'basic'; $('voiceHelp').hidden = !basic; $('passWrap').hidden = basic || !locked;
   $('tryVoice').disabled = basic ? !voices.length : locked;
+  drawBar();
   document.querySelectorAll('[data-partner]').forEach(x => { x.textContent = partner(); }); if ($('memNote').textContent) drawMem();
 }
+// One line under the tabs always says whose voice you hear, and whether the natural ones are locked on this device.
+const bar = el('div', 'voicebar'), passHome = $('passWrap').parentNode; let barNote = ''; document.querySelector('.tabs').after(bar);
+{ const see = btn('Show', () => { const hide = $('pass').type === 'text'; $('pass').type = hide ? 'password' : 'text'; see.textContent = hide ? 'Show' : 'Hide'; }); see.id = 'seePass'; $('unlock').before(see); }
+const barText = el('p'), barBtn = btn('', () => {});
+bar.append(barText, barBtn);
+function drawBar() {
+  const basic = who() === 'basic', shut = !basic && locked; barText.replaceChildren('Voice: ', el('b', '', partner()), basic ? ', the free basic voice.' : shut ? ', locked. Enter the passcode to hear this voice.' : ', natural voice, unlocked on this device.', barNote ? ' ' + barNote : ''); bar.classList.toggle('shut', shut);
+  barBtn.hidden = !cloud; barBtn.textContent = basic ? (locked ? 'Unlock natural voices' : `Switch to ${T.people.female}`) : shut ? 'Use the free voice' : 'Lock';
+  barBtn.onclick = () => { hush(); barNote = '';
+    if (basic) { pickVoice('female'); if (locked) { bar.append($('passWrap')); $('pass').focus(); } }
+    else { if (!shut) { passcode(''); locked = true; clips.forEach(u => URL.revokeObjectURL(u)); clips.clear(); } store.set('voice', 'basic'); passHome.append($('passWrap')); loadVoices(); } };
+}
+function pickVoice(v) { $('voice').value = v; store.set('voice', v); msg('passError', ''); drawVoice(); }
 loadVoices();
 if (synth) { synth.addEventListener?.('voiceschanged', loadVoices); }
 function hush() { utter = null; turnId++; synth?.cancel(); player.onended = player.onerror = player.onplaying = player.onpause = null; settle?.(false); settle = null; player.pause(); }
-async function speak(text) {
-  const pick = who();
-  if (cloud && !locked && pick !== 'basic') { const said = await cloudSpeak(text, pick); if (said !== null) return said; }
+// Words with two readings are sent in kana, so the voice says what the screen shows.
+const TWO = '明日=あした 昨日=きのう 一昨日=おととい 今日=きょう 私=わたし 何時=なんじ 何人=なんにん 何の=なんの 何で=なんで 四=よん 七=なな 九=きゅう 一人=ひとり 二人=ふたり 一つ=ひとつ 二つ=ふたつ 三つ=みっつ 家=いえ 家=うち 上手=じょうず 下手=へた 大人=おとな 一日=いちにち 一日=ついたち 他=ほか 後=あと 市場=いちば 人気=にんき 生=なま 辛い=からい 方=ほう 方=かた 空いて=あいて 空いて=すいて 開く=あく 開く=ひらく 止める=とめる 入って=はいって 行って=いって 三本=さんぼん 三匹=さんびき 来ました=きました'.split(' ').map(x => x.split('='));
+function spoken(text, kana) { if (!kana) return text; const k = kana.replace(/[\s、。]/g, ''); for (const [w, r] of TWO) if (text.includes(w) && k.includes(r)) text = text.replaceAll(w, r); return text; }
+// style: 'letter' for one letter or word, 'phrase' for fixed phrases, nothing for conversation
+async function speak(text, kana, style) {
+  const pick = who(); text = spoken(text, kana);
+  if (cloud && locked && pick !== 'basic') { hush(); bar.append($('passWrap')); msg('passError', `${partner()} is locked. Enter the passcode, or tap “Use the free voice.”`); bar.scrollIntoView({ block: 'center' }); $('pass').focus({ preventScroll: true }); return false; }
+  if (cloud && !locked && pick !== 'basic') { const said = await cloudSpeak(text, pick, style); if (said !== null) return said; }
   return deviceSpeak(text);
 }
 function deviceSpeak(text) {
@@ -186,7 +206,7 @@ async function openVoices() {
     const res = await fetch(BASE + '/unlock', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json', 'X-Kaiwa-Passcode': encodeURIComponent(code) }, body: '{}' });
     if (!res.ok) { msg('passError', (await res.json().catch(() => ({}))).message || 'The passcode could not be checked. Try again.'); return false; }
   } catch { msg('passError', "Couldn't reach the tutor. Check your connection and try again."); return false; } finally { $('unlock').disabled = false; }
-  const v = who(); passcode(code); $('pass').value = ''; locked = false; store.set('voice', v); loadVoices(); return true;
+  const v = who(); passcode(code); $('pass').value = ''; locked = false; store.set('voice', v); loadVoices(); passHome.append($('passWrap')); window.dispatchEvent(new Event('voice')); return true;
 }
 function fail(e) {
   setBusy(false); $('optHands').checked = false;
@@ -244,16 +264,16 @@ async function nextTurn() {
   if (t.correction && you?.role === 'user') {
     you.fix = t.correction; const f = el('div', 'fix'); f.append(el('p', 'label', 'More natural')); lines(f, t.correction);
     if (t.correction.note) f.append(el('p', 'why', t.correction.note));
-    const m = el('div', 'mini'); m.append(btn('Hear it', () => speak(t.correction.jp)), saveBtn(t.correction)); f.append(m); you.node.append(f);
+    const m = el('div', 'mini'); m.append(btn('Hear it', () => speak(t.correction.jp, t.correction.kana)), saveBtn(t.correction)); f.append(m); you.node.append(f);
   }
   const node = el('div', 'turn'), b = el('div', 'bubble'), m = el('div', 'mini'); lines(b, t.reply);
   const en = btn('English', () => { node.classList.toggle('open'); }); en.className += ' en-btn';
-  m.append(btn('Replay', () => speak(t.reply.jp)), en, saveBtn(t.reply)); node.append(b, m); $('log').append(node);
+  m.append(btn('Replay', () => speak(t.reply.jp, t.reply.kana)), en, saveBtn(t.reply)); node.append(b, m); $('log').append(node);
   S.turns.push({ role: 'assistant', jp: t.reply.jp, node }); bottom();
   $('hints').replaceChildren(...t.hints.map(h => { const x = btn('', () => say(h.jp, h)); lines(x, h); return x; }));
   $('hintBtn').hidden = !t.hints.length; $('hintBtn').setAttribute('aria-expanded', 'false');
   setBusy(false, canRecord ? 'Your turn.' : 'Your turn. Type a reply.');
-  const ok = await speak(t.reply.jp);
+  const ok = await speak(t.reply.jp, t.reply.kana);
   if (ok && S === mine && !S.busy && $('optHands').checked && !$('text').value) listen();
 }
 async function say(text, known) {
@@ -282,7 +302,7 @@ function saveBtn(l) {
 }
 function showRecap(title, text, items) {
   $('setup').hidden = $('session').hidden = true; $('recap').hidden = false; $('recapTitle').textContent = title; $('recapText').textContent = text;
-  $('recapList').replaceChildren(...items.map(l => { const li = el('li'); if (l.said) { const p = el('p', 'small', 'You said: ' + l.said); li.append(p); } lines(li, l); if (l.note) li.append(el('p', 'small', l.note)); const m = el('div', 'mini'); m.append(btn('Hear it', () => speak(l.jp)), saveBtn(l)); li.append(m); return li; }));
+  $('recapList').replaceChildren(...items.map(l => { const li = el('li'); if (l.said) { const p = el('p', 'small', 'You said: ' + l.said); li.append(p); } lines(li, l); if (l.note) li.append(el('p', 'small', l.note)); const m = el('div', 'mini'); m.append(btn('Hear it', () => speak(l.jp, l.kana, 'phrase')), saveBtn(l)); li.append(m); return li; }));
   $('recapTitle').focus();
 }
 function finish(quiet) {
@@ -310,7 +330,7 @@ $('setup').onsubmit = async e => {
   store.set('level', $('level').value);
   wake();
   if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
-  if (locked && who() !== 'basic') { if ($('pass').value.trim()) { if (!await openVoices()) return; } else { $('voice').value = 'basic'; drawVoice(); } }
+  if (locked && who() !== 'basic' && !await openVoices()) return;
   const memory = recall(), again = sc[0] === 'chat' && memory.facts.length;
   S = { voice: who(), scene: again ? 'Friendly catch-up between two people who already know each other. ' + T.again : scene, level: $('level').value, turns: [], busy: false, memory, pending: null, credited: new Set() };
   $('log').replaceChildren(); $('sceneTitle').textContent = sc[2]; $('shopA').textContent = sc[1]; $('setup').hidden = true; $('session').hidden = false; $('sceneTitle').focus(); msg('error', '');
@@ -320,12 +340,12 @@ $('mic').onclick = () => rec ? stopRec(rec) : listen();
 $('typing').onsubmit = e => { e.preventDefault(); say($('text').value); };
 $('hintBtn').onclick = () => { const open = $('hints').hidden; $('hints').hidden = !open; $('hintBtn').setAttribute('aria-expanded', open); };
 $('end').onclick = () => finish(false);
-window.tutorSpeak = speak; // used by the letters note and Kaiwa's writing tab
-$('voice').onchange = () => { store.set('voice', who()); msg('passError', ''); drawVoice(); if (locked && who() !== 'basic') { hush(); $('pass').focus(); } else speak(T.sample); };
+window.tutorSpeak = t => speak(t, '', 'letter'); // used by the letters note and Kaiwa's writing tab
+$('voice').onchange = () => { passHome.append($('passWrap')); pickVoice(who()); if (locked && who() !== 'basic') { hush(); $('pass').focus(); } else speak(T.sample); };
 $('unlock').onclick = async () => { if (await openVoices()) speak(T.sample); };
 $('pass').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('unlock').click(); } };
 $('tryVoice').onclick = () => speak(T.sample);
-$('hearName').onclick = () => speak(T.word);
+$('hearName').onclick = () => speak(T.word, '', 'phrase');
 fetch(BASE + '/').then(r => r.json()).then(d => { cloud = d.voices === true; locked = d.passcode === true && !passcode(); loadVoices(); }).catch(() => {});
 addEventListener('click', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
 drawMem();
@@ -362,7 +382,7 @@ function sayBack(button, idle, tell, got) {
     catch (e) { tell(e.message); } finally { button.disabled = false; }
   } });
 }
-window.tutor = { el, btn, speak, canRecord, sayBack, dropRec, saveBtn, saved, show, partner, busy: () => Boolean(S), voiceName: () => (locked || !cloud) && who() !== 'basic' ? 'basic' : partner() + (who() === 'basic' ? ' (basic)' : ''),
+window.tutor = { el, btn, speak, canRecord, sayBack, dropRec, saveBtn, saved, show, partner, busy: () => Boolean(S), 
   pick(scene) { const r = document.querySelector(`[name=scene][value=${scene}]`); r.checked = true; $('customWrap').hidden = true; $('recap').hidden = $('memory').hidden = true; $('setup').hidden = false; show('speak'); $('setup').scrollIntoView({ block: 'start' }); $('start').focus({ preventScroll: true }); } };
 $('toPhrases').onclick = () => show('phrases');
 show(tabs.some(t => '#' + t.dataset.tab === location.hash) ? location.hash.slice(1) : 'speak');
