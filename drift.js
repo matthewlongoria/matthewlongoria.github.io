@@ -1,7 +1,7 @@
-/* What moves behind each page: cherry petals, snow, pastel papel picado, or birds and feathers. The header button turns it on or off. */
+/* What moves behind each page: cherry petals, snow, pastel papel picado, birds and feathers, or laurel leaves. The header button turns it on or off. */
 (() => { 'use strict';
 const kind = window.TUTOR.drift, root = document.documentElement, toggle = document.getElementById('drift');
-const NAME = { petals: 'Petals', snow: 'Snow', papel: 'Papel', birds: 'Birds' }[kind];
+const NAME = { petals: 'Petals', snow: 'Snow', papel: 'Papel', birds: 'Birds', laurel: 'Laurel' }[kind];
 const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.className = 'falling'; cv.setAttribute('aria-hidden', 'true');
 document.querySelector('.scenery').after(cv);
 const R = (a, b) => a + Math.random() * (b - a), S = 96;
@@ -22,6 +22,8 @@ const paper = (color, cut) => sprite(x => { // a little cut-paper flag with a sc
   for (const s of [-1, 1]) for (const y of [-12, 8]) { x.beginPath(); x.moveTo(s * 29, y - 6); x.lineTo(s * 34, y); x.lineTo(s * 29, y + 6); x.lineTo(s * 24, y); x.fill(); } });
 const feather = (a, b) => sprite(x => { x.fillStyle = a; x.beginPath(); x.moveTo(0, 44); x.bezierCurveTo(-20, 22, -17, -24, 2, -44); x.bezierCurveTo(19, -22, 18, 22, 0, 44); x.fill();
   x.fillStyle = b; x.beginPath(); x.moveTo(1, 30); x.bezierCurveTo(14, 14, 14, -20, 2, -44); x.lineTo(1, 30); x.fill(); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(0, 47); x.lineTo(2, -30); x.stroke(); });
+const leaf = (a, b, vein) => sprite(x => { x.fillStyle = a; x.beginPath(); x.moveTo(0, 42); x.bezierCurveTo(-24, 18, -20, -22, 0, -44); x.bezierCurveTo(20, -22, 24, 18, 0, 42); x.fill(); x.fillStyle = b; x.beginPath(); x.moveTo(0, 42); x.bezierCurveTo(24, 18, 20, -22, 0, -44); x.fill();
+  x.strokeStyle = vein; x.lineWidth = 2.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, 47); x.lineTo(0, -34); for (const y of [22, 4, -14]) { x.moveTo(0, y); x.lineTo(-11, y - 10); x.moveTo(0, y); x.lineTo(11, y - 10); } x.stroke(); });
 // body, wing, under-wing, tail, beak, and whether the beak is a toucan's
 const FLOCK = [['#23934f', '#1b7a40', '#ffc42e', '#e8432e', '#f3e2bd', 0], ['#22282e', '#15191d', '#4a545d', '#15191d', '#ff9326', 1], ['#e2402b', '#c62f1d', '#ffc42e', '#f08a1c', '#f6ead0', 0], ['#ffcf3a', '#f0b01c', '#fff0b8', '#7fb53b', '#f28a2a', 0]];
 function bird(c, x, y, s, dir, flap) { // drawn facing right
@@ -36,6 +38,7 @@ function bird(c, x, y, s, dir, flap) { // drawn facing right
 }
 const K = {
   birds: { art: () => [feather('#2aa35a', '#1b7a40'), feather('#ffcf3a', '#f0a81c'), feather('#ef5136', '#c62f1d'), feather('#33b3c4', '#1c8a9d'), feather('#ff9a4d', '#e8712a')], size: [16, 29], fall: [20, 44], sway: [22, 58], per: 42, max: 34, flip: 1, flock: 5 },
+  laurel: { art: () => [leaf('#6f9a4c', '#557f3a', 'rgba(240,248,214,.75)'), leaf('#86a95a', '#6a8f45', 'rgba(245,250,222,.75)'), leaf('#e9bf52', '#cf9c2c', 'rgba(255,248,214,.85)')], size: [15, 27], fall: [22, 48], sway: [18, 48], per: 40, max: 38, flip: 1 },
   petals: { art: () => [petal('#fff0f5', '#f59ab8'), petal('#ffd9e5', '#f7a9c3'), petal('#ffe9f0', '#ee86a9')], size: [13, 26], fall: [26, 58], sway: [14, 42], per: 27, max: 60, flip: 1 },
   snow: { art: () => [dot(), dot(), dot(), crystal()], size: [6, 17], fall: [22, 62], sway: [8, 26], per: 15, max: 110, flip: 0 },
   papel: { art: () => ['#f9b4d2', '#ffdf85', '#a5dfcf', '#cbb8f0', '#a6d1f6', '#ffc09c'].map((c, i) => paper(c, i % 2)), size: [20, 34], fall: [28, 60], sway: [16, 46], per: 38, max: 42, flip: 1 }

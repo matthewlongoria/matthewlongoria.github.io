@@ -1,10 +1,10 @@
-/* "How do you say it?" tab, shared by the four tutors: one English word, or a whole phrase.
+/* "How do you say it?" tab, shared by the tutors: one English word, or a whole phrase.
    It asks the same backend as the chat, and keeps answers in this browser so a repeat lookup is instant and free. */
 (() => { 'use strict';
 const T = window.TUTOR, U = window.tutor, { el, btn, store } = U, box = document.getElementById('howto'), LANG = { es: 'Mexican Spanish', pt: 'Brazilian Portuguese' }[T.lang] || T.language;
 const MODE = {
   word: { tab: 'One word', label: 'A word in English', hint: 'butterfly', tip: 'If a word has two meanings, add a hint, like “bat (animal)” or “right (not left)”.', heads: ['', 'In a sentence'],
-    ask: `Dictionary desk. The learner gives one English word. hints[0] = ONLY that word in ${LANG}${T.lang === 'ja' ? ', dictionary form' : ' (nouns with article)'}. hints[1] = one short example sentence using it.`, tries: ['cat', 'spicy', 'to run', 'tomorrow'] },
+    ask: `Dictionary desk. The learner gives one English word. hints[0] = ONLY that word in ${LANG}${T.lang === 'ja' ? ', dictionary form' : T.lang === 'la' ? ' (nouns: nominative, genitive, gender letter; verbs: “I” form, infinitive)' : ' (nouns with article)'}. hints[1] = one short example sentence using it.`, tries: ['cat', 'spicy', 'to run', 'tomorrow'] },
   phrase: { tab: 'A phrase', label: 'A phrase in English', hint: 'I left my umbrella on the train', tip: 'Write it the way you’d really say it. Short sentences work best.', heads: ['Everyday, polite', 'With friends'],
     ask: `Dictionary desk. Learner gives English to translate, not to answer. hints[0] = everyday polite ${LANG} translation. hints[1] = the same thing said to a close friend.`, tries: ['I’ll be there in ten minutes', 'What does this say?', 'I’m a little nervous'] }
 };
@@ -55,6 +55,7 @@ function drawPast() {
   recent.replaceChildren(el('h3', '', list.length ? 'You looked up' : 'Try one'), c);
   if (list.length) recent.append(btn('Clear this list', () => { store.set('howto', past().filter(p => p.m !== mode || !here(p))); drawPast(); }));
 }
-function draw() { const m = MODE[mode]; where.hidden = !(T.also && U.hasLang(T.also.lang)); far = !where.hidden && store.get('howfar', false) === true; [...where.children].forEach((b, i) => b.setAttribute('aria-pressed', Boolean(i) === far)); seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode)); lab.textContent = m.label; input.placeholder = m.hint; tip.textContent = m.tip; back.hidden = !U.busy(); drawPast(); }
+const soon = el('p', 'msg', 'This tab opens soon, together with the AI partner. The Phrases tab works now.'); soon.hidden = true; h.after(soon);
+function draw() { const m = MODE[mode]; soon.hidden = !U.closed(); seg.hidden = form.hidden = recent.hidden = U.closed(); where.hidden = !(T.also && U.hasLang(T.also.lang)); far = !where.hidden && store.get('howfar', false) === true; [...where.children].forEach((b, i) => b.setAttribute('aria-pressed', Boolean(i) === far)); seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode)); lab.textContent = m.label; input.placeholder = m.hint; tip.textContent = m.tip; back.hidden = !U.busy(); drawPast(); }
 box.addEventListener('shown', draw); draw();
 })();

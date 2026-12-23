@@ -10,7 +10,7 @@ function draw() {
     has('write') && ['write', 'Characters', chars ? `${chars} to review` : w ? 'learn a few new ones' : 'start with あ, い, う', () => U.show('write')],
     has('grammar') && ['grammar', 'Grammar', g ? `${g} ${g === 1 ? 'lesson' : 'lessons'} passed, take one more` : 'one short lesson', () => U.show('grammar')],
     ['phrases', 'Phrases', waiting ? `${waiting} to review` : 'a quick quiz', async () => { await U.show('phrases'); window.dispatchEvent(new CustomEvent('quiz')); }],
-    ['talk', 'Talk', `three replies or more with ${U.partner()}`, () => { document.getElementById('setup').scrollIntoView({ block: 'start' }); document.getElementById('start').focus({ preventScroll: true }); }]
+    !U.closed() && ['talk', 'Talk', `three replies or more with ${U.partner()}`, () => { document.getElementById('setup').scrollIntoView({ block: 'start' }); document.getElementById('start').focus({ preventScroll: true }); }]
   ].filter(Boolean), list = el('ol'), left = steps.filter(s => !done.includes(s[0])).length;
   steps.forEach(([id, name, note, go]) => { const li = el('li'), b = el('button'); b.type = 'button'; const ok = done.includes(id); b.className = ok ? 'did' : ''; b.append(el('b', '', name), el('span', '', ok ? 'done today' : note)); b.onclick = go; li.append(b); list.append(li); });
   const days = did.days || 0; box.replaceChildren(el('h2', '', left ? 'Today' : 'Done for today'), el('p', 'small', (left ? 'About ten minutes. Any order, and any one of them counts.' : 'That’s all of it. Come back tomorrow.') + (days > 1 ? ` You’ve practiced on ${days} days.` : '')), list);

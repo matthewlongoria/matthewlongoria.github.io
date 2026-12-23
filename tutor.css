@@ -125,3 +125,5 @@ body:has(:is(#session,#recap,#memory):not([hidden])) .today{display:none}@media(
 /* the device voice picker, opened from the voice bar */
 @media(max-width:640px){.voicebar{justify-content:flex-start;gap:8px;padding:10px 12px}.voicebar>p{flex:1 0 100%}}
 .vpick{flex:1 0 100%;padding:10px 6px 8px 0;border-top:1px solid var(--line);margin-top:4px}.vpick>p{margin:0 0 4px}.vpick h3{font-size:15px;margin:12px 0 6px}.vpick .chips{margin:0}.vpick .chips button span{font-weight:400;opacity:.8;margin-left:7px;font-size:14px}.vpick details{margin-top:16px}.vpick details p{margin:8px 0 0;max-width:62ch}.vpick summary{cursor:pointer;font-weight:600;padding:6px 0}
+/* five languages have to fit on one phone line */
+@media(max-width:640px){.site-header nav{flex-wrap:nowrap;justify-content:space-between;gap:0 6px}.site-header nav a{font-size:clamp(13px,3.9vw,15px)}}

@@ -1,8 +1,10 @@
-/* Field & Signal speaking tutors: the engine shared by Kaiwa, Plática, Causette and Papo.
+/* Field & Signal speaking tutors: the engine shared by Kaiwa, Plática, Causette, Papo and Sermo.
    Each page sets window.TUTOR (language, scenes, names) before loading this file. */
 (() => { 'use strict';
 const $ = id => document.getElementById(id);
 const T = window.TUTOR, SCENES = T.scenes, BASE = T.backend.replace(/\/+$/, '');
+// Nobody makes a Latin voice, so Sermo has an Italian one read respelled words: T.voiceLocale picks it, T.say respells.
+const HOME = T.voiceLocale || T.locale, READER = T.reader || T.language, voiced = t => (T.say ? T.say(t) : t);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(T.id + '.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(T.id + '.' + k, JSON.stringify(v)); } catch {} } };
 let S = null, audioCtx = null, rec = null, voices = [], utter = null;
 const synth = window.speechSynthesis;
@@ -23,11 +25,12 @@ const bottom = () => { $('log').scrollTop = $('log').scrollHeight; };
 /* ---------- voice out ---------- */
 // Apple's older novelty voices (Eddy, Flo and friends) speak many languages, but sound like robots
 const nick = v => v.name.replace(/\s*\(.*$/, '').trim(), robot = v => /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(v.name);
-const MEN = /\b(juan|jorge|diego|carlos|thomas|nicolas|jacques|hattori|otoya|keita|ichiro|felipe|joaquim|daniel|antonio|pablo|raul|claude|paul|jean|antoine|thierry|henri|remy|alonso|eddy|reed|rocko|grandpa)\b/i, WOMEN = /\b(paulina|m[oó]nica|ang[eé]lica|marisol|isabela|soledad|francisca|am[eé]lie|chantal|audrey|aur[eé]lie|marie|kyoko|o-ren|luciana|joana|catarina|fernanda|maria|flo|grandma|sandy|shelley|denise|nanami|dalia|sylvie|sabina|hortense|haruka|ayumi|helena|laura|thalita|paloma)\b/i;
+const MEN = /\b(juan|jorge|diego|carlos|thomas|nicolas|jacques|hattori|otoya|keita|ichiro|felipe|joaquim|daniel|antonio|pablo|raul|claude|paul|jean|luca|cosimo|paolo|giuseppe|antoine|thierry|henri|remy|alonso|eddy|reed|rocko|grandpa)\b/i, WOMEN = /\b(paulina|m[oó]nica|ang[eé]lica|marisol|isabela|soledad|francisca|am[eé]lie|chantal|audrey|aur[eé]lie|marie|kyoko|o-ren|luciana|joana|catarina|fernanda|maria|flo|grandma|sandy|shelley|denise|nanami|dalia|sylvie|sabina|hortense|haruka|ayumi|helena|laura|thalita|paloma|alice|federica|elsa|emma|isabella|paola|bianca)\b/i;
 const sex = v => WOMEN.test(v.name) ? 'woman' : MEN.test(v.name) ? 'man' : '';
-const rank = v => (robot(v) ? -4 : 0) + (v.lang.replace('_', '-') === T.locale ? 8 : 0) + (/natural|neural|premium|online/i.test(v.name) ? 4 : /enhanced/i.test(v.name) ? 3 : 0) + (T.near?.includes(v.lang.replace('_', '-')) ? 5 : 0) + (/luciana|francisca|google|siri|kyoko|o-ren|nanami|paulina|dalia|audrey|thomas|denise|henri/i.test(v.name) ? 1 : 0);
+const rank = v => (robot(v) ? -4 : 0) + (v.lang.replace('_', '-') === HOME ? 8 : 0) + (/natural|neural|premium|online/i.test(v.name) ? 4 : /enhanced/i.test(v.name) ? 3 : 0) + (T.near?.includes(v.lang.replace('_', '-')) ? 5 : 0) + (/luciana|francisca|google|siri|kyoko|o-ren|nanami|paulina|dalia|audrey|thomas|denise|henri/i.test(v.name) ? 1 : 0);
 // natural voices (Azure) need the passcode; the basic voice is the best one this device has, and is free
 let cloud = false, locked = false, turnId = 0, langs = [];
+const closed = () => langs.length > 0 && !langs.includes(T.lang); // the AI side of a new language can arrive after its page
 const hasLang = l => langs.includes(l), sameLocale = (v, l) => v.lang.replace('_', '-').toLowerCase() === l.toLowerCase();
 // which accent a second variety, such as Québec French, will be heard in
 // the device voice in use: the one picked under "iPhone voices", or the best match
@@ -69,7 +72,7 @@ async function cloudSpeak(text, voice, style, lang) {
   } catch { return id === turnId ? null : false; } finally { if (id === turnId) settle = player.onended = player.onerror = player.onplaying = player.onpause = null; }
 }
 function loadVoices() {
-  voices = synth ? synth.getVoices().filter(v => v.lang.toLowerCase().startsWith(T.lang)).sort((a, b) => rank(b) - rank(a)) : [];
+  voices = synth ? synth.getVoices().filter(v => v.lang.toLowerCase().startsWith(HOME.slice(0, 2))).sort((a, b) => rank(b) - rank(a)) : [];
   const open = cloud && !locked, want = String(store.get('voice', '')).replace('cloud:', ''), opt = (v, t) => { const o = el('option', '', t); o.value = v; return o; };
   const natural = [['female', 'woman'], ['male', 'man']].map(([v, t]) => opt(v, `${T.people[v]} (${t})${locked ? ', needs passcode' : ''}`));
   $('voice').replaceChildren(...(cloud ? natural : []), opt('basic', `${T.people.basic} (basic voice)` + (voices.length ? '' : ', none on this device')));
@@ -88,7 +91,7 @@ const bar = el('div', 'voicebar'), passHome = $('passWrap').parentNode; let barN
 const barText = el('p'), barBtn = btn('', () => {});
 /* ---------- the voices this phone or computer shares with websites ---------- */
 const UA = navigator.userAgent, DEVICE = /iPhone/.test(UA) ? 'iPhone' : /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(UA) ? 'Android' : /Macintosh/.test(UA) ? 'Mac' : /Windows/.test(UA) ? 'PC' : 'Device', APPLE = /iPhone|iPad/.test(DEVICE);
-const PLACE = { 'es-MX': 'Mexico', 'es-US': 'United States', 'es-ES': 'Spain', 'es-419': 'Latin America', 'es-AR': 'Argentina', 'es-CO': 'Colombia', 'es-CL': 'Chile', 'fr-FR': 'France', 'fr-CA': 'Québec', 'fr-BE': 'Belgium', 'fr-CH': 'Switzerland', 'pt-BR': 'Brazil', 'pt-PT': 'Portugal', 'ja-JP': 'Japan' };
+const PLACE = { 'es-MX': 'Mexico', 'es-US': 'United States', 'es-ES': 'Spain', 'es-419': 'Latin America', 'es-AR': 'Argentina', 'es-CO': 'Colombia', 'es-CL': 'Chile', 'fr-FR': 'France', 'fr-CA': 'Québec', 'fr-BE': 'Belgium', 'fr-CH': 'Switzerland', 'pt-BR': 'Brazil', 'pt-PT': 'Portugal', 'ja-JP': 'Japan', 'it-IT': 'Italy', 'it-CH': 'Switzerland' };
 const pickBtn = btn(`${DEVICE} voices`, () => { pickBox.hidden = !pickBox.hidden; pickBtn.setAttribute('aria-expanded', !pickBox.hidden); drawPick(); }), pickBox = el('div', 'vpick'); pickBox.id = 'voicePick'; pickBox.hidden = true;
 pickBtn.setAttribute('aria-expanded', 'false'); pickBtn.setAttribute('aria-controls', 'voicePick'); bar.append(barText, pickBtn, barBtn, pickBox);
 function drawPick() {
@@ -96,12 +99,12 @@ function drawPick() {
   voices.forEach(v => { const k = at(v); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(v); });
   const mine = v => { const far = T.also?.locale && sameLocale(v, T.also.locale); return { far, on: far ? chosen(T.also.locale) === v : who() === 'basic' && chosen() === v }; };
   const row = ([k, list]) => { const d = el('div'), c = el('div', 'chips'); d.append(el('h3', '', PLACE[k] || k));
-    c.append(...list.map(v => { const b = btn(nick(v), () => { const { far } = mine(v); store.set(far ? 'dev2' : 'dev', idOf(v)); if (!far) { barNote = ''; pickVoice('basic'); } drawPick(); deviceSpeak(far ? T.also.sample : T.sample, far ? T.also.locale : '', v); dispatchEvent(new Event('voice')); }), s = [sex(v), robot(v) ? 'robotic' : ''].filter(Boolean).join(', '); if (s) b.append(el('span', '', s)); b.setAttribute('aria-pressed', Boolean(mine(v).on)); return b; })); d.append(c); return d; };
-  const first = k => (k === T.locale ? 0 : k === T.also?.locale ? 1 : T.near?.includes(k) ? 2 : 3);
+    c.append(...list.map(v => { const b = btn(nick(v), () => { const { far } = mine(v); store.set(far ? 'dev2' : 'dev', idOf(v)); if (!far) { barNote = ''; pickVoice('basic'); } drawPick(); deviceSpeak(voiced(far ? T.also.sample : T.sample), far ? T.also.locale : '', v); dispatchEvent(new Event('voice')); }), s = [sex(v), robot(v) ? 'robotic' : ''].filter(Boolean).join(', '); if (s) b.append(el('span', '', s)); b.setAttribute('aria-pressed', Boolean(mine(v).on)); return b; })); d.append(c); return d; };
+  const first = k => (k === HOME ? 0 : k === T.also?.locale ? 1 : T.near?.includes(k) ? 2 : 3);
   const help = el('details'); help.append(el('summary', '', APPLE ? 'Where’s Siri’s voice?' : 'Missing a voice?'));
   if (APPLE) help.append(el('p', '', `Apple keeps Siri’s voice, and any voice you download, away from websites. These are the ones it shares.`), el('p', '', `You can still have your ${DEVICE} read the words on this page in a Siri voice. In Settings, open Accessibility, then Read & Speak (Spoken Content on older versions). Turn on Speak Selection and choose the voice there. Then select any words here and tap Speak.`));
-  else help.append(el('p', '', DEVICE === 'Android' ? `In Settings, search for Text-to-speech, open the Google engine and install ${T.language} voice data.` : DEVICE === 'PC' ? 'Open this page in Microsoft Edge to get its Natural voices.' : `Install more ${T.language} voices in your system settings, then reopen the browser. Chrome shows downloaded voices that Safari may hide.`));
-  pickBox.replaceChildren(el('p', '', voices.length ? 'Free, and no passcode. Tap one to hear it and use it.' : `No ${T.language} voice was found on this device.`), ...[...groups].sort((a, b) => first(a[0]) - first(b[0])).map(row), help);
+  else help.append(el('p', '', DEVICE === 'Android' ? `In Settings, search for Text-to-speech, open the Google engine and install ${READER} voice data.` : DEVICE === 'PC' ? 'Open this page in Microsoft Edge to get its Natural voices.' : `Install more ${READER} voices in your system settings, then reopen the browser. Chrome shows downloaded voices that Safari may hide.`));
+  pickBox.replaceChildren(el('p', '', voices.length ? (T.reader ? `No phone or computer comes with a ${T.language} voice, so these ${T.reader} ones read it. ` : '') + 'Free, and no passcode. Tap one to hear it and use it.' : `No ${READER} voice was found on this device.`), ...[...groups].sort((a, b) => first(a[0]) - first(b[0])).map(row), help);
 }
 function drawBar() {
   const basic = who() === 'basic', shut = !basic && locked; barText.replaceChildren('Voice: ', el('b', '', partner()), basic ? `, the free basic voice${voices.length ? ` (${nick(chosen())})` : ''}.` : shut ? ', locked. Enter the passcode to hear this voice.' : ', natural voice, unlocked on this device.', barNote ? ' ' + barNote : ''); bar.classList.toggle('shut', shut);
@@ -121,7 +124,7 @@ function spoken(text, kana) { if (!kana) return text; const k = kana.replace(/[\
 // alt: a second variety to speak in, { lang, locale }. Saved phrases remember theirs.
 async function speak(text, kana, style, alt) {
   if (alt === undefined && T.also?.locale && saved().some(x => x.jp === text && x.v === T.also.lang)) alt = T.also;
-  const pick = who(), far = Boolean(alt) && !hasLang(alt.lang); text = spoken(text, kana);
+  const pick = who(), far = Boolean(alt) && !hasLang(alt.lang); text = voiced(spoken(text, kana));
   if (far) return deviceSpeak(text, alt.locale);
   if (cloud && locked && pick !== 'basic') { hush(); bar.append($('passWrap')); msg('passError', `${partner()} is locked. Enter the passcode, or tap “Use the free voice.”`); bar.scrollIntoView({ block: 'center' }); $('pass').focus({ preventScroll: true }); return false; }
   if (cloud && !locked && pick !== 'basic') { const said = await cloudSpeak(text, pick, style, alt ? alt.lang : T.lang); if (said !== null) return said; }
@@ -133,7 +136,7 @@ function deviceSpeak(text, locale, voice) {
     hush();
     const u = utter = new SpeechSynthesisUtterance(text);
     const v = voice || chosen(locale); if (v) u.voice = v;
-    u.lang = v ? v.lang.replace('_', '-') : locale || T.locale; u.rate = $('optSlow').checked ? 0.8 : 1;
+    u.lang = v ? v.lang.replace('_', '-') : locale || HOME; u.rate = $('optSlow').checked ? 0.8 : 1;
     const guard = setTimeout(() => finish(false), 4000 + text.length * 450);
     const finish = ok => { clearTimeout(guard); done(ok && utter === u); };
     u.onend = () => finish(true); u.onerror = () => finish(false);
@@ -382,7 +385,7 @@ $('unlock').onclick = async () => { if (await openVoices()) speak(T.sample); };
 $('pass').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('unlock').click(); } };
 $('tryVoice').onclick = () => speak(T.sample);
 $('hearName').onclick = () => speak(T.word, '', 'phrase');
-fetch(BASE + '/').then(r => r.json()).then(d => { cloud = d.voices === true; locked = d.passcode === true && !passcode(); langs = [].concat(d.langs || []); loadVoices(); dispatchEvent(new Event('voice')); }).catch(() => {});
+fetch(BASE + '/').then(r => r.json()).then(d => { langs = [].concat(d.langs || []); cloud = d.voices === true && !closed(); locked = d.passcode === true && !passcode(); $('start').disabled = closed(); if (closed()) msg('setupError', `Talking with ${partner()} opens soon. Everything in the other tabs works now, except How to say.`); loadVoices(); dispatchEvent(new Event('voice')); }).catch(() => {});
 addEventListener('click', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
 drawMem();
 $('showMem').onclick = () => { drawMem(); $('setup').hidden = true; $('memory').hidden = false; $('memTitle').focus(); };
@@ -418,7 +421,7 @@ function sayBack(button, idle, tell, got) {
     catch (e) { tell(e.message); } finally { button.disabled = false; }
   } });
 }
-window.tutor = { api, wake, hasLang, accent, deviceVoice: l => { const v = chosen(l); return v ? nick(v) : ''; }, store, day, did, el, btn, speak, canRecord, sayBack, dropRec, saveBtn, saved, show, partner, busy: () => Boolean(S), 
+window.tutor = { api, wake, hasLang, closed, accent, deviceVoice: l => { const v = chosen(l); return v ? nick(v) : ''; }, store, day, did, el, btn, speak, get canRecord() { return canRecord && !closed(); }, sayBack, dropRec, saveBtn, saved, show, partner, busy: () => Boolean(S), 
   pick(scene) { const r = document.querySelector(`[name=scene][value=${scene}]`); r.checked = true; $('customWrap').hidden = true; $('recap').hidden = $('memory').hidden = true; $('setup').hidden = false; show('speak'); $('setup').scrollIntoView({ block: 'start' }); $('start').focus({ preventScroll: true }); } };
 $('toPhrases').onclick = () => show('phrases');
 show(tabs.some(t => '#' + t.dataset.tab === location.hash) ? location.hash.slice(1) : 'speak');

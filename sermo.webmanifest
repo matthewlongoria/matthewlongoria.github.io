@@ -1,0 +1,21 @@
+{
+  "name": "Sermo: Latin conversation",
+  "short_name": "Sermo",
+  "start_url": "sermo.html",
+  "scope": "sermo.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#5b2a6e",
+  "icons": [
+    {
+      "src": "sermo-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "sermo-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
