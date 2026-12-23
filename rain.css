@@ -1,0 +1,15 @@
+/* Home page rain and fiber line (rain.js). Loaded after aero.css. */
+.rainfall{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none}
+/* The hero photo sits behind the rain instead of covering it. */
+.aero-home .hero{background:none}
+.aero-home .hero::after{content:"";position:absolute;inset:0;z-index:-2;background:#031423 url('river-landscape-v2.jpg') center 40%/cover}
+/* The pole line replaces the earlier contour and route drawing; delete this rule to bring that back. */
+.aero-home .hero-fx{display:none}
+/* A live blur over a moving background has to be redone every frame, so the glass panels
+   here use a more solid fill instead. That also keeps wires and drops from showing behind text. */
+.aero-home *{backdrop-filter:none!important}
+.aero-home :is(.skill,.roles,.ai-list article,.spec,.card,.more a,.cred,.hero-meta,.contact){background-color:rgba(6,30,53,.9)!important}
+.aero-home .site-header{background-color:rgba(4,18,32,.75)!important}
+.aero-home :is(.btn-ghost,#rain-toggle){background-color:rgba(8,34,60,.7)!important}
+#rain-toggle{position:fixed;right:16px;bottom:16px;z-index:30;padding:7px 14px;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif;cursor:pointer}
+@media print{.rainfall,#rain-toggle{display:none}}
