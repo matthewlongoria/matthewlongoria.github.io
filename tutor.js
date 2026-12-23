@@ -385,7 +385,7 @@ $('unlock').onclick = async () => { if (await openVoices()) speak(T.sample); };
 $('pass').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('unlock').click(); } };
 $('tryVoice').onclick = () => speak(T.sample);
 $('hearName').onclick = () => speak(T.word, '', 'phrase');
-fetch(BASE + '/').then(r => r.json()).then(d => { langs = [].concat(d.langs || []); cloud = d.voices === true && !closed(); locked = d.passcode === true && !passcode(); $('start').disabled = closed(); if (closed()) msg('setupError', `Talking with ${partner()} opens soon. Everything in the other tabs works now, except How to say.`); loadVoices(); dispatchEvent(new Event('voice')); }).catch(() => {});
+fetch(BASE + '/?app=' + T.id).then(r => r.json()).then(d => { langs = [].concat(d.langs || []); cloud = d.voices === true && !closed(); locked = d.passcode === true && !passcode(); $('start').disabled = closed(); if (closed()) msg('setupError', `Talking with ${partner()} opens soon. Everything in the other tabs works now, except How to say.`); loadVoices(); dispatchEvent(new Event('voice')); }).catch(() => {});
 addEventListener('click', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
 drawMem();
 $('showMem').onclick = () => { drawMem(); $('setup').hidden = true; $('memory').hidden = false; $('memTitle').focus(); };
