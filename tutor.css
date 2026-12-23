@@ -11,7 +11,7 @@ a{color:var(--ai);text-underline-offset:4px}
 .scenery{position:absolute;inset:0 0 auto;height:var(--tall);overflow:hidden;z-index:-1}.scenery>img{width:100%;height:100%;object-fit:cover;object-position:50% 100%;display:block}
 .top{display:flex;flex-direction:column;justify-content:space-between;min-height:calc(var(--tall) + var(--drop));margin-bottom:24px}
 .shop{display:none;font:600 28px/1.2 var(--display)}
-.falling{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}@media(max-width:640px){.site-header #drift{position:absolute;top:11px;right:10px}.site-header nav{gap:4px 13px}}#drift{min-height:0;padding:3px 12px;font-size:14px;border-radius:99px;background:#fff;color:var(--ai)}#drift[aria-pressed=true]{background:var(--mist)}.site-header nav{align-items:center}
+.falling{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}@media(max-width:640px){.site-header nav{flex:0 0 100%}.site-header #drift{position:absolute;top:11px;right:10px}.site-header nav{gap:4px 13px}}#drift{min-height:0;padding:3px 12px;font-size:14px;border-radius:99px;background:#fff;color:var(--ai)}#drift[aria-pressed=true]{background:var(--mist)}.site-header nav{align-items:center}
 body:has(#session:not([hidden])){--tall:128px;--drop:22px}
 body:has(#session:not([hidden])) :is(.intro,.name,.site-header nav,.brand small){display:none}
 body:has(#session:not([hidden])) .shop{display:block}body:has(#session:not([hidden])) .top{margin-bottom:14px}
@@ -97,3 +97,8 @@ body:has(:is(#session,#recap,#memory):not([hidden])) .today{display:none}@media(
 /* quizzes */
 .modes{margin:12px 0 4px}.stage .bar p{margin:0}.stage h3{font-size:22px;margin:14px 0 10px}.stage .ask{font-size:27px;line-height:1.25}.picks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.picks button{text-align:left;font-weight:500}.picks .right{background:#e0f3e8;border-color:#1f7446;color:#14552f}.picks .wrong{background:#fdeeeb;border-color:#c33a1b;color:#7d1a0d}.answer{margin:16px 0 0;padding:14px 16px;background:var(--mist);border-radius:6px}.answer .jp{font-size:27px;color:var(--ai)}.answer .small{margin:6px 0 0}
 @media(max-width:640px){.picks{grid-template-columns:1fr}.phr li{padding:7px 0}}
+/* how do you say it */
+.seg{margin:10px 0 16px;gap:0}.seg button{flex:1;border-radius:0;min-height:46px;font-size:17px}.seg button:first-child{border-radius:99px 0 0 99px}.seg button:last-child{border-radius:0 99px 99px 0;margin-left:-1.5px}
+#howto label{display:block;margin:0 0 6px}#howto .typing+.small{margin:8px 0 0}.saidbox{margin:18px 0 0}.saycard{background:var(--mist);border-radius:8px;padding:16px 18px;margin:0 0 14px}.saycard>.small{margin:0 0 4px}.saycard .main .jp{font-size:34px;line-height:1.35;color:var(--ai)}.saycard .also{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.saycard .also .jp{font-size:22px}.saycard h3{font-size:15px;margin:0 0 2px;color:var(--soft);font-family:var(--body);font-weight:600}.saycard .mini{margin-top:10px}
+.recent h3{font-size:18px;margin:18px 0 0}.recent .chips{margin:10px 0 12px}.recent .chips span{font-weight:400;opacity:.8}.recent>button{min-height:38px;padding:4px 12px;font-size:14px}
+@media(max-width:640px){.tabs:not(:has([data-tab=write])){grid-template-columns:1fr 1fr;grid-auto-flow:row}.tabs:not(:has([data-tab=write])) [data-tab=howto]{grid-column:1/-1}.saycard .main .jp{font-size:30px}}

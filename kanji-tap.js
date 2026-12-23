@@ -6,7 +6,7 @@ const load = () => book ||= fetch('kana-kanji.json').then(r => { if (!r.ok) thro
 const close = () => { card?.remove(); card = null; };
 async function look(c, at) {
   close(); const box = card = el('div', 'kcard'), x = el('button', 'secondary', 'Close'); x.type = 'button'; x.onclick = close; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', `About ${c}`);
-  const big = el('b', 'kbig', c); big.lang = 'ja'; const info = el('div', 'kinfo', 'Looking it up…'); const row = el('div', 'krow'); row.append(x); box.append(big, info, row); at.closest('.turn').after(box); box.scrollIntoView({ block: 'nearest' });
+  const big = el('b', 'kbig', c); big.lang = 'ja'; const info = el('div', 'kinfo', 'Looking it up…'); const row = el('div', 'krow'); row.append(x); box.append(big, info, row); at.closest('.turn, .saycard').after(box); box.scrollIntoView({ block: 'nearest' });
   const map = await load(); if (card !== box) return; const k = map?.get(c);
   if (!k) { info.textContent = map ? 'This one isn’t among the 2,136 everyday kanji.' : 'Couldn’t load the kanji list. Check your connection.'; return; }
   const [, , mean, on, kun, words] = k, line = (t, v) => { if (!v) return; const p = el('p'), s = el('span', '', v); s.lang = 'ja'; p.append(el('i', '', t), s); info.append(p); };
