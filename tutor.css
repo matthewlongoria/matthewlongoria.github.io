@@ -102,3 +102,7 @@ body:has(:is(#session,#recap,#memory):not([hidden])) .today{display:none}@media(
 #howto label{display:block;margin:0 0 6px}#howto .typing+.small{margin:8px 0 0}.saidbox{margin:18px 0 0}.saycard{background:var(--mist);border-radius:8px;padding:16px 18px;margin:0 0 14px}.saycard>.small{margin:0 0 4px}.saycard .main .jp{font-size:34px;line-height:1.35;color:var(--ai)}.saycard .also{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.saycard .also .jp{font-size:22px}.saycard h3{font-size:15px;margin:0 0 2px;color:var(--soft);font-family:var(--body);font-weight:600}.saycard .mini{margin-top:10px}
 .recent h3{font-size:18px;margin:18px 0 0}.recent .chips{margin:10px 0 12px}.recent .chips span{font-weight:400;opacity:.8}.recent>button{min-height:38px;padding:4px 12px;font-size:14px}
 @media(max-width:640px){.tabs:not(:has([data-tab=write])){grid-template-columns:1fr 1fr;grid-auto-flow:row}.tabs:not(:has([data-tab=write])) [data-tab=howto]{grid-column:1/-1}.saycard .main .jp{font-size:30px}}
+/* tabs: room around the words, and a focus ring that stays inside its own tab */
+.tabs{gap:8px}.tabs button{flex-direction:column;align-items:center;padding:11px 12px;line-height:1.35}.tabs button:focus-visible{outline:2px solid var(--ai);outline-offset:-5px}.tabs button[aria-selected=true]:focus-visible{outline-color:#fff}
+.chips button:focus-visible,.seg button:focus-visible{outline-offset:2px;position:relative;z-index:1}
+@media(max-width:640px){.tabs button{padding:11px 8px}.tabs b{font-size:20px}}
