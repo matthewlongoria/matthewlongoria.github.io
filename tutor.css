@@ -74,7 +74,7 @@ button:disabled{opacity:.5;cursor:default}
 .app{position:relative}.letters{margin:0 0 22px;background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:4px 16px}.letters[open]{padding-bottom:14px}
 .letters summary{font:400 20px/1.3 var(--display);min-height:44px;display:flex;align-items:center;gap:8px}.letters summary::before{content:"+";font:600 22px/1 system-ui}.letters[open] summary::before{content:"\2212"}
 .letters p{font-size:14px;margin:0 0 10px;color:var(--soft)}.letters h3{font-size:15px;margin:16px 0 8px}.letters ul{font-size:14px;line-height:1.5;padding-left:18px;margin:14px 0 0}.letters li{margin-bottom:6px}
-.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}.abc button{min-height:44px;padding:3px;background:var(--mist);color:var(--ink);border:0;border-radius:5px;display:flex;justify-content:center;align-items:center;gap:4px;line-height:1}.abc button:hover{background:var(--ai);color:#fff}.abc b{font-size:18px}.abc span{font-size:15px;font-weight:400}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}.abc button{min-height:56px;padding:4px 3px;flex-direction:column;background:var(--mist);color:var(--ink);border:0;border-radius:5px;display:flex;justify-content:center;align-items:center;gap:3px;line-height:1.1}.abc button:hover{background:var(--ai);color:#fff}.abc b{font-size:18px}.abc span{font-size:16px;font-weight:400}
 @media(min-width:1340px){.letters{position:absolute;left:calc(100% + 24px);top:0;width:250px}}
 @media(max-width:1339px){body:has(#session:not([hidden])) .letters{display:none}}
 
@@ -127,3 +127,6 @@ body:has(:is(#session,#recap,#memory):not([hidden])) .today{display:none}@media(
 .vpick{flex:1 0 100%;padding:10px 6px 8px 0;border-top:1px solid var(--line);margin-top:4px}.vpick>p{margin:0 0 4px}.vpick h3{font-size:15px;margin:12px 0 6px}.vpick .chips{margin:0}.vpick .chips button span{font-weight:400;opacity:.8;margin-left:7px;font-size:14px}.vpick details{margin-top:16px}.vpick details p{margin:8px 0 0;max-width:62ch}.vpick summary{cursor:pointer;font-weight:600;padding:6px 0}
 /* five languages have to fit on one phone line */
 @media(max-width:640px){.site-header nav{flex-wrap:nowrap;justify-content:space-between;gap:0 6px}.site-header nav a{font-size:clamp(13px,3.9vw,15px)}}
+/* Plática has five tabs; its Nahuatl tab flies a butterfly kite in place of a flag */
+@media(max-width:640px){.tabs:has([data-tab=nahuatl]) [data-tab=howto]{grid-column:1/-1!important}}@media(min-width:641px){.tabs:has([data-tab=nahuatl]){grid-template-columns:repeat(5,auto);grid-auto-flow:row}.tabs:has([data-tab=nahuatl]) b{font-size:17px;white-space:nowrap}.tabs:has([data-tab=nahuatl]) button{padding:11px 8px}}
+#nahuatl{--home:#0b6e6a;--homebg:#dcf1ee;--homehi:#c3e5e0}.qpost .art{display:block;width:84%;margin:0 0 0 2%;transform-origin:42% 100%}@media(prefers-reduced-motion:no-preference){.qpost .art{animation:kite 5.5s ease-in-out infinite}}@keyframes kite{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(8deg) translateY(-3px)}}

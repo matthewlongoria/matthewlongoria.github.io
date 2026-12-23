@@ -1,4 +1,4 @@
-flag-canada.svg, flag-brazil.svg and flag-mexico.webp are adapted from flag-icons (https://github.com/lipis/flag-icons).
+flag-canada.svg, flag-brazil.svg, flag-portugal.svg and flag-mexico.webp are adapted from flag-icons (https://github.com/lipis/flag-icons).
 flag-japan.svg, flag-france.svg, flag-quebec.svg and flag-texas.svg were drawn for this site.
 
 The MIT License (MIT)
