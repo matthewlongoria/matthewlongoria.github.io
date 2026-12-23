@@ -9,7 +9,24 @@
    here use a more solid fill instead. That also keeps wires and drops from showing behind text. */
 .aero-home *{backdrop-filter:none!important}
 .aero-home :is(.skill,.roles,.ai-list article,.spec,.card,.more a,.cred,.hero-meta,.contact){background-color:rgba(6,30,53,.9)!important}
-.aero-home .site-header{background-color:rgba(4,18,32,.75)!important}
+.aero-home .site-header{background-color:rgba(4,18,32,.96)!important}
 .aero-home :is(.btn-ghost,#rain-toggle){background-color:rgba(8,34,60,.7)!important}
 #rain-toggle{position:fixed;right:16px;bottom:16px;z-index:30;padding:7px 14px;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif;cursor:pointer}
 @media print{.rainfall,#rain-toggle{display:none}}
+
+/* ---------- Highlight links and phone menu ---------- */
+.hero-meta .proof{display:inline-block;margin-top:10px;color:#9be9ff;font-size:14px;font-weight:650;text-decoration:none}
+.hero-meta .proof:hover{color:#fff;text-decoration:underline}.hero-meta .proof b{display:inline-block;transition:transform .15s}.hero-meta .proof:hover b{transform:translateX(3px)}
+.more+.more{margin-top:14px}.also-built{margin:22px 0 0;font-size:15px;color:#c4dbea}.also-built a{color:#9be9ff}
+.menu{display:none;position:relative}
+@media (max-width:900px){
+  .site-header .wrap{gap:12px}.site-header .brand{margin-right:auto}
+  .menu{display:block}
+  .menu summary{list-style:none;cursor:pointer;padding:10px 14px;border:1px solid rgba(190,235,255,.45);border-radius:999px;color:#eaf7ff;font-size:14px;font-weight:650;line-height:1.6}
+  .menu summary::-webkit-details-marker{display:none}
+  .menu[open] summary{background:rgba(127,224,255,.2);border-color:#9be9ff}
+  .menu nav{position:absolute;right:0;top:calc(100% + 12px);width:230px;max-height:calc(100vh - 100px);overflow:auto;padding:8px;border:1px solid rgba(155,233,255,.45);border-radius:18px;background:#06213b;box-shadow:0 24px 50px -12px rgba(0,0,0,.9)}
+  .menu nav a{display:block;padding:12px 14px;border-radius:12px;text-decoration:none;font-size:16px}
+  .menu nav a:hover,.menu nav a:focus-visible{background:rgba(127,224,255,.16)}
+}
+@media (max-width:420px){.site-header .site-nav .arrow{display:none}.site-header .site-nav .btn{padding:10px 13px}.brand{gap:9px!important}.brand strong{font-size:15px!important}}
