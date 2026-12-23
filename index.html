@@ -301,7 +301,7 @@
       .hero-meta div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.22)}
       .section{padding:80px 0}
       .section-head,.about{grid-template-columns:1fr;gap:18px}
-      .skill{grid-template-columns:1fr;gap:14px;padding:28px 0}
+      .skill{grid-template-columns:1fr;gap:14px;padding:28px 22px 28px 28px}
       .work{grid-template-columns:1fr}
       .roles li{grid-template-columns:1fr;gap:4px;padding:18px 20px}
       .ai-grid{grid-template-columns:1fr}
@@ -328,7 +328,20 @@
       .image-note{position:static;display:block;padding:8px 0 0;text-align:right}
     }
     @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-    .hero-kaiwa{margin:18px 0 0;font-size:16px}.hero-kaiwa a{color:#fff;text-underline-offset:5px}
+    .hero-kaiwa{margin:24px 0 0}
+    .hero-kaiwa a{display:inline-flex;align-items:center;gap:14px;padding:10px 20px 10px 12px;border:1.5px solid #ffd257;border-radius:20px;background:linear-gradient(100deg,rgba(120,74,4,.88),rgba(58,30,74,.88));color:#fff;text-decoration:none;box-shadow:0 0 26px -6px rgba(255,205,80,.75);transition:box-shadow .2s,border-color .2s}
+    .hero-kaiwa a:hover{border-color:#fff0b8;box-shadow:0 0 34px -2px rgba(255,205,80,.95)}
+    .hero-kaiwa svg{flex:none;width:46px;height:46px;overflow:visible}
+    .hero-kaiwa .copy{display:block;font-size:15px;line-height:1.4;color:#fbeed2}
+    .hero-kaiwa .copy strong{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:18px;line-height:1.3;color:#fff}
+    .hero-kaiwa .new{padding:2px 9px;border-radius:99px;background:#ffd257;color:#3a2200;font-size:12px;font-weight:800;letter-spacing:.08em}
+    .hero-kaiwa svg *{transform-box:fill-box;transform-origin:center}
+    /* The star moves with the rain button (rain.js sets data-motion). */
+    [data-motion=on] .hero-kaiwa .star{animation:star-turn 3.2s ease-in-out infinite}
+    [data-motion=on] .hero-kaiwa .spark{animation:star-spark 1.6s ease-in-out infinite}
+    [data-motion=on] .hero-kaiwa .spark:nth-of-type(3){animation-delay:.55s}[data-motion=on] .hero-kaiwa .spark:nth-of-type(4){animation-delay:1.05s}
+    @keyframes star-turn{0%,100%{transform:rotate(-12deg) scale(.92)}50%{transform:rotate(14deg) scale(1.12)}}
+    @keyframes star-spark{0%,100%{transform:scale(.25);opacity:.2}50%{transform:scale(1.15);opacity:1}}
     .langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0 0 34px;scroll-margin-top:90px}
     .langs-head{grid-column:1/-1}.langs-head h3{margin:0 0 6px;font-size:26px}.langs-head p{margin:0;max-width:72ch}
     .langs>a{display:flex;flex-direction:column;background:#fff;color:#1b2340;text-decoration:none;border-radius:10px;overflow:hidden;border-bottom:6px solid var(--c)}
@@ -397,7 +410,7 @@
           <a class="btn btn-primary" href="Matthew_Longoria_Resume.pdf">View my résumé <span class="arrow" aria-hidden="true">↗</span></a>
           <a class="btn btn-ghost" href="#contact">Get in touch</a>
         </div>
-        <p class="hero-kaiwa"><a href="#languages">Learning a language? Practice speaking Japanese, Spanish or French with my apps</a></p>
+        <p class="hero-kaiwa"><a href="#languages"><svg viewBox="0 0 46 46" aria-hidden="true" focusable="false"><path class="star" fill="#ffd257" stroke="#fff3c4" stroke-width="1.5" stroke-linejoin="round" d="M22 7l4.9 10.2 11.2 1.5-8.2 7.8 2 11.1L22 32.2l-9.9 5.4 2-11.1-8.2-7.8 11.2-1.5z"/><path class="spark" fill="#fff" d="M39 3l1.5 4L44.500 8.500 40.500 10 39 14l-1.500-4L33.500 8.500 37.500 7z"/><path class="spark" fill="#ffe9a3" d="M6 5l1.100 2.900L10 9l-2.900 1.100L6 13l-1.100-2.900L2 9l2.900-1.100z"/><path class="spark" fill="#fff" d="M41 32l1.200 3.300 3.300 1.200-3.300 1.200L41 41l-1.200-3.300-3.300-1.200 3.300-1.200z"/></svg><span class="copy"><strong><span class="new">NEW</span> Learning a language?</strong>Practice speaking Japanese, Spanish or French with my apps</span></a></p>
         <ul class="avail" aria-label="Availability">
           <li>Open to remote roles across the US</li>
           <li>Available to start now</li>

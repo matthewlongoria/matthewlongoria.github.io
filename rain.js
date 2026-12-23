@@ -93,7 +93,7 @@ function paint(dt) {
 }
 function frame(t) { raf = requestAnimationFrame(frame); const real = Math.max(0, (t - last) / 1000), dt = Math.min(.05, real); last = t; clock += real; paint(dt); }
 function run() { cancelAnimationFrame(raf); raf = 0; if (on && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } else paint(0); }
-function set(v) { on = v; toggle.textContent = `Rain: ${v ? 'on' : 'off'}`; toggle.setAttribute('aria-pressed', v); run(); }
+function set(v) { on = v; document.documentElement.dataset.motion = v ? 'on' : 'off'; toggle.textContent = `Rain: ${v ? 'on' : 'off'}`; toggle.setAttribute('aria-pressed', v); run(); }
 
 let saved = null; try { saved = localStorage.getItem('site.rain'); } catch {}
 toggle.onclick = () => { set(!on); try { localStorage.setItem('site.rain', on ? 'on' : 'off'); } catch {} };
