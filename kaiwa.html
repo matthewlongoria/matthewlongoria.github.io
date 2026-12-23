@@ -1,0 +1,359 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kaiwa: Japanese Conversation Practice | Field &amp; Signal</title><meta name="description" content="Kaiwa: a free browser prototype for practicing spoken Japanese with an AI partner, with corrections, rōmaji and suggested replies. By Matthew Longoria, M. Eng., EIT."><link rel="canonical" href="https://fieldandsignal.tech/kaiwa.html"><meta name="theme-color" content="#03111f"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="calc.css"><link rel="stylesheet" href="aero.css">
+<style>
+[hidden]{display:none!important}
+.app{max-width:760px;margin:26px auto 0}
+.app .card{padding:20px}
+.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 18px}
+.scenes label{margin:0;position:relative;cursor:pointer}
+.scenes input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.scenes span{display:block;height:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);line-height:1.35}
+.scenes b{display:block;font-size:19px;font-weight:600}
+.scenes input:checked+span{border-color:var(--aq);background:rgba(79,214,255,.16)}
+.scenes input:focus-visible+span{outline:2px solid var(--aq);outline-offset:3px}
+.checks{display:flex;gap:6px 20px;flex-wrap:wrap;margin:6px 0 10px}
+.checks label{font-weight:400;margin:0;min-height:36px;display:flex;align-items:center;gap:8px}
+.checks input{width:auto;margin:0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.bar h2{margin:0;font-size:20px}
+.log{display:flex;flex-direction:column;gap:14px;padding:12px 2px;height:min(48vh,480px);overflow-y:auto;overscroll-behavior:contain}
+.turn{max-width:88%}
+.turn.you{align-self:flex-end}
+.bubble{padding:12px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.07)}
+.you .bubble{background:rgba(79,214,255,.17);border-color:rgba(127,224,255,.4)}
+.jp{font-size:21px;line-height:1.55;margin:0;overflow-wrap:anywhere}
+.kana,.roma,.en{margin:3px 0 0;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.kana,.roma{color:var(--dim)}.en{color:var(--txt-2)}
+.hide-kana .kana,.hide-roma .roma,.hide-en .turn:not(.open) .bubble .en,.session:not(.hide-en) .en-btn{display:none}
+.mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.app .mini button{min-height:36px;padding:5px 13px;font-size:14px}
+.fix{margin-top:8px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,200,100,.45);background:rgba(255,200,100,.09)}
+.fix .label{font-size:13px;font-weight:700;color:#ffd58a;margin:0 0 2px}
+.fix .jp{font-size:18px}.fix .why{margin:6px 0 0;font-size:15px}
+.hints{display:grid;gap:8px;margin:10px 0}
+.app .hints button{border-radius:14px!important;text-align:left;padding:10px 14px;font-weight:400}
+.hints .jp{font-size:17px}
+.talk{display:flex;align-items:center;gap:14px;margin:12px 0}
+.app #mic{flex:none;min-width:148px;min-height:58px;font-size:18px}
+.app #mic.live{background:linear-gradient(180deg,#ffb0a3,#e8503c)!important;color:#2b0500!important}
+#status{margin:0;font-size:15px;color:var(--txt-2);min-width:0}
+.meter{height:5px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--mint)}
+.typing{display:flex;gap:10px}.typing input{margin:0;min-width:0}
+.saved{padding:0;list-style:none;margin:0}.saved li{padding:12px 0;border-bottom:1px solid var(--line)}
+@media(max-width:560px){.app .card{padding:15px}.scenes{grid-template-columns:1fr 1fr}.turn{max-width:94%}}
+@media(prefers-reduced-motion:no-preference){.log{scroll-behavior:smooth}}
+</style></head><body><a class="skip" href="#main">Skip to practice</a><div class="wrap"><header class="site-header"><a class="brand" href="index.html">F/S · Field &amp; Signal<small>Matthew Longoria, M. Eng., EIT</small></a><nav aria-label="Navigation"><a href="tools.html#web-apps">Web apps</a><a href="kiwami-reader.html">Kiwami Reader</a><a href="mailto:matthewalongoria@gmail.com">Contact</a></nav></header><main id="main"><div class="app">
+<p class="eyebrow">Language practice · Browser prototype</p><h1>Kaiwa <span lang="ja">会話</span></h1><p class="lead">Practice spoken Japanese with an AI partner. Talk or type, see what to fix, and get a nudge when you're stuck.</p>
+
+<form id="setup" class="card">
+<div id="demoNote" class="msg warn" hidden>The live tutor isn't connected yet. You can still run a short scripted café lesson with spoken Japanese; its replies are fixed and your answers aren't checked.</div>
+<div id="liveSetup"><h2>Where are you?</h2><div class="scenes" id="scenes" role="radiogroup" aria-label="Scene"></div>
+<label id="customWrap" hidden>Describe the scene<input id="custom" maxlength="200" placeholder="I'm asking a neighbor about recycling day"></label>
+<label>Level<select id="level"><option value="first">First steps: very short sentences</option><option value="n5">N5: simple everyday talk</option><option value="n4">N4: longer, more natural</option></select></label>
+<label id="passWrap" hidden>Passcode<input id="pass" type="password" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" id="start">Start talking</button><button type="button" class="secondary" id="showSaved">Saved phrases</button></div>
+<div id="setupError" role="alert"></div></form>
+
+<section id="session" class="card session" hidden aria-labelledby="sceneTitle">
+<div class="bar"><h2 id="sceneTitle" tabindex="-1"></h2><button type="button" class="secondary" id="end">Finish</button></div>
+<div class="checks"><label><input type="checkbox" id="optKana">Kana</label><label><input type="checkbox" id="optRoma">Rōmaji</label><label><input type="checkbox" id="optEn">English</label><label><input type="checkbox" id="optSlow">Slow voice</label><label id="handsWrap"><input type="checkbox" id="optHands">Hands-free</label></div>
+<div class="log" id="log" role="log" aria-label="Conversation" tabindex="0"></div>
+<button type="button" class="secondary" id="hintBtn" aria-expanded="false" hidden>What could I say?</button><div class="hints" id="hints" hidden></div>
+<div class="talk"><button type="button" id="mic">Speak</button><p id="status" role="status"></p></div>
+<div class="meter" aria-hidden="true"><i id="level-bar"></i></div>
+<form class="typing" id="typing" style="margin-top:12px"><input id="text" lang="ja" maxlength="300" autocomplete="off" aria-label="Type your reply" placeholder="Or type a reply"><button type="submit" class="secondary">Send</button></form>
+<div id="error" role="alert"></div></section>
+
+<section id="recap" class="card" hidden><h2 id="recapTitle" tabindex="-1">Session recap</h2><p id="recapText"></p><ul class="saved" id="recapList"></ul><div class="actions"><button type="button" id="again">Back to scenes</button></div></section>
+
+<p class="disclaimer">Prototype. AI replies, readings and corrections can be wrong, so check anything important. It doesn't score pronunciation. When you use the live tutor, your recording and text go to Cloudflare Workers AI to produce the reply; this site doesn't store them. Saved phrases stay in this browser.</p>
+<footer>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT · <a href="tools.html#web-apps">More web apps</a></footer></div></main></div>
+<script>
+/* Paste the Worker address between the quotes, e.g. 'https://kaiwa.yourname.workers.dev' */
+const KAIWA_BACKEND = '';
+</script>
+<script id="romaji">
+/* Rōmaji is computed from the kana reading, so it always matches the kana shown. */
+const toRomaji = (() => {
+  const T = {}, add = (k, r) => k.split(' ').forEach((c, i) => T[c] = r.split(' ')[i]);
+  add('あ い う え お か き く け こ が ぎ ぐ げ ご さ し す せ そ ざ じ ず ぜ ぞ た ち つ て と だ ぢ づ で ど', 'a i u e o ka ki ku ke ko ga gi gu ge go sa shi su se so za ji zu ze zo ta chi tsu te to da ji zu de do');
+  add('な に ぬ ね の は ひ ふ へ ほ ば び ぶ べ ぼ ぱ ぴ ぷ ぺ ぽ ま み む め も や ゆ よ ら り る れ ろ わ を ん ゔ', 'na ni nu ne no ha hi fu he ho ba bi bu be bo pa pi pu pe po ma mi mu me mo ya yu yo ra ri ru re ro wa o n vu');
+  add('ぁ ぃ ぅ ぇ ぉ ゃ ゅ ょ', 'a i u e o ya yu yo');
+  const Y = { き: 'ky', ぎ: 'gy', し: 'sh', じ: 'j', ち: 'ch', ぢ: 'j', に: 'ny', ひ: 'hy', び: 'by', ぴ: 'py', み: 'my', り: 'ry' };
+  for (const k in Y) { T[k + 'ゃ'] = Y[k] + 'a'; T[k + 'ゅ'] = Y[k] + 'u'; T[k + 'ょ'] = Y[k] + 'o'; }
+  add('ふぁ ふぃ ふぇ ふぉ てぃ でぃ とぅ どぅ しぇ じぇ ちぇ うぃ うぇ うぉ ゔぁ ゔぃ ゔぇ ゔぉ つぁ でゅ', 'fa fi fe fo ti di tu du she je che wi we wo va vi ve vo tsa dyu');
+  const P = { '。': '.', '、': ',', '？': '?', '！': '!', '「': '"', '」': '"', '・': ' ', '〜': '~', '…': '...' };
+  const WA = /^(は|では|には|とは|のは|からは|までは|こんにちは|こんばんは|それでは|または)$/;
+  function word(w) {
+    let core = w.replace(/[。、？！「」…]/g, '');
+    if (core === 'へ') w = w.replace('へ', 'え');
+    else if (WA.test(core) || /^(では|それでは)(ない|ありません|なく)/.test(core)) w = w.replace(/は(?!.*は)/, 'わ');
+    let out = '', dbl = false;
+    for (let i = 0; i < w.length; i++) {
+      const c = w[i];
+      if (c === 'っ') { dbl = true; continue; }
+      if (c === 'ー') { const v = out.match(/[aeiou](?=[^aeiou]*$)/); out += v ? v[0] : ''; continue; }
+      let r = T[c + (w[i + 1] || '')];
+      if (r) i++; else r = T[c] ?? P[c] ?? (/[ -~]/.test(c) ? c : null);
+      if (r === null) return null;
+      if (dbl) { if (/^[a-z]/.test(r) && !/^[aeiou]/.test(r)) r = (r.startsWith('ch') ? 't' : r[0]) + r; dbl = false; }
+      if (c === 'ん' && /[あいうえおやゆよ]/.test(w[i + 1] || '')) r = "n'";
+      out += r;
+    }
+    return out;
+  }
+  return kana => {
+    const h = String(kana || '').normalize('NFKC').replace(/[ァ-ヴ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/\?/g, '？').replace(/!/g, '！');
+    const words = h.trim().split(/\s+/).filter(Boolean).map(word);
+    if (!words.length || words.includes(null)) return ''; // kanji slipped into the reading: show nothing rather than something wrong
+    const s = words.join(' ').replace(/ +([.,?!])/g, '$1').replace(/([.,?!])(?=[a-z])/g, '$1 ');
+    return s.replace(/(^|[.?!] )([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  };
+})();
+</script>
+<script>
+(() => { 'use strict';
+const $ = id => document.getElementById(id);
+const BASE = KAIWA_BACKEND.trim().replace(/\/+$/, ''), LIVE = Boolean(BASE);
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('kaiwa.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('kaiwa.' + k, JSON.stringify(v)); } catch {} } };
+const SCENES = [
+  ['chat', '雑談', 'Small talk', 'Friendly small talk between two people who just met.'],
+  ['cafe', 'カフェ', 'Café', 'The learner is a customer ordering at a small café. You are the staff.'],
+  ['ramen', 'ラーメン屋', 'Ramen shop', 'The learner is ordering at a busy ramen shop. You are the cook behind the counter.'],
+  ['konbini', 'コンビニ', 'Convenience store', 'The learner is paying at a convenience store. You are the clerk asking about bags, heating food and payment.'],
+  ['station', '駅', 'Finding the way', 'The learner is lost near a train station and asks you, a passer-by, for directions.'],
+  ['hotel', 'ホテル', 'Hotel check-in', 'The learner is checking in at a hotel. You are at the front desk.'],
+  ['games', 'ゲーム', 'Talking games', 'You and the learner are friends chatting about video games you like.'],
+  ['custom', '自由', 'Your own scene', '']
+];
+const L = (jp, kana, en) => ({ jp, kana, en });
+const DEMO = [
+  { reply: L('いらっしゃいませ。何名様ですか？', 'いらっしゃいませ。 なんめいさま です か？', 'Welcome. How many people?'), hints: [L('一人です。', 'ひとり です。', 'Just me.'), L('二人です。', 'ふたり です。', 'Two people.')] },
+  { reply: L('こちらへどうぞ。ご注文は？', 'こちら へ どうぞ。 ごちゅうもん は？', 'This way, please. What would you like?'), hints: [L('コーヒーをお願いします。', 'コーヒー を おねがいします。', 'Coffee, please.'), L('おすすめは何ですか？', 'おすすめ は なん です か？', 'What do you recommend?')] },
+  { reply: L('ホットとアイス、どちらがいいですか？', 'ホット と アイス、 どちら が いい です か？', 'Would you like it hot or iced?'), hints: [L('ホットでお願いします。', 'ホット で おねがいします。', 'Hot, please.'), L('アイスをください。', 'アイス を ください。', 'Iced, please.')] },
+  { reply: L('かしこまりました。ケーキはいかがですか？', 'かしこまりました。 ケーキ は いかが です か？', 'Certainly. Would you like some cake?'), hints: [L('はい、ください。', 'はい、 ください。', 'Yes, please.'), L('いいえ、大丈夫です。', 'いいえ、 だいじょうぶ です。', "No, I'm fine.")] },
+  { reply: L('ありがとうございます。少々お待ちください。', 'ありがとう ございます。 しょうしょう おまち ください。', 'Thank you. One moment, please.'), hints: [], done: true }
+];
+
+let S = null, audioCtx = null, rec = null, voices = [], utter = null;
+const synth = window.speechSynthesis;
+const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext));
+
+/* ---------- small DOM helpers (text only, never HTML from the model) ---------- */
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+const btn = (text, fn) => { const b = el('button', 'secondary', text); b.type = 'button'; b.onclick = fn; return b; };
+function lines(box, l) {
+  const jp = el('p', 'jp', l.jp); jp.lang = 'ja'; box.append(jp);
+  if (l.kana) { const k = el('p', 'kana', l.kana); k.lang = 'ja'; box.append(k); const r = toRomaji(l.kana); if (r) box.append(el('p', 'roma', r)); }
+  if (l.en) box.append(el('p', 'en', l.en));
+}
+const msg = (id, text) => { $(id).replaceChildren(...(text ? [el('div', 'msg error', text)] : [])); };
+const status = t => { $('status').textContent = t; };
+const bottom = () => { $('log').scrollTop = $('log').scrollHeight; };
+
+/* ---------- voice out ---------- */
+const loadVoices = () => { voices = synth ? synth.getVoices().filter(v => /^ja/i.test(v.lang)) : []; };
+if (synth) { loadVoices(); synth.addEventListener?.('voiceschanged', loadVoices); }
+const rank = v => (/natural|neural|premium|enhanced|online/i.test(v.name) ? 2 : 0) + (/google|kyoko|o-ren|otoya|nanami/i.test(v.name) ? 1 : 0);
+function hush() { utter = null; synth?.cancel(); }
+function speak(text) {
+  return new Promise(done => {
+    if (!synth) return done(false);
+    hush();
+    const u = utter = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP'; u.rate = $('optSlow').checked ? 0.7 : 0.95;
+    const v = [...voices].sort((a, b) => rank(b) - rank(a))[0]; if (v) u.voice = v;
+    const guard = setTimeout(() => finish(false), 4000 + text.length * 450);
+    const finish = ok => { clearTimeout(guard); done(ok && utter === u); };
+    u.onend = () => finish(true); u.onerror = () => finish(false);
+    synth.speak(u);
+  });
+}
+
+/* ---------- voice in: record, stop on silence, convert to 16 kHz WAV ---------- */
+async function toWav(blob) {
+  const buf = await audioCtx.decodeAudioData(await blob.arrayBuffer());
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(buf.duration * 16000)), 16000);
+  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+  const pcm = (await off.startRendering()).getChannelData(0), out = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+  const tag = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  tag(0, 'RIFF'); out.setUint32(4, 36 + pcm.length * 2, true); tag(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, 16000, true); out.setUint32(28, 32000, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); tag(36, 'data'); out.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 32767, true);
+  const bytes = new Uint8Array(out.buffer); let s = '';
+  for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(s);
+}
+async function listen() {
+  const mine = S;
+  if (!mine || mine.busy || rec) return;
+  hush(); msg('error', '');
+  const r = rec = { stream: null, recorder: null, cancelled: false, heard: false };
+  $('mic').textContent = 'Stop'; $('mic').classList.add('live'); status('Opening the microphone…');
+  try {
+    r.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    if (r.cancelled || S !== mine) return release(r);
+    await audioCtx.resume();
+    const node = audioCtx.createAnalyser(), src = audioCtx.createMediaStreamSource(r.stream), data = new Float32Array(1024);
+    node.fftSize = 1024; src.connect(node); r.src = src;
+    const chunks = []; r.recorder = new MediaRecorder(r.stream);
+    r.recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    r.recorder.onstop = async () => {
+      const type = r.recorder.mimeType; release(r);
+      if (r.cancelled || S !== mine) return;
+      if (!r.heard) return status("I didn't hear anything. Tap Speak to try again.");
+      await heard(mine, new Blob(chunks, { type }));
+    };
+    r.recorder.start(250); status('Listening. Stops when you pause.');
+    const began = performance.now(); let last = began, floor = 0.006;
+    r.timer = setInterval(() => {
+      node.getFloatTimeDomainData(data);
+      const rms = Math.sqrt(data.reduce((a, v) => a + v * v, 0) / data.length), now = performance.now();
+      const gate = Math.max(0.012, floor * 3);
+      if (rms > gate) { last = now; r.heard = true; } else floor = floor * 0.95 + rms * 0.05;
+      $('level-bar').style.width = Math.min(100, rms * 500) + '%';
+      if ((r.heard && now - last > 1700) || (!r.heard && now - began > 9000) || now - began > 29000) stopRec(r);
+    }, 60);
+  } catch (e) {
+    release(r); if (S !== mine) return;
+    $('optHands').checked = false; status('');
+    msg('error', e.name === 'NotAllowedError' ? 'Microphone access is blocked. Allow it in your browser settings, or type instead.' : 'No microphone could be opened. You can type instead.');
+  }
+}
+function stopRec(r) { clearInterval(r.timer); if (r.recorder?.state === 'recording') r.recorder.stop(); else { r.cancelled = true; release(r); status(''); } }
+function release(r) {
+  clearInterval(r.timer); r.src?.disconnect(); r.stream?.getTracks().forEach(t => t.stop());
+  if (rec === r) { rec = null; $('mic').textContent = 'Speak'; $('mic').classList.remove('live'); $('level-bar').style.width = 0; }
+}
+async function heard(mine, blob) {
+  setBusy(true, 'Working out what you said…');
+  try {
+    const { text } = await api('/transcribe', { audio: await toWav(blob) });
+    if (S !== mine) return;
+    setBusy(false);
+    if (!text) return status("I couldn't make that out. Try again a little slower.");
+    await say(text);
+  } catch (e) { if (S === mine) fail(e); }
+}
+
+/* ---------- backend ---------- */
+async function api(path, body) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
+  try {
+    const res = await fetch(BASE + path, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(store.get('pass', '') && { 'X-Kaiwa-Passcode': encodeURIComponent(store.get('pass', '')) }) }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(data.message || 'The tutor had a problem. Please try again.'), { code: data.error });
+    return data;
+  } catch (e) {
+    if (e.code) throw e;
+    if (e.name === 'AbortError') throw new Error('The tutor took too long to answer. Please try again.');
+    if (e instanceof TypeError) throw new Error("Couldn't reach the tutor. Check your connection and try again.");
+    throw e;
+  } finally { clearTimeout(t); }
+}
+function setBusy(b, text = '') { if (S) S.busy = b; $('mic').disabled = b || !LIVE || !canRecord; $('typing').querySelector('button').disabled = b; $('hints').querySelectorAll('button').forEach(x => x.disabled = b); status(text); }
+function fail(e) {
+  setBusy(false); $('optHands').checked = false;
+  if (e.code === 'passcode') { finish(true); $('passWrap').hidden = false; msg('setupError', e.message); $('pass').focus(); return; }
+  msg('error', e.message);
+}
+
+/* ---------- conversation ---------- */
+async function nextTurn() {
+  const mine = S; setBusy(true, 'Aki is thinking…'); msg('error', ''); $('hintBtn').hidden = $('hints').hidden = true;
+  let t;
+  try {
+    t = LIVE ? await api('/chat', { scene: S.scene, level: S.level, messages: S.turns.map(x => ({ role: x.role, content: x.jp })) }) : DEMO[Math.min(S.turns.filter(x => x.role === 'assistant').length, DEMO.length - 1)];
+  } catch (e) {
+    if (S !== mine) return;
+    // take the unanswered message back so it can be resent
+    const last = S.turns.at(-1); if (last?.role === 'user') { S.turns.pop(); last.node.remove(); $('text').value = last.jp; }
+    return fail(e);
+  }
+  if (S !== mine) return;
+  const you = S.turns.at(-1);
+  if (t.correction && you?.role === 'user') {
+    you.fix = t.correction; const f = el('div', 'fix'); f.append(el('p', 'label', 'More natural')); lines(f, t.correction);
+    if (t.correction.note) f.append(el('p', 'why', t.correction.note));
+    const m = el('div', 'mini'); m.append(btn('Hear it', () => speak(t.correction.jp)), saveBtn(t.correction)); f.append(m); you.node.append(f);
+  }
+  const node = el('div', 'turn'), b = el('div', 'bubble'), m = el('div', 'mini'); lines(b, t.reply);
+  const en = btn('English', () => { node.classList.toggle('open'); }); en.className += ' en-btn';
+  m.append(btn('Replay', () => speak(t.reply.jp)), en, saveBtn(t.reply)); node.append(b, m); $('log').append(node);
+  S.turns.push({ role: 'assistant', jp: t.reply.jp, node }); bottom();
+  $('hints').replaceChildren(...t.hints.map(h => { const x = btn('', () => say(h.jp, h)); lines(x, h); return x; }));
+  $('hintBtn').hidden = !t.hints.length; $('hintBtn').setAttribute('aria-expanded', 'false');
+  setBusy(false, t.done ? 'End of the scripted lesson. Tap Finish.' : LIVE && canRecord ? 'Your turn.' : LIVE ? 'Your turn. Type a reply.' : 'Your turn. Type, or pick a suggestion.');
+  S.done = Boolean(t.done);
+  const ok = await speak(t.reply.jp);
+  if (ok && S === mine && !S.busy && $('optHands').checked && !$('text').value) listen();
+}
+async function say(text, known) {
+  text = text.trim(); if (!S || S.busy || S.done || !text) return;
+  if (rec) { rec.cancelled = true; stopRec(rec); }
+  hush();
+  $('log').querySelectorAll('.redo').forEach(x => x.remove());
+  const node = el('div', 'turn you'), b = el('div', 'bubble'); lines(b, known || { jp: text }); node.append(b);
+  const mine = { role: 'user', jp: text, node };
+  if (LIVE) { const m = el('div', 'mini redo'); m.append(btn('Not what I said', () => redo(mine))); node.append(m); }
+  $('log').append(node); S.turns.push(mine); $('text').value = ''; bottom();
+  await nextTurn();
+}
+function redo(turn) {
+  if (!S || S.busy) return; const i = S.turns.indexOf(turn); if (i < 0) return;
+  hush(); if (rec) { rec.cancelled = true; stopRec(rec); }
+  S.turns.splice(i).forEach(t => t.node.remove()); $('hintBtn').hidden = $('hints').hidden = true;
+  $('text').value = turn.jp; status('Fix the text and send it, or tap Speak again.'); $('text').focus();
+}
+
+/* ---------- saved phrases and recap ---------- */
+const saved = () => store.get('saved', []);
+function saveBtn(l) {
+  const has = () => saved().some(x => x.jp === l.jp), b = btn('', () => { const s = saved(); store.set('saved', has() ? s.filter(x => x.jp !== l.jp) : [{ jp: l.jp, kana: l.kana, en: l.en }, ...s].slice(0, 300)); draw(); });
+  const draw = () => { b.textContent = has() ? 'Saved' : 'Save'; b.setAttribute('aria-pressed', has()); }; draw(); return b;
+}
+function showRecap(title, text, items) {
+  $('setup').hidden = $('session').hidden = true; $('recap').hidden = false; $('recapTitle').textContent = title; $('recapText').textContent = text;
+  $('recapList').replaceChildren(...items.map(l => { const li = el('li'); if (l.said) { const p = el('p', 'small', 'You said: ' + l.said); li.append(p); } lines(li, l); if (l.note) li.append(el('p', 'small', l.note)); const m = el('div', 'mini'); m.append(btn('Hear it', () => speak(l.jp)), saveBtn(l)); li.append(m); return li; }));
+  $('recapTitle').focus();
+}
+function finish(quiet) {
+  const old = S; S = null; hush(); if (rec) { rec.cancelled = true; stopRec(rec); }
+  $('session').hidden = true;
+  if (quiet) { $('setup').hidden = false; return; }
+  const mine = old.turns.filter(t => t.role === 'user'), fixes = mine.filter(t => t.fix).map(t => ({ ...t.fix, said: t.jp }));
+  const n = mine.length + (mine.length === 1 ? ' reply' : ' replies');
+  showRecap('Session recap', !LIVE ? `You gave ${n} in the scripted lesson. Answers weren't checked.` : fixes.length ? `You gave ${n}. Practice these out loud:` : mine.length ? `You gave ${n}, with no corrections.` : 'No replies this time.', fixes);
+}
+
+/* ---------- wiring ---------- */
+$('scenes').append(...SCENES.map(([id, jp, en], i) => { const l = el('label'), r = el('input'), s = el('span'), b = el('b', '', jp); r.type = 'radio'; r.name = 'scene'; r.value = id; r.checked = i === 0; b.lang = 'ja'; s.append(b, en); l.append(r, s); return l; }));
+$('scenes').onchange = e => { $('customWrap').hidden = e.target.value !== 'custom'; };
+$('demoNote').hidden = LIVE; $('liveSetup').hidden = !LIVE; $('handsWrap').hidden = !LIVE || !canRecord; $('mic').hidden = !LIVE || !canRecord;
+if (!LIVE) $('start').textContent = 'Start the café lesson';
+const opts = { optKana: 0, optRoma: 1, optEn: 0, optSlow: 1, optHands: 0 };
+const applyOpts = () => { const c = $('session').classList; c.toggle('hide-kana', !$('optKana').checked); c.toggle('hide-roma', !$('optRoma').checked); c.toggle('hide-en', !$('optEn').checked); };
+for (const id in opts) { $(id).checked = store.get(id, Boolean(opts[id])); $(id).onchange = () => { store.set(id, $(id).checked); applyOpts(); }; }
+applyOpts(); $('level').value = store.get('level', 'first');
+$('setup').onsubmit = e => {
+  e.preventDefault(); msg('setupError', '');
+  const sc = LIVE ? SCENES.find(s => s[0] === document.querySelector('[name=scene]:checked').value) : SCENES[1], scene = sc[0] === 'custom' ? $('custom').value.trim() : sc[3];
+  if (!scene) { msg('setupError', 'Describe your scene first.'); $('custom').focus(); return; }
+  if ($('pass').value) { store.set('pass', $('pass').value); $('pass').value = ''; }
+  store.set('level', $('level').value);
+  // phones only allow sound and audio processing that begin from a tap, so unlock both here
+  const AC = window.AudioContext || window.webkitAudioContext; if (AC && !audioCtx) audioCtx = new AC(); audioCtx?.resume();
+  if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
+  S = { scene, level: $('level').value, turns: [], busy: false, done: false };
+  $('log').replaceChildren(); $('sceneTitle').textContent = sc[2]; $('setup').hidden = true; $('session').hidden = false; $('sceneTitle').focus(); msg('error', '');
+  nextTurn();
+};
+$('mic').onclick = () => rec ? stopRec(rec) : listen();
+$('typing').onsubmit = e => { e.preventDefault(); say($('text').value); };
+$('hintBtn').onclick = () => { const open = $('hints').hidden; $('hints').hidden = !open; $('hintBtn').setAttribute('aria-expanded', open); };
+$('end').onclick = () => finish(false);
+$('again').onclick = () => { hush(); $('recap').hidden = true; $('setup').hidden = false; };
+$('showSaved').onclick = () => { const s = saved(); showRecap('Saved phrases', s.length ? '' : 'Nothing saved yet. Tap Save under a phrase while you practice.', s); };
+addEventListener('pagehide', () => { hush(); if (rec) { rec.cancelled = true; stopRec(rec); } });
+})();
+</script></body></html>
