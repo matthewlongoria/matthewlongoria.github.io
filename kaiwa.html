@@ -78,14 +78,14 @@ button:disabled{opacity:.5;cursor:default}
 @media(max-width:640px){.wrap{padding:0 14px 40px}.card{padding:16px}.scenes{grid-template-columns:repeat(4,minmax(0,1fr))}.turn{max-width:94%}.cloth>div{flex-direction:column;gap:12px;text-align:center;padding:22px 8px 20px}.lead{font-size:17px}body:has(#session:not([hidden])) .site-header{padding:10px 0}body:has(#session:not([hidden])) .site-header :is(nav,small){display:none}}
 </style></head><body><a class="skip" href="#main">Skip to practice</a><div class="wrap"><header class="site-header"><a class="brand" href="index.html">F/S · Field &amp; Signal<small>Matthew Longoria, M. Eng., EIT</small></a><nav aria-label="Navigation"><a href="tools.html#web-apps">Web apps</a><a href="kiwami-reader.html">Kiwami Reader</a><a href="mailto:matthewalongoria@gmail.com">Contact</a></nav></header><main id="main"><div class="app">
 <div class="noren"><div class="cloth"><div><svg class="kanji" viewBox="0 0 1000 1000" aria-hidden="true"><path d="M253 388 261 416H721C735 416 745 411 748 400C704 362 632 308 632 308L569 388ZM539 102C599 257 730 385 884 455C892 408 925 353 979 337L980 321C830 287 646 206 555 90C588 88 601 81 605 67L421 22C380 161 200 359 25 461L31 472C237 401 449 250 539 102ZM100 829 171 967C183 965 194 957 201 945C439 897 603 861 722 830C745 869 762 910 772 949C907 1045 999 763 604 652L594 659C633 699 674 749 707 803L321 822C380 755 444 667 494 591H906C921 591 931 586 934 576C887 535 810 478 810 478L741 563H80L88 591H343C325 662 296 753 270 824Z"/></svg><p class="kanji"><b>kai</b>to meet</p><span class="shop" lang="ja" id="shopA" aria-hidden="true"></span></div><div><svg class="kanji" viewBox="0 0 1000 1000" aria-hidden="true"><path d="M83 105 91 133H382C396 133 406 128 409 117C373 84 313 37 313 37L261 105ZM79 361 87 389H380C394 389 404 384 406 374C371 341 314 296 314 296L264 361ZM79 491 87 519H380C393 519 403 514 406 503C371 471 313 426 313 426L263 491ZM31 231 39 260H438C451 260 461 255 464 244C428 210 368 163 368 163L316 231ZM815 31C738 83 582 150 450 184L454 197C511 195 572 190 630 182V358H429L437 387H630V573H591L476 527V969H492C538 969 586 945 586 934V885H794V956H813C853 956 908 931 909 923V620C928 616 942 607 948 600L837 516L784 573H744V387H947C961 387 972 382 974 371C935 332 867 275 867 275L808 358H744V164C792 155 837 144 873 133C903 142 924 140 934 131ZM794 602V856H586V602ZM286 643V859H185V643ZM79 615V969H95C139 969 185 945 185 935V887H286V951H304C341 951 393 928 394 920V659C412 655 425 647 431 640L326 560L276 615H188L79 571Z"/></svg><p class="kanji"><b>wa</b>to talk</p><span class="shop" id="shopB" aria-hidden="true">Kaiwa</span></div></div></div>
-<div class="intro"><h1>Kaiwa means conversation</h1><p class="lead">The Japanese word <span lang="ja">会話</span> joins “meet” and “talk.” That’s the idea here: meet Aki, an AI partner, and talk. She fixes your mistakes, helps when you’re stuck, and remembers you next time.</p><p><button type="button" class="secondary" id="hearName">Hear “kaiwa”</button></p></div>
+<div class="intro"><h1>Kaiwa means conversation</h1><p class="lead">The Japanese word <span lang="ja">会話</span> joins “meet” and “talk.” That’s the idea here: meet Aki, an AI partner, and talk. Aki fixes your mistakes, helps when you’re stuck, and remembers you next time.</p><p><button type="button" class="secondary" id="hearName">Hear “kaiwa”</button></p></div>
 
 <form id="setup" class="card">
 <div id="demoNote" class="msg warn" hidden>The live tutor isn't connected yet. You can still run a short scripted café lesson with spoken Japanese; its replies are fixed and your answers aren't checked.</div>
 <div id="liveSetup"><h2>Pick a place to talk</h2><div class="scenes" id="scenes" role="radiogroup" aria-label="Scene"></div>
 <label id="customWrap" hidden>Describe the scene<input id="custom" maxlength="200" placeholder="I'm asking a neighbor about recycling day"></label>
 <label>Level<select id="level"><option value="first">First steps: very short sentences</option><option value="n5">N5: simple everyday talk</option><option value="n4">N4: longer, more natural</option></select></label>
-<div class="voice"><label for="voice">Voice</label><div class="typing"><select id="voice"></select><button type="button" class="secondary" id="tryVoice">Try it</button></div><details><summary>Get a better voice</summary><ul><li><b>iPhone or iPad:</b> in Settings, search for Spoken Content, open Voices, choose Japanese, and download an Enhanced or Premium voice. Then reopen this page.</li><li><b>Windows:</b> open this page in Microsoft Edge and pick a voice marked Natural.</li><li><b>Android:</b> in Settings, search for Text-to-speech, open the Google engine, and install Japanese voice data.</li></ul></details></div>
+<div class="voice"><label for="voice">Voice</label><div class="typing"><select id="voice"></select><button type="button" class="secondary" id="tryVoice">Try it</button></div><details id="voiceHelp"><summary>Get a better voice</summary><ul><li><b>iPhone or iPad:</b> in Settings, search for Spoken Content, open Voices, choose Japanese, and download an Enhanced or Premium voice. Then reopen this page.</li><li><b>Windows:</b> open this page in Microsoft Edge and pick a voice marked Natural.</li><li><b>Android:</b> in Settings, search for Text-to-speech, open the Google engine, and install Japanese voice data.</li></ul></details></div>
 <label id="passWrap" hidden>Passcode<input id="pass" type="password" autocomplete="off"></label></div>
 <div class="actions"><button type="submit" id="start">Start talking</button><button type="button" class="secondary" id="showSaved">Saved phrases</button><button type="button" class="secondary" id="showMem">Memory</button></div><p class="small" id="memNote"></p>
 <div id="setupError" role="alert"></div></form>
@@ -108,7 +108,7 @@ button:disabled{opacity:.5;cursor:default}
 
 <section id="recap" class="card" hidden><h2 id="recapTitle" tabindex="-1">Session recap</h2><p id="recapText"></p><ul class="saved" id="recapList"></ul><div class="actions"><button type="button" id="again">Back to scenes</button></div></section>
 
-<p class="disclaimer">Prototype. AI replies, readings and corrections can be wrong, so check anything important. It doesn't score pronunciation. When you use the live tutor, your recording and text go to Cloudflare Workers AI to produce the reply; this site doesn't store them. Saved phrases and memory stay in this browser; if memory is on, a short summary is sent with each message.</p>
+<p class="disclaimer">Prototype. AI replies, readings and corrections can be wrong, so check anything important. It doesn't score pronunciation. When you use the live tutor, your recording and text go to Cloudflare Workers AI to produce the reply, and natural voices are spoken by Microsoft Azure; this site doesn't store them. Saved phrases and memory stay in this browser; if memory is on, a short summary is sent with each message.</p>
 <footer>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT · <a href="tools.html#web-apps">More web apps</a></footer></div></main></div>
 <script>
 /* Paste the Worker address between the quotes, e.g. 'https://kaiwa.yourname.workers.dev' */
@@ -195,17 +195,54 @@ const bottom = () => { $('log').scrollTop = $('log').scrollHeight; };
 
 /* ---------- voice out ---------- */
 const rank = v => (/natural|neural|premium|online/i.test(v.name) ? 4 : /enhanced/i.test(v.name) ? 3 : 0) + (/google|siri|kyoko|o-ren|nanami/i.test(v.name) ? 1 : 0);
+let cloud = false, turnId = 0;
+const player = new Audio(), clips = new Map(); // one player, unlocked by the first tap, so phones let it speak later
+let unlocked = false, settle = null;
+function unlock() {
+  if (unlocked || !cloud || settle) return; unlocked = true;
+  player.src = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAAAAA=='; player.play().catch(e => { if (e.name === 'NotAllowedError') unlocked = false; });
+}
+async function cloudClip(text, voice) {
+  const key = voice + text; if (clips.has(key)) return clips.get(key);
+  const pass = store.get('pass', '');
+  const res = await fetch(BASE + '/speak', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', ...(pass && { 'X-Kaiwa-Passcode': encodeURIComponent(pass) }) }, body: JSON.stringify({ text, voice }) });
+  if (!res.ok) throw new Error('voice');
+  const url = URL.createObjectURL(await res.blob()); clips.set(key, url);
+  if (clips.size > 60) { const [k, u] = clips.entries().next().value; URL.revokeObjectURL(u); clips.delete(k); }
+  return url;
+}
+// Resolves true when finished, false when interrupted, null when this voice failed and the device voice should step in.
+async function cloudSpeak(text, voice) {
+  hush(); const id = ++turnId;
+  try {
+    const url = await cloudClip(text, voice); if (id !== turnId) return false;
+    player.src = url; player.preservesPitch = true; player.playbackRate = player.defaultPlaybackRate = $('optSlow').checked ? 0.82 : 1;
+    return await new Promise((done, bad) => {
+      settle = done; player.onended = () => done(true); player.onerror = bad;
+      player.onplaying = () => { player.onpause = () => { if (!player.ended) done(false); }; }; // paused from the lock screen or by a call
+      player.play().catch(bad);
+    });
+  } catch { return id === turnId ? null : false; } finally { if (id === turnId) settle = player.onended = player.onerror = player.onplaying = player.onpause = null; }
+}
 function loadVoices() {
   voices = synth ? synth.getVoices().filter(v => /^ja/i.test(v.lang)).sort((a, b) => rank(b) - rank(a)) : [];
   const want = store.get('voice', '');
   $('voice').replaceChildren(...voices.map(v => { const o = el('option', '', v.name.replace(/ - Japanese.*$/, '')); o.value = v.voiceURI; o.selected = v.voiceURI === want; return o; }));
-  if (!voices.length) $('voice').append(el('option', '', 'No Japanese voice found on this device'));
-  $('tryVoice').disabled = !voices.length;
+  if (cloud) $('voice').prepend(...[['cloud:female', 'Female, natural'], ['cloud:male', 'Male, natural']].map(([v, t]) => { const o = el('option', '', t); o.value = v; return o; }));
+  if (cloud) $('voice').value = [...$('voice').options].some(o => o.value === want) ? want : 'cloud:female';
+  $('voiceHelp').hidden = cloud;
+  if (!voices.length && !cloud) $('voice').append(el('option', '', 'No Japanese voice found on this device'));
+  $('tryVoice').disabled = !voices.length && !cloud;
 }
 loadVoices();
 if (synth) { synth.addEventListener?.('voiceschanged', loadVoices); }
-function hush() { utter = null; synth?.cancel(); }
-function speak(text) {
+function hush() { utter = null; turnId++; synth?.cancel(); player.onended = player.onerror = player.onplaying = player.onpause = null; settle?.(false); settle = null; player.pause(); }
+async function speak(text) {
+  const pick = $('voice').value;
+  if (cloud && pick.startsWith('cloud:')) { const said = await cloudSpeak(text, pick.slice(6)); if (said !== null) return said; }
+  return deviceSpeak(text);
+}
+function deviceSpeak(text) {
   return new Promise(done => {
     if (!synth) return done(false);
     hush();
@@ -439,7 +476,9 @@ $('end').onclick = () => finish(false);
 $('voice').onchange = () => { store.set('voice', $('voice').value); speak('こんにちは。一緒に話しましょう。'); };
 $('tryVoice').onclick = () => speak('こんにちは。一緒に話しましょう。');
 $('hearName').onclick = () => speak('会話');
-$('hearName').hidden = !synth;
+$('hearName').hidden = !synth && !LIVE;
+if (LIVE) fetch(BASE + '/').then(r => r.json()).then(d => { cloud = d.voices === true; loadVoices(); }).catch(() => {});
+addEventListener('click', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
 $('showMem').hidden = !LIVE; drawMem();
 $('showMem').onclick = () => { drawMem(); $('setup').hidden = true; $('memory').hidden = false; $('memTitle').focus(); };
 $('memBack').onclick = () => { $('memory').hidden = true; $('setup').hidden = false; };
