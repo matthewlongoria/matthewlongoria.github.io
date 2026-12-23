@@ -12,7 +12,8 @@ find.type = 'search'; find.placeholder = 'Search in English or ' + T.language; f
 slow.type = 'checkbox'; slowL.append(slow, 'Slow voice');
 slow.onchange = () => { const o = document.getElementById('optSlow'); o.checked = slow.checked; o.onchange(); };
 const back = btn('Back to your chat', () => U.show('speak')); back.className = 'back';
-card.append(back, h, about, find, chips, list, foot); box.append(card);
+const modes = el('div', 'actions modes'), stage = el('div', 'stage'); stage.hidden = true;
+card.append(back, h, about, find, chips, modes, list, foot, stage); box.append(card);
 
 const cats = [...window.PHRASES.map(([id, name]) => [id, name]), ['saved', 'Saved']];
 chips.append(...cats.map(([id, name]) => { const b = btn(name, () => { cat = id; find.value = ''; draw(); }); b.dataset.cat = id; return b; }));
@@ -60,11 +61,41 @@ function row(p) {
   b.onclick = async () => { U.dropRec(); const me = ++now; list.querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); await U.speak(p.jp, p.kana, 'phrase'); if (me === now) b.classList.remove('on'); };
   li.append(b); const acts = el('div', 'acts'), out = U.canRecord ? sayIt(p, acts) : ''; acts.append(U.saveBtn(p)); li.append(acts, out); return li;
 }
+/* ---------- quizzes: recall it, or hear it and pick the meaning. Each phrase comes back after 1, 2, 4, 8, 16, 35 and 90 days ---------- */
+const GAP = [0, 1, 2, 4, 8, 16, 35, 90], prog = () => U.store.get('phr', {}), dueNow = () => { const p = prog(); return all.filter(x => p[x.jp] && p[x.jp][1] <= U.day()); };
+function grade(p, good) { const o = prog(), l = good ? Math.min(7, (o[p.jp]?.[0] || 0) + 1) : 1; o[p.jp] = [l, U.day() + (good ? GAP[l] : 0)]; U.store.set('phr', o); }
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function quiz(kind, pool) {
+  const p = prog(), rank = x => (p[x.jp] ? (p[x.jp][1] <= U.day() ? 0 : 2) : 1), set = mix(pool).filter(x => x.en).sort((a, b) => rank(a) - rank(b)).slice(0, 8), total = set.length, missed = []; let q = [...set], right = 0;
+  if (total < (kind === 'hear' ? 4 : 1)) return;
+  U.dropRec(); [find, chips, modes, list, foot].forEach(x => { x.hidden = true; }); stage.hidden = false;
+  const out = () => { ++now; stage.hidden = true; [find, chips, modes, list, foot].forEach(x => { x.hidden = false; }); draw(); };
+  const seen = new Set(), next = () => {
+    const x = q.shift(); if (!x) { U.did('phrases'); stage.replaceChildren(el('h3', '', `${right} of ${total} right the first time`), ...(missed.length ? [el('p', '', 'These come back today:'), (() => { const u = el('ul', 'phr'); u.append(...missed.map(row)); return u; })()] : [el('p', '', 'All of them. They’ll come back in a few days, just before you’d forget.')]), acts(btn('Another round', () => quiz(kind, pool)), btn('Back to phrases', out))); return; }
+    const first = !seen.has(x.jp); seen.add(x.jp);
+    const mark = good => { if (first) { grade(x, good); if (good) right++; else missed.push(x); } if (!good) q.splice(Math.min(2, q.length), 0, x); };
+    const top = el('div', 'bar'); top.append(el('p', 'small', `${total - new Set(q.map(y => y.jp).concat(x.jp)).size + 1} of ${total}`), btn('Stop', out));
+    const full = () => { const d = el('div', 'answer'), j = el('p', 'jp', x.jp); j.lang = T.locale; d.append(j); if (x.kana) { const k = el('p', 'kana', x.kana); k.lang = T.locale; d.append(k); const r = T.romaji?.(x.kana); if (r) d.append(el('p', 'roma', r)); } if (x.note) d.append(el('p', 'small', x.note)); return d; };
+    const play = () => U.speak(x.jp, x.kana, 'phrase');
+    if (kind === 'hear') {
+      const opts = el('div', 'picks'), res = el('div'); res.setAttribute('role', 'status'); let over = false;
+      mix([x, ...mix(all.filter(y => y.en !== x.en)).slice(0, 3)]).forEach(y => { const b = btn(y.en, () => { if (over) return; over = true; const good = y === x; b.classList.add(good ? 'right' : 'wrong'); if (!good) [...opts.children].find(c => c.textContent === x.en).classList.add('right'); mark(good); const n = btn('Next', next); n.className = ''; res.append(full(), acts(n)); n.focus({ preventScroll: true }); }); opts.append(b); });
+      stage.replaceChildren(top, el('h3', '', 'What did you hear?'), acts(btn('Play again', play)), opts, res); play();
+    } else {
+      const res = el('div'), show = btn('Show answer', () => { show.hidden = true; const y = btn('Knew it', () => { mark(true); next(); }), n = btn('Not yet', () => { mark(false); next(); }); y.className = ''; res.append(full(), acts(y, n, btn('Hear it', play))); y.focus({ preventScroll: true }); play(); }); show.className = '';
+      stage.replaceChildren(top, el('p', 'small', `Say this out loud in ${T.language}, then check.`), el('h3', 'ask', x.en), acts(show), res);
+    }
+  };
+  next(); stage.scrollIntoView({ block: 'nearest' });
+}
+const acts = (...b) => { const d = el('div', 'actions'); d.append(...b); return d; };
+addEventListener('quiz', () => { const d = dueNow(); quiz('say', d.length ? d : all.filter(p => p.id === 'basics')); });
 function draw() {
-  U.dropRec();
+  U.dropRec(); if (!stage.hidden) return;
   const q = plain(find.value.trim()).normalize('NFC'), items = q ? all.filter(p => p.find.includes(q)) : cat === 'saved' ? U.saved() : all.filter(p => p.id === cat);
   chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !q && b.dataset.cat === cat));
   list.replaceChildren(...(items.length ? items.map(row) : [el('li', 'none', q ? 'No match. Try one word, like “water” or “train”.' : 'Nothing saved yet. Tap Save next to any phrase, here or in a chat.')]));
+  const due = dueNow(), some = items.filter(p => p.en); modes.replaceChildren(...(some.length ? [btn('Quiz me', () => quiz('say', some))] : []), ...(some.length > 3 ? [btn('Listening', () => quiz('hear', some))] : []), ...(due.length ? [btn(`Review ${due.length} due`, () => quiz('say', due))] : []));
   const scene = !q && window.PHRASES.find(c => c[0] === cat)?.[2], label = scene && T.scenes.find(s => s[0] === scene)[2];
   foot.replaceChildren(...(scene && !U.busy() ? [btn(`Practice with ${U.partner()}: ${label}`, () => U.pick(scene))] : []));
 }

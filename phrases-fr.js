@@ -29,6 +29,15 @@ window.PHRASES = [
 ['Qu’est-ce que tu fais dans la vie ?','','What do you do for a living?'],
 ['On peut se tutoyer ?','','Can we use tu with each other?'],
 ['À bientôt !','','See you soon!']]],
+['quebec','Heard in Québec','chat',[
+['Bienvenue !','','You’re welcome! (in Québec)','These are to recognize, not copy. In France, bienvenue only means welcome.'],
+['C’est correct.','','It’s fine, no problem.','In France: c’est bon.'],
+['Il fait frette !','','It’s freezing!','In France: il fait très froid.'],
+['On va magasiner.','','We’re going shopping.','In France: on va faire du shopping.'],
+['C’est plate.','','It’s boring. / That’s a shame.','In France: c’est nul, or c’est dommage.'],
+['Ma blonde arrive.','','My girlfriend is coming.','In France: ma copine. A boyfriend is mon chum, and in France mon copain.'],
+['On soupe à six heures.','','We have dinner at six.','In France: on dîne. In Québec, le dîner is lunch.'],
+['Attache ta tuque !','','Hang on, here we go!','Literally, tie on your winter hat.']]],
 ['food','Food and drink','cafe',[
 ['Une table pour deux, s’il vous plaît.','','A table for two, please.'],
 ['Je peux voir la carte ?','','Can I see the menu?','La carte is the menu. Le menu is a set meal.'],

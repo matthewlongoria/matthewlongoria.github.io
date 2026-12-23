@@ -12,7 +12,7 @@ const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRe
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const btn = (text, fn) => { const b = el('button', 'secondary', text); b.type = 'button'; b.onclick = fn; return b; };
 function lines(box, l) {
-  const jp = el('p', 'jp', l.jp); jp.lang = T.locale; box.append(jp);
+  const jp = el('p', 'jp', l.jp); jp.lang = T.locale; if (box.className === 'bubble' || box.className === 'fix') T.mark?.(jp); box.append(jp);
   if (l.kana) { const k = el('p', 'kana', l.kana); k.lang = T.locale; box.append(k); const r = T.romaji ? T.romaji(l.kana) : ''; if (r) box.append(el('p', 'roma', r)); }
   if (l.en) box.append(el('p', 'en', l.en));
 }
@@ -181,6 +181,10 @@ async function heard(mine, blob) {
   } catch (e) { if (S === mine) fail(e); }
 }
 
+/* ---------- what was practiced today ---------- */
+const day = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+function did(what) { const t = store.get('today', {}), n = day(); if (t.day !== n) { t.day = n; t.done = []; t.days = (t.days || 0) + 1; } if (!t.done.includes(what)) t.done.push(what); store.set('today', t); dispatchEvent(new Event('did')); }
+
 /* ---------- backend ---------- */
 async function api(path, body) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
@@ -272,7 +276,7 @@ async function nextTurn() {
   S.turns.push({ role: 'assistant', jp: t.reply.jp, node }); bottom();
   $('hints').replaceChildren(...t.hints.map(h => { const x = btn('', () => say(h.jp, h)); lines(x, h); return x; }));
   $('hintBtn').hidden = !t.hints.length; $('hintBtn').setAttribute('aria-expanded', 'false');
-  setBusy(false, canRecord ? 'Your turn.' : 'Your turn. Type a reply.');
+  setBusy(false, (canRecord ? 'Your turn.' : 'Your turn. Type a reply.') + (T.mark && S.turns.length === 1 ? ' Tap any kanji to look it up.' : ''));
   const ok = await speak(t.reply.jp, t.reply.kana);
   if (ok && S === mine && !S.busy && $('optHands').checked && !$('text').value) listen();
 }
@@ -306,7 +310,7 @@ function showRecap(title, text, items) {
   $('recapTitle').focus();
 }
 function finish(quiet) {
-  const old = S; keep(old); S = null; hush(); if (rec) { rec.cancelled = true; stopRec(rec); }
+  const old = S; if (old?.turns.filter(t => t.role === 'user').length >= 3) did('talk'); keep(old); S = null; hush(); if (rec) { rec.cancelled = true; stopRec(rec); }
   $('session').hidden = true;
   if (quiet) { $('setup').hidden = false; return; }
   const mine = old.turns.filter(t => t.role === 'user'), fixes = mine.filter(t => t.fix).map(t => ({ ...t.fix, said: t.jp }));
@@ -382,7 +386,7 @@ function sayBack(button, idle, tell, got) {
     catch (e) { tell(e.message); } finally { button.disabled = false; }
   } });
 }
-window.tutor = { el, btn, speak, canRecord, sayBack, dropRec, saveBtn, saved, show, partner, busy: () => Boolean(S), 
+window.tutor = { store, day, did, el, btn, speak, canRecord, sayBack, dropRec, saveBtn, saved, show, partner, busy: () => Boolean(S), 
   pick(scene) { const r = document.querySelector(`[name=scene][value=${scene}]`); r.checked = true; $('customWrap').hidden = true; $('recap').hidden = $('memory').hidden = true; $('setup').hidden = false; show('speak'); $('setup').scrollIntoView({ block: 'start' }); $('start').focus({ preventScroll: true }); } };
 $('toPhrases').onclick = () => show('phrases');
 show(tabs.some(t => '#' + t.dataset.tab === location.hash) ? location.hash.slice(1) : 'speak');

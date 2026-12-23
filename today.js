@@ -1,0 +1,19 @@
+/* A short daily plan at the top of the Speak tab. It reads the progress the other tabs keep in this browser. */
+(() => { 'use strict';
+const T = window.TUTOR, U = window.tutor, { el, btn } = U, box = el('section', 'card today'); document.querySelector('.intro').after(box); box.setAttribute('aria-label', 'Today');
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(T.id + '.' + k)) ?? d; } catch { return d; } };
+const day = U.day;
+function draw() {
+  const did = read('today', {}), done = did.day === day() ? did.done || [] : [], has = id => document.querySelector(`.tabs [data-tab=${id}]`);
+  const phr = Object.values(read('phr', {})), waiting = phr.filter(p => p[1] <= day()).length, w = read('write', null), chars = w ? Object.values(w.items || {}).filter(i => i[1] <= day()).length : 0, g = read('grammar', []).length;
+  const steps = [
+    has('write') && ['write', 'Characters', chars ? `${chars} to review` : w ? 'learn a few new ones' : 'start with あ, い, う', () => U.show('write')],
+    has('grammar') && ['grammar', 'Grammar', g ? `${g} ${g === 1 ? 'lesson' : 'lessons'} passed, take one more` : 'one short lesson', () => U.show('grammar')],
+    ['phrases', 'Phrases', waiting ? `${waiting} to review` : 'a quick quiz', async () => { await U.show('phrases'); window.dispatchEvent(new CustomEvent('quiz')); }],
+    ['talk', 'Talk', `three replies or more with ${U.partner()}`, () => { document.getElementById('setup').scrollIntoView({ block: 'start' }); document.getElementById('start').focus({ preventScroll: true }); }]
+  ].filter(Boolean), list = el('ol'), left = steps.filter(s => !done.includes(s[0])).length;
+  steps.forEach(([id, name, note, go]) => { const li = el('li'), b = el('button'); b.type = 'button'; const ok = done.includes(id); b.className = ok ? 'did' : ''; b.append(el('b', '', name), el('span', '', ok ? 'done today' : note)); b.onclick = go; li.append(b); list.append(li); });
+  const days = did.days || 0; box.replaceChildren(el('h2', '', left ? 'Today' : 'Done for today'), el('p', 'small', (left ? 'About ten minutes. Any order, and any one of them counts.' : 'That’s all of it. Come back tomorrow.') + (days > 1 ? ` You’ve practiced on ${days} days.` : '')), list);
+}
+document.getElementById('speak').addEventListener('shown', draw); addEventListener('did', draw); addEventListener('voice', draw); draw();
+})();

@@ -45,7 +45,17 @@ function stack() {
   draw(); d.append(el('h4', '', 'Try it: build a verb'), opts, out, en, btn('Hear it', () => speak(now, '', 'phrase'))); return d;
 }
 
+const pairs = rows => { const d = el('div', 'pairs'); rows.forEach(r => { const w = el('div'); r.forEach(([jp, kana, en, beat]) => { const b = el('button', 'pairb'); b.type = 'button'; b.append(ja('b', '', jp), el('span', 'beats', beat), el('span', '', en)); b.onclick = () => speak(kana, '', 'letter'); w.append(b); }); d.append(w); }); return d; };
 const L = [
+{ id: 'beat', t: 'Every kana is one beat', jp: '拍', d: () => [
+  P('Before grammar, the rhythm. English squeezes some syllables and stretches others. Japanese gives **every kana the same length**, like taps on a table. Change the number of beats and you’ve said a different word.'),
+  P('Tap each one and count along:'),
+  pairs([[['おばさん', 'おばさん', 'aunt', 'o · ba · sa · n'], ['おばあさん', 'おばあさん', 'grandmother', 'o · ba · a · sa · n']], [['来て', 'きて', 'come', 'ki · te'], ['切手', 'きって', 'postage stamp', 'ki · (pause) · te']], [['ビル', 'ビル', 'building', 'bi · ru'], ['ビール', 'ビール', 'beer', 'bi · i · ru']], [['病院', 'びょういん', 'hospital', 'byo · o · i · n'], ['美容院', 'びよういん', 'hair salon', 'bi · yo · o · i · n']]]),
+  P('The small {っ} is a full beat of silence. {ん} is a full beat too. Small {ゃ ゅ ょ} are the exception: they join the kana before them and share its beat.'),
+  P('**Pitch.** Instead of stressing a syllable louder, Japanese moves the voice up and down. In Tokyo, {箸} (chopsticks) starts high, **HA**-shi, and {橋} (bridge) starts low, ha-**SHI**. In Osaka it’s often the other way around, so people rely on context, and so can you. Copy the melody you hear and don’t worry about memorizing it yet.'),
+  P('**Vanishing vowels.** Between soft sounds, i and u nearly disappear: {です} is “des,” {好き} is “ski,” {ました} is “mashta.”'),
+  trap('In rōmaji, “ou” is a long o, not “oh-oo.” {ありがとう} ends in a held “toh.”')],
+  q: ['How many beats does きって have?', ['Two', 'Three', 'Four'], 1, 'ki, a beat of silence, te.'], s: 'Very slow small talk at a post office and a café, using words with long vowels and small っ.' },
 { id: 'order', t: 'The verb comes last', jp: '語順', d: () => [
   P('English is a line: who, does, what. Japanese gathers everything first and puts the action at the very end.'),
   english(['I|top', 'eat|verb', 'sushi.|obj']), sentence(['私は|わたし は|I|top', 'すしを|すし を|sushi|obj', '食べます。|たべます。|eat|verb'], 'I eat sushi.'),
@@ -180,7 +190,7 @@ const L = [
   trap('Use the plain form before it, and {な} after nouns and な-adjectives: {学生なんです}, {静かなんです}. Overusing it can sound like you’re always justifying yourself.')],
   q: ['A friend walks in soaking wet. You ask…', ['どうしましたか？', 'どうしたんですか？'], 1, 'You can see something happened and want the story.'], s: 'The learner arrives late and wet. Ask what happened, so they explain with んです.' }
 ];
-const PARTS = [['Start here', 'The five ideas everything else rests on.', 'order particles topic drop verbs'], ['Build bigger sentences', 'Describe, link and point.', 'adj describe count te koso join if quote'], ['Sound like people really do', 'Politeness, favors, blame and tone.', 'polite end give pair voice noda']];
+const PARTS = [['Start here', 'The rhythm, then the five ideas everything else rests on.', 'beat order particles topic drop verbs'], ['Build bigger sentences', 'Describe, link and point.', 'adj describe count te koso join if quote'], ['Sound like people really do', 'Politeness, favors, blame and tone.', 'polite end give pair voice noda']];
 L.sort((a, b) => { const o = PARTS.flatMap(p => p[2].split(' ')); return o.indexOf(a.id) - o.indexOf(b.id); });
 
 let done = []; try { done = JSON.parse(localStorage.getItem('kaiwa.grammar')) || []; } catch {}
@@ -195,7 +205,7 @@ L.forEach((l, i) => {
   const mark = () => { const ok = done.includes(l.id); d.classList.toggle('ok', ok); n.setAttribute('aria-label', ok ? `${i + 1}, passed` : String(i + 1)); }; mark();
   let made = false; d.addEventListener('toggle', () => { if (!d.open || made) return; made = true;
     const b = el('div', 'body'), [q, o, a, why] = l.q, chk = el('div', 'check'), res = el('p', 'small'); res.setAttribute('role', 'status'); b.append(...l.d());
-    const ops = el('div', 'opts'); ops.append(...o.map((x, k) => { const c = btn(x, () => { ops.querySelectorAll('button').forEach(z => z.classList.remove('right', 'wrong')); c.classList.add(k === a ? 'right' : 'wrong'); res.textContent = (k === a ? 'Yes. ' : 'Not that one. ') + (k === a ? why : 'Try again.'); if (k === a && !done.includes(l.id)) { done.push(l.id); try { localStorage.setItem('kaiwa.grammar', JSON.stringify(done)); } catch {} mark(); count(); } }); if (/[ぁ-龯]/.test(x)) c.lang = 'ja'; return c; }));
+    const ops = el('div', 'opts'); ops.append(...o.map((x, k) => { const c = btn(x, () => { ops.querySelectorAll('button').forEach(z => z.classList.remove('right', 'wrong')); c.classList.add(k === a ? 'right' : 'wrong'); res.textContent = (k === a ? 'Yes. ' : 'Not that one. ') + (k === a ? why : 'Try again.'); if (k === a && !done.includes(l.id)) { done.push(l.id); try { localStorage.setItem('kaiwa.grammar', JSON.stringify(done)); } catch {} mark(); count(); } if (k === a) window.tutor.did('grammar'); }); if (/[ぁ-龯]/.test(x)) c.lang = 'ja'; return c; }));
     chk.append(el('h4', '', 'Quick check'), P(q), ops, res); const act = el('div', 'actions');
     if (L[i + 1]) act.append(btn('Next: ' + L[i + 1].t, () => { d.open = false; all[i + 1].open = true; all[i + 1].scrollIntoView({ block: 'start' }); all[i + 1].firstChild.focus({ preventScroll: true }); }));
     const go = btn(`Use it with ${partner()}`, () => { if (window.tutor.busy()) return show('speak'); pick('custom'); document.getElementById('customWrap').hidden = false; document.getElementById('custom').value = l.s; }); box.addEventListener('shown', () => { go.textContent = `Use it with ${partner()}`; }); act.append(go);

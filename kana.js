@@ -279,7 +279,7 @@ async function session(extra) {
   try { await Promise.all([...new Set(q.map(s => s.x.file))].map(f => strokesOf(q.find(s => s.x.file === f).x))); } catch { return oops(() => session(extra)); }
   const total = q.length;
   const grade = (s, good) => { if (s.mode !== 'learn') { tries++; if (good) right++; } if (!good) { fails.add(s.x.c); q.splice(Math.min(3, q.length), 0, { ...s, last: true }); } else if (s.last && !done.has(s.x.c)) { done.add(s.x.c); mark(s.x.c, !fails.has(s.x.c)); } step(); };
-  const finish = () => { const card = el('div', 'card'), [bar, h] = title('Done for now'); card.append(bar, el('p', 'big', `${done.size} ${done.size === 1 ? 'character' : 'characters'} practiced`), el('p', '', tries ? `${Math.round(right / tries * 100)}% right the first time you were asked.` : ''));
+  const finish = () => { window.tutor?.did('write'); const card = el('div', 'card'), [bar, h] = title('Done for now'); card.append(bar, el('p', 'big', `${done.size} ${done.size === 1 ? 'character' : 'characters'} practiced`), el('p', '', tries ? `${Math.round(right / tries * 100)}% right the first time you were asked.` : ''));
     if (fails.size) { card.append(el('p', '', 'These will come back tomorrow:'), ja('p', 'again', [...fails].join(' '))); } card.append(btn('Back to writing', home, '')); screen(card); h.focus(); };
   function step() {
     const s = q.shift(); if (!s) return finish(); const { x, mode } = s, ds = strokes.get(x.c), card = el('div', 'card'), kind = { learn: 'New character', write: 'Write it from memory', read: x.kanji ? 'What does it mean?' : 'How does it sound?' }[mode], [bar, h] = title(kind, home), m = el('div', 'track'), i = el('i');
@@ -309,6 +309,8 @@ async function session(extra) {
 }
 
 root.append(el('p', 'card', 'Loading characters…'));
-const boot = () => loadKanji().then(home, () => oops(boot)); boot();
-window.kaiwaWrite = { matches, sample, DECKS };
+let asked = null; // a kanji tapped in the chat before the list has loaded
+const openChar = c => { asked = c; if (BY.has(c)) { asked = null; detail(BY.get(c)); } };
+const boot = () => loadKanji().then(() => { if (asked) openChar(asked); else home(); }, () => oops(boot)); boot();
+window.kaiwaWrite = { matches, sample, DECKS, open: openChar };
 })();

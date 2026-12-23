@@ -31,6 +31,17 @@ window.PHRASES = [
 ['Você é daqui do Rio?','','Are you from here in Rio?'],
 ['Que legal!','','How cool!'],
 ['Valeu!','','Thanks! / Cheers!','Casual, with friends.']]],
+['carioca','Like a carioca','beach',[
+['E aí, beleza?','','Hey, how’s it going?','Carioca means someone from Rio. All of this is casual.'],
+['Fala, meu amigo!','','Hey, my friend!'],
+['Show de bola!','','Awesome!'],
+['Partiu praia?','','Off to the beach?','Partiu means “it left,” and now also “let’s go.”'],
+['Fica tranquilo.','','Don’t worry about it.','To a woman: fica tranquila.'],
+['Fala sério!','','You’re kidding!'],
+['Caramba!','','Wow!'],
+['Vamos tomar um chope?','','Shall we grab a draft beer?'],
+['Que saudade!','','I’ve missed you so much!','Saudade is missing someone or something you love.'],
+['A gente se fala!','','Talk soon!']]],
 ['food','Food and drink','juice',[
 ['Uma mesa para dois, por favor.','','A table for two, please.'],
 ['O cardápio, por favor.','','The menu, please.'],
