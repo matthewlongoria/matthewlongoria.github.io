@@ -21,8 +21,10 @@ const status = t => { $('status').textContent = t; };
 const bottom = () => { $('log').scrollTop = $('log').scrollHeight; };
 
 /* ---------- voice out ---------- */
-const rank = v => (v.lang.replace('_', '-') === T.locale ? 8 : 0) + (/natural|neural|premium|online/i.test(v.name) ? 4 : /enhanced/i.test(v.name) ? 3 : 0) + (/google|siri|kyoko|o-ren|nanami|paulina|dalia|audrey|thomas|denise|henri/i.test(v.name) ? 1 : 0);
-let cloud = false, turnId = 0;
+const rank = v => (v.lang.replace('_', '-') === T.locale ? 8 : 0) + (/natural|neural|premium|online/i.test(v.name) ? 4 : /enhanced/i.test(v.name) ? 3 : 0) + (T.near?.includes(v.lang.replace('_', '-')) ? 5 : 0) + (/google|siri|kyoko|o-ren|nanami|paulina|dalia|audrey|thomas|denise|henri/i.test(v.name) ? 1 : 0);
+// natural voices (Azure) need the passcode; the basic voice is the best one this device has, and is free
+let cloud = false, locked = false, turnId = 0;
+const who = () => $('voice').value || 'basic', partner = () => T.people[who()];
 const player = new Audio(), clips = new Map(); // one player, unlocked by the first tap, so phones let it speak later
 let unlocked = false, settle = null;
 function unlock() {
@@ -33,6 +35,7 @@ async function cloudClip(text, voice) {
   const key = voice + text; if (clips.has(key)) return clips.get(key);
   const pass = passcode();
   const res = await fetch(BASE + '/speak', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', ...(pass && { 'X-Kaiwa-Passcode': encodeURIComponent(pass) }) }, body: JSON.stringify({ lang: T.lang, text, voice }) });
+  if (res.status === 401) { passcode(''); locked = true; loadVoices(); }
   if (!res.ok) throw new Error('voice');
   const url = URL.createObjectURL(await res.blob()); clips.set(key, url);
   if (clips.size > 60) { const [k, u] = clips.entries().next().value; URL.revokeObjectURL(u); clips.delete(k); }
@@ -53,20 +56,23 @@ async function cloudSpeak(text, voice) {
 }
 function loadVoices() {
   voices = synth ? synth.getVoices().filter(v => v.lang.toLowerCase().startsWith(T.lang)).sort((a, b) => rank(b) - rank(a)) : [];
-  const want = store.get('voice', '');
-  $('voice').replaceChildren(...voices.map(v => { const o = el('option', '', v.name.replace(/ - .*$/, '')); o.value = v.voiceURI; o.selected = v.voiceURI === want; return o; }));
-  if (cloud) $('voice').prepend(...[['cloud:female', 'Female, natural'], ['cloud:male', 'Male, natural']].map(([v, t]) => { const o = el('option', '', t); o.value = v; return o; }));
-  if (cloud) $('voice').value = [...$('voice').options].some(o => o.value === want) ? want : 'cloud:female';
-  $('voiceHelp').hidden = cloud;
-  if (!voices.length && !cloud) $('voice').append(el('option', '', `No ${T.language} voice found on this device`));
-  $('tryVoice').disabled = !voices.length && !cloud;
+  const open = cloud && !locked, want = String(store.get('voice', '')).replace('cloud:', ''), opt = (v, t) => { const o = el('option', '', t); o.value = v; return o; };
+  const natural = [['female', 'woman'], ['male', 'man']].map(([v, t]) => opt(v, `${T.people[v]} (${t})${locked ? ', needs passcode' : ''}`));
+  $('voice').replaceChildren(...(cloud ? natural : []), opt('basic', `${T.people.basic} (basic voice)` + (voices.length ? '' : ', none on this device')));
+  $('voice').value = cloud && T.people[want] ? want : want || !open ? 'basic' : 'female';
+  drawVoice();
+}
+function drawVoice() {
+  const basic = who() === 'basic'; $('voiceHelp').hidden = !basic; $('passWrap').hidden = basic || !locked;
+  $('tryVoice').disabled = basic ? !voices.length : locked;
+  document.querySelectorAll('[data-partner]').forEach(x => { x.textContent = partner(); }); if ($('memNote').textContent) drawMem();
 }
 loadVoices();
 if (synth) { synth.addEventListener?.('voiceschanged', loadVoices); }
 function hush() { utter = null; turnId++; synth?.cancel(); player.onended = player.onerror = player.onplaying = player.onpause = null; settle?.(false); settle = null; player.pause(); }
 async function speak(text) {
-  const pick = $('voice').value;
-  if (cloud && pick.startsWith('cloud:')) { const said = await cloudSpeak(text, pick.slice(6)); if (said !== null) return said; }
+  const pick = who();
+  if (cloud && !locked && pick !== 'basic') { const said = await cloudSpeak(text, pick); if (said !== null) return said; }
   return deviceSpeak(text);
 }
 function deviceSpeak(text) {
@@ -75,7 +81,7 @@ function deviceSpeak(text) {
     hush();
     const u = utter = new SpeechSynthesisUtterance(text);
     u.lang = T.locale; u.rate = $('optSlow').checked ? 0.8 : 1;
-    const v = voices.find(x => x.voiceURI === $('voice').value) || voices[0]; if (v) u.voice = v;
+    const v = voices[0]; if (v) u.voice = v;
     const guard = setTimeout(() => finish(false), 4000 + text.length * 450);
     const finish = ok => { clearTimeout(guard); done(ok && utter === u); };
     u.onend = () => finish(true); u.onerror = () => finish(false);
@@ -165,13 +171,19 @@ async function api(path, body) {
   } finally { clearTimeout(t); }
 }
 function setBusy(b, text = '') { if (S) S.busy = b; $('mic').disabled = b || !canRecord; $('typing').querySelector('button').disabled = b; $('hints').querySelectorAll('button').forEach(x => x.disabled = b); status(text); }
-// One passcode for all the tutors, remembered in this browser.
-let locked = false;
+// One passcode for all the tutors, remembered in this browser. It only opens the natural voices.
 function passcode(v) { try { if (v !== undefined) localStorage.setItem('tutors.pass', v); return localStorage.getItem('tutors.pass') || ''; } catch { return ''; } }
-function askPass(text) { $('passWrap').hidden = false; msg('setupError', text); $('pass').focus(); }
+async function openVoices() {
+  const code = $('pass').value.trim(); msg('passError', ''); if (!code) { msg('passError', 'Enter the passcode, or pick the basic voice.'); $('pass').focus(); return false; }
+  $('unlock').disabled = true;
+  try {
+    const res = await fetch(BASE + '/unlock', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json', 'X-Kaiwa-Passcode': encodeURIComponent(code) }, body: '{}' });
+    if (!res.ok) { msg('passError', (await res.json().catch(() => ({}))).message || 'The passcode could not be checked. Try again.'); return false; }
+  } catch { msg('passError', "Couldn't reach the tutor. Check your connection and try again."); return false; } finally { $('unlock').disabled = false; }
+  const v = who(); passcode(code); $('pass').value = ''; locked = false; store.set('voice', v); loadVoices(); return true;
+}
 function fail(e) {
   setBusy(false); $('optHands').checked = false;
-  if (e.code === 'passcode' || e.code === 'guesses') { passcode(''); finish(true); askPass(e.message); return; }
   msg('error', e.message);
 }
 
@@ -201,7 +213,7 @@ function recall() {
 let sure = false;
 function drawMem() {
   const m = mem(), n = m.facts.length, k = m.fixes.length; $('optMem').checked = m.on;
-  $('memNote').textContent = !m.on ? 'Memory is off.' : n || k ? `${T.partner} remembers ${n} ${n === 1 ? 'thing' : 'things'} about you and ${k} ${k === 1 ? 'phrase' : 'phrases'} to practice.` : T.partner + ' will remember what you share and the mistakes you make.';
+  $('memNote').textContent = !m.on ? 'Memory is off.' : n || k ? `${partner()} remembers ${n} ${n === 1 ? 'thing' : 'things'} about you and ${k} ${k === 1 ? 'phrase' : 'phrases'} to practice.` : partner() + ' will remember what you share and the mistakes you make.';
   const row = (body, fn) => { const li = el('li', 'memrow'); li.append(body, btn('Forget', fn)); return li; }, none = t => el('li', 'small', t);
   $('factList').replaceChildren(...(n ? m.facts.map(f => row(el('p', '', f), () => editMem(x => { x.facts = x.facts.filter(y => y !== f); }))) : [none('Nothing yet.')]));
   $('fixList').replaceChildren(...(k ? m.fixes.map(f => { const d = el('div'); lines(d, f); if (f.note) d.append(el('p', 'small', f.note)); return row(d, () => editMem(x => { x.fixes = x.fixes.filter(y => y.jp !== f.jp); })); }) : [none('Corrections from your sessions show up here, and drop off once you get them right in two sessions.')]));
@@ -210,10 +222,10 @@ function drawMem() {
 
 /* ---------- conversation ---------- */
 async function nextTurn() {
-  const mine = S; setBusy(true, T.partner + ' is thinking…'); msg('error', ''); $('hintBtn').hidden = $('hints').hidden = true;
+  const mine = S; setBusy(true, partner() + ' is thinking…'); msg('error', ''); $('hintBtn').hidden = $('hints').hidden = true;
   let t;
   try {
-    t = await api('/chat', { scene: S.scene, level: S.level, memory: { facts: S.memory.facts, practice: S.memory.practice.map(f => ({ jp: f.jp, said: f.said, note: f.note })) }, messages: S.turns.map(x => ({ role: x.role, content: x.jp })) });
+    t = await api('/chat', { scene: S.scene, level: S.level, voice: S.voice, memory: { facts: S.memory.facts, practice: S.memory.practice.map(f => ({ jp: f.jp, said: f.said, note: f.note })) }, messages: S.turns.map(x => ({ role: x.role, content: x.jp })) });
   } catch (e) {
     if (S !== mine) return;
     // take the unanswered message back so it can be resent
@@ -285,18 +297,17 @@ const applyOpts = () => { const c = $('session').classList; c.toggle('hide-kana'
 for (const id in opts) { $(id).checked = store.get(id, Boolean(opts[id])); $(id).onchange = () => { store.set(id, $(id).checked); applyOpts(); }; }
 document.querySelectorAll('.kanaOnly').forEach(x => { x.hidden = !T.romaji; });
 applyOpts(); $('level').value = store.get('level', 'first');
-$('setup').onsubmit = e => {
+$('setup').onsubmit = async e => {
   e.preventDefault(); msg('setupError', '');
   const sc = SCENES.find(s => s[0] === document.querySelector('[name=scene]:checked').value), scene = sc[0] === 'custom' ? $('custom').value.trim() : sc[3];
   if (!scene) { msg('setupError', 'Describe your scene first.'); $('custom').focus(); return; }
-  if (locked && !passcode() && !$('pass').value.trim()) { askPass('Enter the passcode to start talking.'); return; }
-  if ($('pass').value.trim()) { passcode($('pass').value.trim()); $('pass').value = ''; $('passWrap').hidden = true; }
   store.set('level', $('level').value);
   // phones only allow sound and audio processing that begin from a tap, so unlock both here
   const AC = window.AudioContext || window.webkitAudioContext; if (AC && !audioCtx) audioCtx = new AC(); audioCtx?.resume();
   if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
+  if (locked && who() !== 'basic') { if ($('pass').value.trim()) { if (!await openVoices()) return; } else { $('voice').value = 'basic'; drawVoice(); } }
   const memory = recall(), again = sc[0] === 'chat' && memory.facts.length;
-  S = { scene: again ? 'Friendly catch-up between two people who already know each other. ' + T.again : scene, level: $('level').value, turns: [], busy: false, memory, pending: null, credited: new Set() };
+  S = { voice: who(), scene: again ? 'Friendly catch-up between two people who already know each other. ' + T.again : scene, level: $('level').value, turns: [], busy: false, memory, pending: null, credited: new Set() };
   $('log').replaceChildren(); $('sceneTitle').textContent = sc[2]; $('shopA').textContent = sc[1]; $('setup').hidden = true; $('session').hidden = false; $('sceneTitle').focus(); msg('error', '');
   nextTurn();
 };
@@ -305,10 +316,12 @@ $('typing').onsubmit = e => { e.preventDefault(); say($('text').value); };
 $('hintBtn').onclick = () => { const open = $('hints').hidden; $('hints').hidden = !open; $('hintBtn').setAttribute('aria-expanded', open); };
 $('end').onclick = () => finish(false);
 window.tutorSpeak = speak; // used by the letters note and Kaiwa's writing tab
-$('voice').onchange = () => { store.set('voice', $('voice').value); speak(T.sample); };
+$('voice').onchange = () => { store.set('voice', who()); msg('passError', ''); drawVoice(); if (locked && who() !== 'basic') { hush(); $('pass').focus(); } else speak(T.sample); };
+$('unlock').onclick = async () => { if (await openVoices()) speak(T.sample); };
+$('pass').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('unlock').click(); } };
 $('tryVoice').onclick = () => speak(T.sample);
 $('hearName').onclick = () => speak(T.word);
-fetch(BASE + '/').then(r => r.json()).then(d => { cloud = d.voices === true; loadVoices(); locked = d.passcode === true; $('passWrap').hidden = !locked || Boolean(passcode()); }).catch(() => {});
+fetch(BASE + '/').then(r => r.json()).then(d => { cloud = d.voices === true; locked = d.passcode === true && !passcode(); loadVoices(); }).catch(() => {});
 addEventListener('click', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
 drawMem();
 $('showMem').onclick = () => { drawMem(); $('setup').hidden = true; $('memory').hidden = false; $('memTitle').focus(); };
@@ -318,5 +331,25 @@ $('addFact').onsubmit = e => { e.preventDefault(); editMem(m => addFact(m, $('fa
 $('memClear').onclick = () => { if (!sure) { sure = true; $('memClear').textContent = 'Tap again to delete it all'; return; } editMem(m => { m.facts = []; m.fixes = []; }); };
 $('again').onclick = () => { hush(); $('recap').hidden = true; $('setup').hidden = false; };
 $('showSaved').onclick = () => { const s = saved(); showRecap('Saved phrases', s.length ? '' : 'Nothing saved yet. Tap Save under a phrase while you practice.', s); };
+
+/* ---------- tabs: Speak, Phrases and, in Kaiwa, Read & write. Each extra tab's scripts load when it is first opened. ---------- */
+const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
+async function show(name, focus) {
+  if (name !== 'speak') { hush(); if (rec) { rec.cancelled = true; stopRec(rec); } }
+  document.body.dataset.tab = name;
+  for (const t of tabs) {
+    const on = t.dataset.tab === name; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $(t.dataset.tab).hidden = !on; if (!on) continue;
+    if (focus) t.focus();
+    const files = (t.dataset.load || '').split(' ').filter(Boolean); t.dataset.load = '';
+    for (const f of files) await new Promise(ok => { const s = el('script'); s.src = f; s.onload = s.onerror = ok; document.body.append(s); });
+  }
+  $(name).dispatchEvent(new Event('shown'));
+  history.replaceState(null, '', name === 'speak' ? location.pathname + location.search : '#' + name);
+}
+tabs.forEach((t, i) => { t.onclick = () => show(t.dataset.tab); t.onkeydown = e => { const d = /^Arrow(Right|Down)$/.test(e.key) ? 1 : /^Arrow(Left|Up)$/.test(e.key) ? -1 : 0; if (d) { e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length].dataset.tab, true); } }; });
+window.tutor = { el, btn, speak, saveBtn, saved, show, partner, busy: () => Boolean(S), voiceName: () => (locked || !cloud) && who() !== 'basic' ? 'basic' : partner() + (who() === 'basic' ? ' (basic)' : ''),
+  pick(scene) { const r = document.querySelector(`[name=scene][value=${scene}]`); r.checked = true; $('customWrap').hidden = true; $('recap').hidden = $('memory').hidden = true; $('setup').hidden = false; show('speak'); $('setup').scrollIntoView({ block: 'start' }); $('start').focus({ preventScroll: true }); } };
+$('toPhrases').onclick = () => show('phrases');
+show(tabs.some(t => '#' + t.dataset.tab === location.hash) ? location.hash.slice(1) : 'speak');
 addEventListener('pagehide', () => { keep(S); hush(); if (rec) { rec.cancelled = true; stopRec(rec); } });
 })();
