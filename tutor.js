@@ -103,15 +103,21 @@ async function toWav(blob) {
   for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
   return btoa(s);
 }
-async function listen() {
-  const mine = S;
-  if (!mine || mine.busy || rec) return;
-  hush(); msg('error', '');
-  const r = rec = { stream: null, recorder: null, cancelled: false, heard: false };
-  $('mic').textContent = 'Stop'; $('mic').classList.add('live'); status('Opening the microphone…');
+// phones only allow sound and audio processing that begin from a tap
+function wake() { const AC = window.AudioContext || window.webkitAudioContext; if (AC && !audioCtx) audioCtx = new AC(); audioCtx?.resume(); }
+function listen() {
+  const mine = S; if (!mine || mine.busy || rec) return; msg('error', '');
+  return record({ button: $('mic'), idle: 'Speak', meter: true, status, live: () => S === mine, done: blob => heard(mine, blob),
+    error: t => { $('optHands').checked = false; status(''); msg('error', t + ' You can type instead.'); } });
+}
+// One recording at a time, for the chat or for a phrase: job says which button, where to write, and what to do with the sound.
+async function record(job) {
+  hush(); wake();
+  const r = rec = { job, stream: null, recorder: null, cancelled: false, heard: false };
+  job.button.textContent = 'Stop'; job.button.classList.add('live'); job.status('Opening the microphone…');
   try {
     r.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-    if (r.cancelled || S !== mine) return release(r);
+    if (r.cancelled || !job.live()) return release(r);
     await audioCtx.resume();
     const node = audioCtx.createAnalyser(), src = audioCtx.createMediaStreamSource(r.stream), data = new Float32Array(1024);
     node.fftSize = 1024; src.connect(node); r.src = src;
@@ -119,30 +125,30 @@ async function listen() {
     r.recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
     r.recorder.onstop = async () => {
       const type = r.recorder.mimeType; release(r);
-      if (r.cancelled || S !== mine) return;
-      if (!r.heard) return status("I didn't hear anything. Tap Speak to try again.");
-      await heard(mine, new Blob(chunks, { type }));
+      if (r.cancelled || !job.live()) return;
+      if (!r.heard) return job.status(`I didn't hear anything. Tap ${job.idle} to try again.`);
+      await job.done(new Blob(chunks, { type }));
     };
-    r.recorder.start(250); status('Listening. Stops when you pause.');
+    r.recorder.start(250); job.status('Listening. Stops when you pause.');
     const began = performance.now(); let last = began, floor = 0.006;
     r.timer = setInterval(() => {
       node.getFloatTimeDomainData(data);
       const rms = Math.sqrt(data.reduce((a, v) => a + v * v, 0) / data.length), now = performance.now();
       const gate = Math.max(0.012, floor * 3);
       if (rms > gate) { last = now; r.heard = true; } else floor = floor * 0.95 + rms * 0.05;
-      $('level-bar').style.width = Math.min(100, rms * 500) + '%';
+      if (job.meter) $('level-bar').style.width = Math.min(100, rms * 500) + '%';
       if ((r.heard && now - last > 1700) || (!r.heard && now - began > 9000) || now - began > 29000) stopRec(r);
     }, 60);
   } catch (e) {
-    release(r); if (S !== mine) return;
-    $('optHands').checked = false; status('');
-    msg('error', e.name === 'NotAllowedError' ? 'Microphone access is blocked. Allow it in your browser settings, or type instead.' : 'No microphone could be opened. You can type instead.');
+    release(r); if (r.cancelled || !job.live()) return;
+    job.error(e.name === 'NotAllowedError' ? 'Microphone access is blocked. Allow it in your browser settings.' : 'No microphone could be opened.');
   }
 }
-function stopRec(r) { clearInterval(r.timer); if (r.recorder?.state === 'recording') r.recorder.stop(); else { r.cancelled = true; release(r); status(''); } }
+function stopRec(r) { clearInterval(r.timer); if (r.recorder?.state === 'recording') r.recorder.stop(); else { r.cancelled = true; release(r); r.job.status(''); } }
+const dropRec = () => { if (rec) { rec.cancelled = true; stopRec(rec); } };
 function release(r) {
   clearInterval(r.timer); r.src?.disconnect(); r.stream?.getTracks().forEach(t => t.stop());
-  if (rec === r) { rec = null; $('mic').textContent = 'Speak'; $('mic').classList.remove('live'); $('level-bar').style.width = 0; }
+  if (rec === r) { rec = null; r.job.button.textContent = r.job.idle; r.job.button.classList.remove('live'); $('level-bar').style.width = 0; }
 }
 async function heard(mine, blob) {
   setBusy(true, 'Working out what you said…');
@@ -302,8 +308,7 @@ $('setup').onsubmit = async e => {
   const sc = SCENES.find(s => s[0] === document.querySelector('[name=scene]:checked').value), scene = sc[0] === 'custom' ? $('custom').value.trim() : sc[3];
   if (!scene) { msg('setupError', 'Describe your scene first.'); $('custom').focus(); return; }
   store.set('level', $('level').value);
-  // phones only allow sound and audio processing that begin from a tap, so unlock both here
-  const AC = window.AudioContext || window.webkitAudioContext; if (AC && !audioCtx) audioCtx = new AC(); audioCtx?.resume();
+  wake();
   if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
   if (locked && who() !== 'basic') { if ($('pass').value.trim()) { if (!await openVoices()) return; } else { $('voice').value = 'basic'; drawVoice(); } }
   const memory = recall(), again = sc[0] === 'chat' && memory.facts.length;
@@ -335,7 +340,7 @@ $('showSaved').onclick = () => { const s = saved(); showRecap('Saved phrases', s
 /* ---------- tabs: Speak, Phrases and, in Kaiwa, Read & write. Each extra tab's scripts load when it is first opened. ---------- */
 const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
 async function show(name, focus) {
-  if (name !== 'speak') { hush(); if (rec) { rec.cancelled = true; stopRec(rec); } }
+  dropRec(); if (name !== 'speak') hush();
   document.body.dataset.tab = name;
   for (const t of tabs) {
     const on = t.dataset.tab === name; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $(t.dataset.tab).hidden = !on; if (!on) continue;
@@ -347,7 +352,17 @@ async function show(name, focus) {
   history.replaceState(null, '', name === 'speak' ? location.pathname + location.search : '#' + name);
 }
 tabs.forEach((t, i) => { t.onclick = () => show(t.dataset.tab); t.onkeydown = e => { const d = /^Arrow(Right|Down)$/.test(e.key) ? 1 : /^Arrow(Left|Up)$/.test(e.key) ? -1 : 0; if (d) { e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length].dataset.tab, true); } }; });
-window.tutor = { el, btn, speak, saveBtn, saved, show, partner, busy: () => Boolean(S), voiceName: () => (locked || !cloud) && who() !== 'basic' ? 'basic' : partner() + (who() === 'basic' ? ' (basic)' : ''),
+// Used by the phrases tab: record one phrase, then report what the speech recognizer heard.
+function sayBack(button, idle, tell, got) {
+  if (rec?.job.button === button) return stopRec(rec);
+  dropRec();
+  record({ button, idle, status: tell, error: tell, live: () => button.isConnected, done: async blob => {
+    button.disabled = true; tell('Checking what came through…');
+    try { const { text } = await api('/transcribe', { audio: await toWav(blob) }); if (button.isConnected) text ? got(text) : tell("I couldn't make that out. Try again a little slower."); }
+    catch (e) { tell(e.message); } finally { button.disabled = false; }
+  } });
+}
+window.tutor = { el, btn, speak, canRecord, sayBack, dropRec, saveBtn, saved, show, partner, busy: () => Boolean(S), voiceName: () => (locked || !cloud) && who() !== 'basic' ? 'basic' : partner() + (who() === 'basic' ? ' (basic)' : ''),
   pick(scene) { const r = document.querySelector(`[name=scene][value=${scene}]`); r.checked = true; $('customWrap').hidden = true; $('recap').hidden = $('memory').hidden = true; $('setup').hidden = false; show('speak'); $('setup').scrollIntoView({ block: 'start' }); $('start').focus({ preventScroll: true }); } };
 $('toPhrases').onclick = () => show('phrases');
 show(tabs.some(t => '#' + t.dataset.tab === location.hash) ? location.hash.slice(1) : 'speak');
