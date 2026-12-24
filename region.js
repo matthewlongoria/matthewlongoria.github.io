@@ -1,5 +1,6 @@
 /* A tab for one region's way of talking, next to the standard: Québec in Causette, South Texas in Plática, Lisbon in Papo.
    Plática's Nahuatl tab uses it too, with read (respells a word for a Spanish voice), art, tabs, quiz and ask.
+   more adds views of its own: { key: [name, tools => [cards]] }. sources lists where the words were checked.
    The page's word file calls regionTab({ … }) with its lists. Every entry is [English, there, standard, note]. */
 window.regionTab = R => { 'use strict';
 const U = window.tutor, { el, btn } = U, box = document.getElementById(R.id), H = R.home, A = R.away;
@@ -17,12 +18,15 @@ const cells = (...c) => { const r = el('tr'); r.append(...c.map(x => { const d =
 const hear = text => { const b = say(el('button', 'hear'), text, 1); b.append(word(text)); return b; };
 const chips = list => { const c = el('div', 'chips'); c.append(...list.map(hear)); return c; };
 
+const KIT = { card, h, p, table, cells, word, hear, chips, group, el, btn, say };
 const VIEW = {
   words: ['Words', () => R.words.map(group)], lines: ['Phrases', () => R.lines.map(group)],
+  ...Object.fromEntries(Object.entries(R.more || {}).map(([k, [t, f]]) => [k, [t, () => f(KIT)]])),
   sounds: ['Sounds', () => [card(h('What your ear will notice'), p(R.ear || 'Tap a word to hear it. These voices speak carefully. Real conversations go further.'), ...R.sounds.flatMap(([t, about, w]) => [el('h3', '', t), p(about), chips(w)]))]],
-  grammar: ['Grammar', () => R.grammar({ card, h, p, table, cells, word, hear, chips })],
+  grammar: ['Grammar', () => [...R.grammar(KIT), ...(R.sources ? [sources()] : [])]],
   quiz: ['Quiz', () => [quiz()]]
 };
+function sources() { const u = el('ul', 'srcs'); u.append(...R.sources.map(([t, url, about]) => { const li = el('li'), a = el('a', '', t); a.href = url; a.rel = 'noopener'; li.append(a, about ? ' ' + about : ''); return li; })); return card(h('Where to read more'), p('Local word lists, forums and references for going further. Speech changes from town to town, so if yours says it differently, yours isn’t wrong.'), u); }
 const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function quiz() {
   const c = card(), sets = R.quiz ? [R.quiz] : [R.words, R.lines].map(s => s.flatMap(g => g[2])), q = mix(sets.flat()).slice(0, 8); let i = 0, right = 0;

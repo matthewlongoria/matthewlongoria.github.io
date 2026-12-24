@@ -1,4 +1,4 @@
-/* What moves behind each page: cherry petals, snow, pastel papel picado, birds and feathers, or laurel leaves. The header button turns it on or off. */
+/* What moves behind each page: cherry petals, snow with maple leaves, pastel papel picado with bluebonnets, birds and feathers, or laurel leaves. The header button turns it on or off. */
 (() => { 'use strict';
 const kind = window.TUTOR.drift, root = document.documentElement, toggle = document.getElementById('drift');
 const NAME = { petals: 'Petals', snow: 'Snow', papel: 'Papel', birds: 'Birds', laurel: 'Laurel' }[kind];
@@ -24,6 +24,15 @@ const feather = (a, b) => sprite(x => { x.fillStyle = a; x.beginPath(); x.moveTo
   x.fillStyle = b; x.beginPath(); x.moveTo(1, 30); x.bezierCurveTo(14, 14, 14, -20, 2, -44); x.lineTo(1, 30); x.fill(); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(0, 47); x.lineTo(2, -30); x.stroke(); });
 const leaf = (a, b, vein) => sprite(x => { x.fillStyle = a; x.beginPath(); x.moveTo(0, 42); x.bezierCurveTo(-24, 18, -20, -22, 0, -44); x.bezierCurveTo(20, -22, 24, 18, 0, 42); x.fill(); x.fillStyle = b; x.beginPath(); x.moveTo(0, 42); x.bezierCurveTo(24, 18, 20, -22, 0, -44); x.fill();
   x.strokeStyle = vein; x.lineWidth = 2.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, 47); x.lineTo(0, -34); for (const y of [22, 4, -14]) { x.moveTo(0, y); x.lineTo(-11, y - 10); x.moveTo(0, y); x.lineTo(11, y - 10); } x.stroke(); });
+const maple = (a, b) => sprite(x => { // a maple leaf: half its outline, mirrored
+  const half = [[0, -44], [7, -30], [17, -35], [15, -16], [27, -26], [30, -18], [42, -20], [37, -7], [43, -3], [22, 14], [25, 22], [3, 19]], path = () => { x.beginPath(); half.forEach(([p, q], i) => (i ? x.lineTo(p, q) : x.moveTo(p, q))); [...half].reverse().forEach(([p, q]) => x.lineTo(-p, q)); x.closePath(); };
+  const f = x.createLinearGradient(-30, -40, 30, 30); f.addColorStop(0, a); f.addColorStop(1, b); x.strokeStyle = b; x.lineWidth = 4; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(0, 16); x.quadraticCurveTo(2, 34, -5, 45); x.stroke(); x.fillStyle = f; path(); x.fill(); x.lineWidth = 2; x.stroke();
+  x.strokeStyle = 'rgba(255,240,220,.6)'; x.lineWidth = 1.8; x.beginPath(); for (const [p, q] of [[0, -36], [30, -14], [-30, -14], [19, 14], [-19, 14]]) { x.moveTo(0, 17); x.lineTo(p, q); } x.stroke(); });
+const bonnet = (a, b) => sprite(x => { // a Texas bluebonnet: a spike of little blue pouches with a white tip
+  x.strokeStyle = '#5f9a62'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, 46); x.quadraticCurveTo(3, 20, 0, -30); x.stroke(); x.fillStyle = '#77b07a'; for (const r of [-1.25, -.75, .75, 1.25]) { x.save(); x.translate(0, 36); x.rotate(r); x.beginPath(); x.ellipse(0, -11, 4, 12, 0, 0, 7); x.fill(); x.restore(); }
+  for (let i = 0; i < 6; i++) { const y = 17 - i * 9, w = 13 - i * 1.5; for (const s of [-1, 1]) { x.fillStyle = i % 2 ? a : b; x.beginPath(); x.ellipse(s * w * .72, y, w * .72, 6.2, s * -.5, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(s * w * .55, y - 2, 2, 0, 7); x.fill(); } }
+  x.fillStyle = '#fff'; for (const [p, q, r] of [[0, -40, 4.5], [-3.5, -34, 4], [3.5, -34, 4]]) { x.beginPath(); x.arc(p, q, r, 0, 7); x.fill(); } });
+const as = (c, k, flip, spin) => Object.assign(c, { k, flip, spin }); // its own size, whether it turns over as it falls, and how far it may lean
 // body, wing, under-wing, tail, beak, and whether the beak is a toucan's
 const FLOCK = [['#23934f', '#1b7a40', '#ffc42e', '#e8432e', '#f3e2bd', 0], ['#22282e', '#15191d', '#4a545d', '#15191d', '#ff9326', 1], ['#e2402b', '#c62f1d', '#ffc42e', '#f08a1c', '#f6ead0', 0], ['#ffcf3a', '#f0b01c', '#fff0b8', '#7fb53b', '#f28a2a', 0]];
 function bird(c, x, y, s, dir, flap) { // drawn facing right
@@ -40,8 +49,8 @@ const K = {
   birds: { art: () => [feather('#2aa35a', '#1b7a40'), feather('#ffcf3a', '#f0a81c'), feather('#ef5136', '#c62f1d'), feather('#33b3c4', '#1c8a9d'), feather('#ff9a4d', '#e8712a')], size: [16, 29], fall: [20, 44], sway: [22, 58], per: 42, max: 34, flip: 1, flock: 5 },
   laurel: { art: () => [leaf('#6f9a4c', '#557f3a', 'rgba(240,248,214,.75)'), leaf('#86a95a', '#6a8f45', 'rgba(245,250,222,.75)'), leaf('#e9bf52', '#cf9c2c', 'rgba(255,248,214,.85)')], size: [15, 27], fall: [22, 48], sway: [18, 48], per: 40, max: 38, flip: 1 },
   petals: { art: () => [petal('#fff0f5', '#f59ab8'), petal('#ffd9e5', '#f7a9c3'), petal('#ffe9f0', '#ee86a9')], size: [13, 26], fall: [26, 58], sway: [14, 42], per: 27, max: 60, flip: 1 },
-  snow: { art: () => [dot(), dot(), dot(), crystal()], size: [6, 17], fall: [22, 62], sway: [8, 26], per: 15, max: 110, flip: 0 },
-  papel: { art: () => ['#f9b4d2', '#ffdf85', '#a5dfcf', '#cbb8f0', '#a6d1f6', '#ffc09c'].map((c, i) => paper(c, i % 2)), size: [20, 34], fall: [28, 60], sway: [16, 46], per: 38, max: 42, flip: 1 }
+  snow: { art: () => [dot(), dot(), dot(), dot(), crystal(), crystal(), ...[['#e8553c', '#b8231f'], ['#f08a3c', '#cf4f1f'], ['#f2b13f', '#d9801f']].slice(0, 2).map(c => as(maple(...c), 2.1, 1))], size: [6, 17], fall: [22, 62], sway: [8, 26], per: 15, max: 110, flip: 0 },
+  papel: { art: () => ['#f9b4d2', '#ffdf85', '#a5dfcf', '#cbb8f0', '#a6d1f6', '#ffc09c'].map((c, i) => paper(c, i % 2)).concat([as(bonnet('#6f8fe0', '#4d6dcb'), 1.35, 0, .5), as(bonnet('#8aa2ea', '#6480d6'), 1.35, 0, .5), as(bonnet('#6f8fe0', '#5b78d4'), 1.2, 0, .5)]), size: [20, 34], fall: [28, 60], sway: [16, 46], per: 38, max: 42, flip: 1 }
 }[kind];
 let art, birds = [], bits = [], W = 0, H = 0, raf = 0, last = 0, clock = 0, on = false;
 const make = y => ({ img: art[Math.floor(Math.random() * art.length)], x: Math.random() * W, y: y ?? R(-H, 0) * .2 - 30, s: R(...K.size), v: R(...K.fall), a: R(...K.sway), w: R(.5, 1.3), p: R(0, 7), r: R(0, 7), q: R(-.9, .9), f: R(.7, 1.8) });
@@ -58,7 +67,7 @@ function frame(t) {
   bits.forEach((b, i) => {
     b.y += b.v * dt; b.x += (wind * b.s / 16 + Math.cos(clock * b.w + b.p) * b.a * b.w) * dt; b.r += b.q * dt;
     if (b.y > H + 40) { bits[i] = make(-30); return; } if (b.x < -40) b.x = W + 38; else if (b.x > W + 40) b.x = -38;
-    g.save(); g.translate(b.x, b.y); g.rotate(b.r); if (K.flip) g.scale(1, .28 + .72 * Math.abs(Math.cos(clock * b.f + b.p))); g.drawImage(b.img, -b.s / 2, -b.s / 2, b.s, b.s); g.restore();
+    g.save(); g.translate(b.x, b.y); const m = b.img, s = b.s * (m.k || 1); g.rotate(m.spin ? Math.sin(b.r) * m.spin : b.r); if (m.flip ?? K.flip) g.scale(1, .28 + .72 * Math.abs(Math.cos(clock * b.f + b.p))); g.drawImage(m, -s / 2, -s / 2, s, s); g.restore();
   });
   birds.forEach((b, i) => { b.x += b.dir * b.v * dt; if (b.dir > 0 ? b.x > W + 80 : b.x < -80) birds[i] = fly(i);
     const beat = Math.sin(clock * b.b + b.p), glide = Math.sin(clock * .5 + b.p) > .45; bird(b.c, b.x, b.y * H + Math.sin(clock * .9 + b.p) * 16 - (glide ? 0 : beat * 3), b.s, b.dir, glide ? .42 : .15 + beat * .85); });

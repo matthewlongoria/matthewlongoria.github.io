@@ -140,3 +140,7 @@ body:has(:is(#session,#recap,#memory):not([hidden])) .today{display:none}@media(
 #nahuatl{--home:#0b6e6a;--homebg:#dcf1ee;--homehi:#c3e5e0}.qpost .art{display:block;width:84%;margin:0 0 0 2%;transform-origin:42% 100%}@media(prefers-reduced-motion:no-preference){.qpost .art{animation:kite 5.5s ease-in-out infinite}}@keyframes kite{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(8deg) translateY(-3px)}}
 @media(max-width:640px){.session>.bar{gap:8px}.session>.bar>div{display:flex;gap:6px;flex:none}.session>.bar button{padding:8px 12px;margin:0;min-height:44px;font-size:15px}}
 .names{display:flex;flex-wrap:wrap;gap:8px}
+/* sayings, sources and the Aztec day, shared by the regional tabs */
+.dicho{padding:12px 0;border-top:1px solid var(--line)}.dicho:first-of-type{border-top:0}.dicho>p{margin:6px 0 0}.srcs{padding-left:20px;margin:0;display:grid;gap:8px}.azday .big{font-size:34px;margin:14px 0 0}.azday p{margin:0 0 8px}#aztecDate{max-width:260px}
+.shelfcard{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+body{overflow-x:clip} /* the header banner swings a few pixels past the edge */

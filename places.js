@@ -39,7 +39,7 @@ function soundCard(x, level = 'h3') {
   c.whole = whole; return c;
 }
 /* a small button for a place inside a sentence */
-const chip = (jp, kana, ro) => { const b = btn('', () => { ++run; U.speak(jp, kana, 'phrase', null); }); b.classList.add('pl'); b.append(ja('b', '', jp), ja('span', '', kana), el('span', '', ro || roma(kana))); b.setAttribute('aria-label', `Hear ${ro || roma(kana)}`); return b; };
+const chip = (jp, kana, ro) => { const b = btn('', () => { ++run; U.speak(jp, kana, 'phrase', null); }); b.classList.add('pl'); b.append(ja('b', '', jp), ...(jp === kana ? [] : [ja('span', '', kana)]), el('span', '', ro || roma(kana))); b.setAttribute('aria-label', `Hear ${ro || roma(kana)}`); return b; };
 
 /* ---------- regions and prefectures: [name, kana, ending, what the characters say, capital, its kana, known for, tip] ---------- */
 const REGIONS = [
