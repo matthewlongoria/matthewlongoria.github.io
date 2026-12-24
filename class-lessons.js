@@ -50,7 +50,7 @@ E ここですよ。|ここ です よ。|It’s right here.
 Q Ask “Where is the station?”|どこ駅ですか？;駅はどこですか？;ですか駅はどこ？|1|The question word stays where the answer goes.
 Q “You’re not a student?” You are not. You say…|はい;いいえ|0|{はい} agrees with what they said.
 Q You both feel the cold. Which fits?|寒いですね;寒いですよ|0|A shared feeling takes {ね}.
-= Of, also, and|Link nouns together.|Talk about the learner's family and things they own, using の and も.
+= Of, also, and|Link nouns together.|Talk about the learner’s family and things they own, using の and も.
 R {の} links two nouns. The main one comes last.|[owner or type] の [thing]|It covers “my,” ’s, “of” and “from.” Read it backward in English: {日本の車} is a car of Japan.
 E 私の名前|わたし の なまえ|my name
 E 日本の車|にほん の くるま|a Japanese car
@@ -74,7 +74,7 @@ E この電車は京都に行きますか？|この でんしゃ は きょう�
 Q “This book” is…|これ本;この本|1|With a noun, use {この}.
 Q The menu is in the waiter’s hand. You call it…|これ;それ;あれ|1|Near the other person is {そ}.
 Q “Which one?”|どれ;あれ;それ|0|{ど} asks.
-= There is, and where|Say what exists and where it is.|Describe the learner's room or street: what is there and where things are.
+= There is, and where|Say what exists and where it is.|Describe the learner’s room or street: what is there and where things are.
 R Use {います} for people and animals and {あります} for everything else.|[thing] が あります / います|The test is whether it moves on its own. Plants take {あります}.
 E 猫がいます。|ねこ が います。|There’s a cat.
 E コンビニがあります。|コンビニ が あります。|There’s a mini-mart.
@@ -213,7 +213,7 @@ Q “I want to eat ramen.”|ラーメンを食べたいです;ラーメンを�
 Q A friend asks {行きませんか？} You’d love to. You say…|行きましょう;行きません|0|Accept with {ましょう}.
 Q “I don’t want to go.”|行きたいじゃないです;行きたくないです|1|{たい} changes like an い-adjective.
 # Describing|形容詞|Two kinds of adjectives, two sets of rules, and how to compare.
-= い-adjectives|Use い-adjectives in all four forms.|Describe the learner's town: what is big, old, cheap, new.
+= い-adjectives|Use い-adjectives in all four forms.|Describe the learner’s town: what is big, old, cheap, new.
 R They end in {い}, and the {い} is the part that changes.|高い · 高くない · 高かった · 高くなかった|is · isn’t · was · wasn’t. Add {です} after any of them to be polite.
 E この店は安いです。|この みせ は やすい です。|This shop is cheap.
 E 寒くないです。|さむくない です。|It’s not cold.
@@ -431,7 +431,7 @@ R What you can do usually takes {が} instead of {を}.|[thing] が [can-verb]|
 E 漢字が読めません。|かんじ が よめません。|I can’t read kanji.
 Q {飲む} → can drink|飲める;飲まれる|0|Mu to me, plus {る}.
 Q {する} → can do|しられる;できる|1|A word of its own.
-= Plans and maybes|Say how sure you are.|Talk about next year: plans, hopes and things you're not sure of.
+= Plans and maybes|Say how sure you are.|Talk about next year: plans, hopes and things you’re not sure of.
 R An intention is {つもりです}.|[dictionary form] つもりです · [ない-form] つもりです|Don’t ask your boss {つもりですか}. It sounds like “what do you think you’re doing?”
 E 来年日本に行くつもりです。|らいねん にほん に いく つもり です。|I plan to go to Japan next year.
 R “Probably” is {でしょう}. “Might” is {かもしれません}.|[plain form] でしょう / かもしれません|Nouns and な-adjectives go straight in, with no {だ}.
@@ -465,7 +465,7 @@ R In plain speech, drop {か} and {です}, and let your voice rise.|元気で�
 E 元気？|げんき？|You good?
 Q Talking to a hotel clerk:|チェックインする？;チェックインをお願いします|1|Staff are strangers.
 Q Which verb must be polite in a long sentence?|All of them;The last one|1|The rest stay plain.
-= Your family, my family|Use the right family words.|Ask about each other's families. The learner is traveling with their father.
+= Your family, my family|Use the right family words.|Ask about each other’s families, then introduce one of them.
 R There are two sets. Use the short one for your own family and the {お…さん} one for anyone else’s.|父 / お父さん · 母 / お母さん · 兄 / お兄さん · 姉 / お姉さん|It’s modesty: you don’t raise your own side.
 E 父です。|ちち です。|This is my father.
 E お父さんはお元気ですか？|おとうさん は おげんき です か？|How is your father?
