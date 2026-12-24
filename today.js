@@ -5,10 +5,11 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(T.id + '.'
 const day = U.day;
 function draw() {
   const did = read('today', {}), done = did.day === day() ? did.done || [] : [], has = id => document.querySelector(`.tabs [data-tab=${id}]`);
-  const phr = Object.values(read('phr', {})), waiting = phr.filter(p => p[1] <= day()).length, w = read('write', null), chars = w ? Object.values(w.items || {}).filter(i => i[1] <= day()).length : 0, g = read('grammar', []).length;
+  const phr = Object.values(read('phr', {})), waiting = phr.filter(p => p[1] <= day()).length, w = read('write', null), chars = w ? Object.values(w.items || {}).filter(i => i[1] <= day()).length : 0, g = read('grammar', []).length, cls = read('class', {}).done || [];
   const steps = [
     has('write') && ['write', 'Characters', chars ? `${chars} to review` : w ? 'learn a few new ones' : 'start with あ, い, う', () => U.show('write')],
-    has('grammar') && ['grammar', 'Grammar', g ? `${g} ${g === 1 ? 'lesson' : 'lessons'} passed, take one more` : 'one short lesson', () => U.show('grammar')],
+    has('class') && ['class', 'Class', cls.length ? `${cls.length} ${cls.length === 1 ? 'class' : 'classes'} passed, take one more` : 'one short class', () => U.show('class')],
+    !has('class') && has('grammar') && ['grammar', 'Grammar', g ? `${g} ${g === 1 ? 'lesson' : 'lessons'} passed, take one more` : 'one short lesson', () => U.show('grammar')],
     ['phrases', 'Phrases', waiting ? `${waiting} to review` : 'a quick quiz', async () => { await U.show('phrases'); window.dispatchEvent(new CustomEvent('quiz')); }],
     !U.closed() && ['talk', 'Talk', `three replies or more with ${U.partner()}`, () => { document.getElementById('setup').scrollIntoView({ block: 'start' }); document.getElementById('start').focus({ preventScroll: true }); }]
   ].filter(Boolean), list = el('ol'), left = steps.filter(s => !done.includes(s[0])).length;
