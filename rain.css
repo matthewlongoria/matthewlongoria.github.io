@@ -30,3 +30,6 @@
   .menu nav a:hover,.menu nav a:focus-visible{background:rgba(127,224,255,.16)}
 }
 @media (max-width:420px){.site-header .site-nav .arrow{display:none}.site-header .site-nav .btn{padding:10px 13px}.brand{gap:9px!important}.brand strong{font-size:15px!important}}
+/* ---------- QGIS Lab card ---------- */
+@media (min-width:901px){.lab-card{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}.lab-card figure{aspect-ratio:auto}.lab-card .card-body{justify-content:center}.lab-card .go{margin-top:0}}
+.lab-card figure img{object-position:0 50%}
