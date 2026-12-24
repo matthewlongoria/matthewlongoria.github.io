@@ -8,7 +8,7 @@ const HOME = T.voiceLocale || T.locale, READER = T.reader || T.language, voiced 
 // Speakers from a second region sit in the same list as the main ones, as far-female and far-male. With one picked, the partner talks that way and everything is read in that voice.
 if (T.also?.people) for (const k in T.also.people) T.people['far-' + k] = T.also.people[k];
 const region = () => (who().startsWith('far-') ? T.also : null), side = () => who().replace('far-', ''), sample = () => (region()?.sample || T.sample);
-const act = (state, say, src) => dispatchEvent(new CustomEvent('act', { detail: { state, say, src } })); // for Kaiwa's cat
+const act = (state, say, src) => dispatchEvent(new CustomEvent('act', { detail: { state, say, src } })); // for the animal in pal.js
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(T.id + '.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(T.id + '.' + k, JSON.stringify(v)); } catch {} } };
 let S = null, audioCtx = null, rec = null, voices = [], utter = null;
 const synth = window.speechSynthesis;
@@ -188,7 +188,7 @@ async function record(job) {
     r.recorder.onstop = async () => {
       const type = r.recorder.mimeType; release(r);
       if (r.cancelled || !job.live()) return;
-      if (!r.heard) return job.status(`I didn't hear anything. Tap ${job.idle} to try again.`);
+      if (!r.heard && job.meter) act('huh'); if (!r.heard) return job.status(`I didn't hear anything. Tap ${job.idle} to try again.`);
       await job.done(new Blob(chunks, { type }));
     };
     r.recorder.start(250); act('listen'); job.status('Listening. Stops when you pause.');
@@ -218,7 +218,7 @@ async function heard(mine, blob) {
     const { text } = await api('/transcribe', { audio: await toWav(blob) });
     if (S !== mine) return;
     setBusy(false);
-    if (!text) return status("I couldn't make that out. Try again a little slower.");
+    if (!text) act('huh'); if (!text) return status("I couldn't make that out. Try again a little slower.");
     await say(text);
   } catch (e) { if (S === mine) fail(e); }
 }
@@ -255,7 +255,7 @@ async function openVoices() {
   const v = who(); passcode(code); $('pass').value = ''; locked = false; store.set('voice', v); loadVoices(); passHome.append($('passWrap')); window.dispatchEvent(new Event('voice')); return true;
 }
 function fail(e) {
-  setBusy(false); $('optHands').checked = false;
+  setBusy(false); $('optHands').checked = false; act('oops');
   msg('error', e.message);
 }
 
@@ -315,7 +315,7 @@ async function nextTurn() {
   const node = el('div', 'turn'), b = el('div', 'bubble'), m = el('div', 'mini'); lines(b, t.reply);
   const en = btn('English', () => { node.classList.toggle('open'); }); en.className += ' en-btn';
   m.append(btn('Replay', () => speak(t.reply.jp, t.reply.kana)), en, saveBtn(t.reply)); node.append(b, m); $('log').append(node);
-  S.turns.push({ role: 'assistant', jp: t.reply.jp, node }); bottom();
+  S.turns.push({ role: 'assistant', jp: t.reply.jp, node }); bottom(); act('mood', { en: t.reply.en, first: S.turns.length === 1, good: !t.correction && t.used > 0 });
   $('hints').replaceChildren(...t.hints.map(h => { const x = btn('', () => say(h.jp, h)); lines(x, h); return x; }));
   $('hintBtn').hidden = !t.hints.length; $('hintBtn').setAttribute('aria-expanded', 'false');
   setBusy(false, (canRecord ? 'Your turn.' : 'Your turn. Type a reply.') + (T.mark && S.turns.length === 1 ? ' Tap any kanji to look it up.' : ''));
