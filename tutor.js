@@ -50,7 +50,7 @@ function unlock() {
 async function cloudClip(text, voice, style, lang) {
   const key = lang + voice + style + text; if (clips.has(key)) return clips.get(key);
   const pass = passcode();
-  const res = await fetch(BASE + '/speak', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', ...(pass && { 'X-Kaiwa-Passcode': encodeURIComponent(pass) }) }, body: JSON.stringify({ lang, text, voice, style }) });
+  const res = await fetch(BASE + '/speak', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', ...(pass && { 'X-Kaiwa-Secret': encodeURIComponent(pass) }) }, body: JSON.stringify({ lang, text, voice, style }) });
   if (res.status === 401) { passcode(''); locked = true; loadVoices(); }
   if (!res.ok) { barNote = 'Not answering right now, so you hear the basic voice.'; drawVoice(); throw new Error('voice'); }
   if (barNote) { barNote = ''; drawVoice(); }
@@ -120,10 +120,11 @@ function hush() { utter = null; turnId++; synth?.cancel(); player.onended = play
 // Words with two readings are sent in kana, so the voice says what the screen shows.
 const TWO = '明日=あした 昨日=きのう 一昨日=おととい 今日=きょう 私=わたし 何時=なんじ 何人=なんにん 何の=なんの 何で=なんで 四=よん 七=なな 九=きゅう 一人=ひとり 二人=ふたり 一つ=ひとつ 二つ=ふたつ 三つ=みっつ 家=いえ 家=うち 上手=じょうず 下手=へた 大人=おとな 一日=いちにち 一日=ついたち 他=ほか 後=あと 市場=いちば 人気=にんき 生=なま 辛い=からい 方=ほう 方=かた 空いて=あいて 空いて=すいて 開く=あく 開く=ひらく 止める=とめる 入って=はいって 行って=いって 三本=さんぼん 三匹=さんびき 来ました=きました'.split(' ').map(x => x.split('='));
 function spoken(text, kana) { if (!kana) return text; const k = kana.replace(/[\s、。]/g, ''); for (const [w, r] of TWO) if (text.includes(w) && k.includes(r)) text = text.replaceAll(w, r); return text; }
-// style: 'letter' for one letter or word, 'phrase' for fixed phrases, nothing for conversation
+// style: 'letter' for one letter or word (and the page's T.plain phrases), 'phrase' for fixed phrases, nothing for conversation
 // alt: a second variety to speak in, { lang, locale }. Saved phrases remember theirs.
 async function speak(text, kana, style, alt) {
   if (alt === undefined && T.also?.locale && saved().some(x => x.jp === text && x.v === T.also.lang)) alt = T.also;
+  if (style === 'phrase' && T.plain?.includes(text)) style = 'letter';
   const pick = who(), far = Boolean(alt) && !hasLang(alt.lang); text = voiced(spoken(text, kana));
   if (far) return deviceSpeak(text, alt.locale);
   if (cloud && locked && pick !== 'basic') { hush(); bar.append($('passWrap')); msg('passError', `${partner()} is locked. Enter the passcode, or tap “Use the free voice.”`); bar.scrollIntoView({ block: 'center' }); $('pass').focus({ preventScroll: true }); return false; }
@@ -224,7 +225,7 @@ function did(what) { const t = store.get('today', {}), n = day(); if (t.day !== 
 async function api(path, body) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
   try {
-    const res = await fetch(BASE + path, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(passcode() && { 'X-Kaiwa-Passcode': encodeURIComponent(passcode()) }) }, body: JSON.stringify({ lang: T.lang, ...body }) });
+    const res = await fetch(BASE + path, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(passcode() && { 'X-Kaiwa-Secret': encodeURIComponent(passcode()) }) }, body: JSON.stringify({ lang: T.lang, ...body }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw Object.assign(new Error(data.message || 'The tutor had a problem. Please try again.'), { code: data.error });
     return data;
@@ -242,7 +243,7 @@ async function openVoices() {
   const code = $('pass').value.trim(); msg('passError', ''); if (!code) { msg('passError', 'Enter the passcode, or pick the basic voice.'); $('pass').focus(); return false; }
   $('unlock').disabled = true;
   try {
-    const res = await fetch(BASE + '/unlock', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json', 'X-Kaiwa-Passcode': encodeURIComponent(code) }, body: '{}' });
+    const res = await fetch(BASE + '/unlock', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json', 'X-Kaiwa-Secret': encodeURIComponent(code) }, body: '{}' });
     if (!res.ok) { msg('passError', (await res.json().catch(() => ({}))).message || 'The passcode could not be checked. Try again.'); return false; }
   } catch { msg('passError', "Couldn't reach the tutor. Check your connection and try again."); return false; } finally { $('unlock').disabled = false; }
   const v = who(); passcode(code); $('pass').value = ''; locked = false; store.set('voice', v); loadVoices(); passHome.append($('passWrap')); window.dispatchEvent(new Event('voice')); return true;

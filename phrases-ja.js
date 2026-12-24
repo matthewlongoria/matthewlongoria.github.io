@@ -8,7 +8,8 @@ window.PHRASES = [
 ['お願いします。','おねがいします。','Please.','Point at something and say this.'],
 ['はい、大丈夫です。','はい、 だいじょうぶ です。','Yes, that’s fine.'],
 ['いいえ、大丈夫です。','いいえ、 だいじょうぶ です。','No, thank you.'],
-['さようなら。','さようなら。','Goodbye.','For a long goodbye. With friends, say じゃあね.']]],
+['じゃあ、また。','じゃあ、 また。','See you.','The everyday goodbye. さようなら is for a real farewell, so people rarely say it day to day.'],
+['失礼します。','しつれいします。','Goodbye. (polite)','When you leave a meeting, an office or a phone call.']]],
 ['help','When you’re stuck','chat',[
 ['わかりません。','わかりません。','I don’t understand.'],
 ['もう一度お願いします。','もう いちど おねがいします。','One more time, please.'],

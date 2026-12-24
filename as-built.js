@@ -47,7 +47,7 @@ function lock(text = '') { data = null; keep.set(''); $('view').replaceChildren(
 async function open(pass) {
   $('say').textContent = ''; $('open').disabled = true;
   try {
-    const res = await fetch(API + '/record', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json', 'X-Record-Pass': encodeURIComponent(pass) }, body: '{}' }), got = await res.json().catch(() => ({}));
+    const res = await fetch(API + '/record', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json', 'X-Record-Secret': encodeURIComponent(pass) }, body: '{}' }), got = await res.json().catch(() => ({}));
     if (!res.ok) { lock(res.status === 404 || res.status === 503 || (res.status === 401 && got.error !== 'password') ? 'This page isn’t switched on yet.' : got.message || 'That didn’t work. Try again.'); return; }
     data = got; keep.set(pass); $('gate').hidden = true; $('inside').hidden = false; draw(0);
   } catch { $('say').textContent = 'Couldn’t reach the server. Check your connection and try again.'; } finally { $('open').disabled = false; }
