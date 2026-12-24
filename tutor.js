@@ -5,6 +5,10 @@ const $ = id => document.getElementById(id);
 const T = window.TUTOR, SCENES = T.scenes, BASE = T.backend.replace(/\/+$/, '');
 // Nobody makes a Latin voice, so Sermo has an Italian one read respelled words: T.voiceLocale picks it, T.say respells.
 const HOME = T.voiceLocale || T.locale, READER = T.reader || T.language, voiced = t => (T.say ? T.say(t) : t);
+// Speakers from a second region sit in the same list as the main ones, as far-female and far-male. With one picked, the partner talks that way and everything is read in that voice.
+if (T.also?.people) for (const k in T.also.people) T.people['far-' + k] = T.also.people[k];
+const region = () => (who().startsWith('far-') ? T.also : null), side = () => who().replace('far-', ''), sample = () => (region()?.sample || T.sample);
+const act = (state, say, src) => dispatchEvent(new CustomEvent('act', { detail: { state, say, src } })); // for Kaiwa's cat
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(T.id + '.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(T.id + '.' + k, JSON.stringify(v)); } catch {} } };
 let S = null, audioCtx = null, rec = null, voices = [], utter = null;
 const synth = window.speechSynthesis;
@@ -37,7 +41,7 @@ const hasLang = l => langs.includes(l), sameLocale = (v, l) => v.lang.replace('_
 const idOf = v => v.voiceURI || v.name;
 function chosen(locale) {
   const pool = locale ? voices.filter(v => sameLocale(v, locale)) : voices, want = store.get(locale ? 'dev2' : 'dev', '');
-  return pool.find(v => idOf(v) === want) || pool[0] || voices[0];
+  return pool.find(v => idOf(v) === want) || pool[0] || (locale ? chosen() : voices[0]);
 }
 const accent = a => cloud && !locked && who() !== 'basic' && hasLang(a.lang) ? 'natural' : voices.some(v => sameLocale(v, a.locale)) ? 'device' : '';
 const who = () => $('voice').value || 'basic', partner = () => T.people[who()];
@@ -59,24 +63,25 @@ async function cloudClip(text, voice, style, lang) {
   return url;
 }
 // Resolves true when finished, false when interrupted, null when this voice failed and the device voice should step in.
-async function cloudSpeak(text, voice, style, lang) {
+async function cloudSpeak(text, voice, style, lang, shown) {
   hush(); const id = ++turnId;
   try {
     const url = await cloudClip(text, voice, style, lang); if (id !== turnId) return false;
     player.src = url; player.preservesPitch = true; player.playbackRate = player.defaultPlaybackRate = $('optSlow').checked ? 0.82 : 1;
     return await new Promise((done, bad) => {
       settle = done; player.onended = () => done(true); player.onerror = bad;
-      player.onplaying = () => { player.onpause = () => { if (!player.ended) done(false); }; }; // paused from the lock screen or by a call
+      player.onplaying = () => { act('talk', shown, player); player.onpause = () => { if (!player.ended) done(false); }; }; // paused from the lock screen or by a call
       player.play().catch(bad);
     });
-  } catch { return id === turnId ? null : false; } finally { if (id === turnId) settle = player.onended = player.onerror = player.onplaying = player.onpause = null; }
+  } catch { return id === turnId ? null : false; } finally { if (id === turnId) { act('idle'); settle = player.onended = player.onerror = player.onplaying = player.onpause = null; } }
 }
 function loadVoices() {
   voices = synth ? synth.getVoices().filter(v => v.lang.toLowerCase().startsWith(HOME.slice(0, 2))).sort((a, b) => rank(b) - rank(a)) : [];
   const open = cloud && !locked, want = String(store.get('voice', '')).replace('cloud:', ''), opt = (v, t) => { const o = el('option', '', t); o.value = v; return o; };
   const natural = [['female', 'woman'], ['male', 'man']].map(([v, t]) => opt(v, `${T.people[v]} (${t})${locked ? ', needs passcode' : ''}`));
+  if (cloud && T.also?.people && hasLang(T.also.lang)) { const g = el('optgroup'); g.label = T.also.name; g.append(...[['female', 'woman'], ['male', 'man']].map(([v, t]) => opt('far-' + v, `${T.also.people[v]} (${t}, ${T.also.name})${locked ? ', needs passcode' : ''}`))); natural.push(g); }
   $('voice').replaceChildren(...(cloud ? natural : []), opt('basic', `${T.people.basic} (basic voice)` + (voices.length ? '' : ', none on this device')));
-  $('voice').value = cloud && T.people[want] ? want : want || !open ? 'basic' : 'female';
+  $('voice').value = cloud && [...$('voice').options].some(o => o.value === want) ? want : want || !open ? 'basic' : 'female';
   drawVoice(); drawPick();
 }
 function drawVoice() {
@@ -107,7 +112,7 @@ function drawPick() {
   pickBox.replaceChildren(el('p', '', voices.length ? (T.reader ? `No phone or computer comes with a ${T.language} voice, so these ${T.reader} ones read it. ` : '') + 'Free, and no passcode. Tap one to hear it and use it.' : `No ${READER} voice was found on this device.`), ...[...groups].sort((a, b) => first(a[0]) - first(b[0])).map(row), help);
 }
 function drawBar() {
-  const basic = who() === 'basic', shut = !basic && locked; barText.replaceChildren('Voice: ', el('b', '', partner()), basic ? `, the free basic voice${voices.length ? ` (${nick(chosen())})` : ''}.` : shut ? ', locked. Enter the passcode to hear this voice.' : ', natural voice, unlocked on this device.', barNote ? ' ' + barNote : ''); bar.classList.toggle('shut', shut);
+  const basic = who() === 'basic', shut = !basic && locked; barText.replaceChildren('Voice: ', el('b', '', partner()), basic ? `, the free basic voice${voices.length ? ` (${nick(chosen())})` : ''}.` : shut ? ', locked. Enter the passcode to hear this voice.' : `, natural voice${region() ? ' from ' + T.also.name : ''}, unlocked on this device.${region()?.note ? ' ' + T.also.note : ''}`, barNote ? ' ' + barNote : ''); bar.classList.toggle('shut', shut);
   barBtn.hidden = !cloud; barBtn.textContent = basic ? (locked ? 'Unlock natural voices' : `Switch to ${T.people.female}`) : shut ? 'Use the free voice' : 'Lock';
   barBtn.onclick = () => { hush(); barNote = '';
     if (basic) { pickVoice('female'); if (locked) { bar.append($('passWrap')); $('pass').focus(); } }
@@ -125,13 +130,14 @@ function spoken(text, kana) { if (!kana) return text; const k = kana.replace(/[\
 async function speak(text, kana, style, alt) {
   if (alt === undefined && T.also?.locale && saved().some(x => x.jp === text && x.v === T.also.lang)) alt = T.also;
   if (style === 'phrase' && T.plain?.includes(text)) style = 'letter';
-  const pick = who(), far = Boolean(alt) && !hasLang(alt.lang); text = voiced(spoken(text, kana));
+  if (alt === undefined) alt = region();
+  const pick = who(), far = Boolean(alt) && !hasLang(alt.lang), shown = kana || text; text = voiced(spoken(text, kana));
   if (far) return deviceSpeak(text, alt.locale);
   if (cloud && locked && pick !== 'basic') { hush(); bar.append($('passWrap')); msg('passError', `${partner()} is locked. Enter the passcode, or tap “Use the free voice.”`); bar.scrollIntoView({ block: 'center' }); $('pass').focus({ preventScroll: true }); return false; }
-  if (cloud && !locked && pick !== 'basic') { const said = await cloudSpeak(text, pick, style, alt ? alt.lang : T.lang); if (said !== null) return said; }
-  return deviceSpeak(text, alt?.locale);
+  if (cloud && !locked && pick !== 'basic') { const said = await cloudSpeak(text, alt?.person && !region() ? 'male' : side(), style, alt ? alt.lang : T.lang, shown); if (said !== null) return said; }
+  return deviceSpeak(text, alt?.locale, null, shown);
 }
-function deviceSpeak(text, locale, voice) {
+function deviceSpeak(text, locale, voice, shown) {
   return new Promise(done => {
     if (!synth) return done(false);
     hush();
@@ -139,8 +145,8 @@ function deviceSpeak(text, locale, voice) {
     const v = voice || chosen(locale); if (v) u.voice = v;
     u.lang = v ? v.lang.replace('_', '-') : locale || HOME; u.rate = $('optSlow').checked ? 0.8 : 1;
     const guard = setTimeout(() => finish(false), 4000 + text.length * 450);
-    const finish = ok => { clearTimeout(guard); done(ok && utter === u); };
-    u.onend = () => finish(true); u.onerror = () => finish(false);
+    const finish = ok => { clearTimeout(guard); if (utter === u) act('idle'); done(ok && utter === u); };
+    u.onstart = () => { if (utter === u) act('talk', shown || text); }; u.onend = () => finish(true); u.onerror = () => finish(false);
     synth.speak(u);
   });
 }
@@ -185,7 +191,7 @@ async function record(job) {
       if (!r.heard) return job.status(`I didn't hear anything. Tap ${job.idle} to try again.`);
       await job.done(new Blob(chunks, { type }));
     };
-    r.recorder.start(250); job.status('Listening. Stops when you pause.');
+    r.recorder.start(250); act('listen'); job.status('Listening. Stops when you pause.');
     const began = performance.now(); let last = began, floor = 0.006;
     r.timer = setInterval(() => {
       node.getFloatTimeDomainData(data);
@@ -204,7 +210,7 @@ function stopRec(r) { clearInterval(r.timer); if (r.recorder?.state === 'recordi
 const dropRec = () => { if (rec) { rec.cancelled = true; stopRec(rec); } };
 function release(r) {
   clearInterval(r.timer); r.src?.disconnect(); r.stream?.getTracks().forEach(t => t.stop());
-  if (rec === r) { rec = null; r.job.button.textContent = r.job.idle; r.job.button.classList.remove('live'); $('level-bar').style.width = 0; }
+  if (rec === r) { rec = null; act('idle'); r.job.button.textContent = r.job.idle; r.job.button.classList.remove('live'); $('level-bar').style.width = 0; }
 }
 async function heard(mine, blob) {
   setBusy(true, 'Working out what you said…');
@@ -236,7 +242,7 @@ async function api(path, body) {
     throw e;
   } finally { clearTimeout(t); }
 }
-function setBusy(b, text = '') { if (S) S.busy = b; $('mic').disabled = b || !canRecord; $('typing').querySelector('button').disabled = b; $('hints').querySelectorAll('button').forEach(x => x.disabled = b); status(text); }
+function setBusy(b, text = '') { act(b ? 'think' : 'idle'); if (S) S.busy = b; $('mic').disabled = b || !canRecord; $('typing').querySelector('button').disabled = b; $('hints').querySelectorAll('button').forEach(x => x.disabled = b); status(text); }
 // One passcode for all the tutors, remembered in this browser. It only opens the natural voices.
 function passcode(v) { try { if (v !== undefined) localStorage.setItem('tutors.pass', v); return localStorage.getItem('tutors.pass') || ''; } catch { return ''; } }
 async function openVoices() {
@@ -291,7 +297,7 @@ async function nextTurn() {
   const mine = S; setBusy(true, partner() + ' is thinking…'); msg('error', ''); $('hintBtn').hidden = $('hints').hidden = true;
   let t;
   try {
-    t = await api('/chat', { scene: S.scene, level: S.level, voice: S.voice, memory: { facts: S.memory.facts, practice: S.memory.practice.map(f => ({ jp: f.jp, said: f.said, note: f.note })) }, messages: S.turns.map(x => ({ role: x.role, content: x.jp })) });
+    t = await api('/chat', { ...(S.lang && { lang: S.lang }), scene: S.scene, level: S.level, voice: S.voice, memory: { facts: S.memory.facts, practice: S.memory.practice.map(f => ({ jp: f.jp, said: f.said, note: f.note })) }, messages: S.turns.map(x => ({ role: x.role, content: x.jp })) });
   } catch (e) {
     if (S !== mine) return;
     // take the unanswered message back so it can be resent
@@ -372,7 +378,7 @@ $('setup').onsubmit = async e => {
   if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
   if (locked && who() !== 'basic' && !await openVoices()) return;
   const memory = recall(), again = sc[0] === 'chat' && memory.facts.length;
-  S = { voice: who(), scene: again ? 'Friendly catch-up between two people who already know each other. ' + T.again : scene, level: $('level').value, turns: [], busy: false, memory, pending: null, credited: new Set() };
+  S = { voice: side(), lang: region()?.lang, scene: again ? 'Friendly catch-up between two people who already know each other. ' + T.again : scene, level: $('level').value, turns: [], busy: false, memory, pending: null, credited: new Set() };
   $('log').replaceChildren(); $('sceneTitle').textContent = sc[2]; $('shopA').textContent = sc[1]; $('setup').hidden = true; $('session').hidden = false; $('sceneTitle').focus(); msg('error', '');
   nextTurn();
 };
@@ -381,10 +387,10 @@ $('typing').onsubmit = e => { e.preventDefault(); say($('text').value); };
 $('hintBtn').onclick = () => { const open = $('hints').hidden; $('hints').hidden = !open; $('hintBtn').setAttribute('aria-expanded', open); };
 $('end').onclick = () => finish(false);
 window.tutorSpeak = t => speak(t, '', 'letter'); // used by the letters note and Kaiwa's writing tab
-$('voice').onchange = () => { passHome.append($('passWrap')); pickVoice(who()); if (locked && who() !== 'basic') { hush(); $('pass').focus(); } else speak(T.sample); };
-$('unlock').onclick = async () => { if (await openVoices()) speak(T.sample); };
+$('voice').onchange = () => { passHome.append($('passWrap')); pickVoice(who()); if (locked && who() !== 'basic') { hush(); $('pass').focus(); } else speak(sample()); };
+$('unlock').onclick = async () => { if (await openVoices()) speak(sample()); };
 $('pass').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('unlock').click(); } };
-$('tryVoice').onclick = () => speak(T.sample);
+$('tryVoice').onclick = () => speak(sample());
 $('hearName').onclick = () => speak(T.word, '', 'phrase');
 fetch(BASE + '/?app=' + T.id).then(r => r.json()).then(d => { langs = [].concat(d.langs || []); cloud = d.voices === true && !closed(); locked = d.passcode === true && !passcode(); $('start').disabled = closed(); if (closed()) msg('setupError', `Talking with ${partner()} opens soon. Everything in the other tabs works now, except How to say.`); loadVoices(); dispatchEvent(new Event('voice')); }).catch(() => {});
 addEventListener('click', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
@@ -422,7 +428,7 @@ function sayBack(button, idle, tell, got) {
     catch (e) { tell(e.message); } finally { button.disabled = false; }
   } });
 }
-window.tutor = { api, wake, hasLang, closed, accent, deviceVoice: l => { const v = chosen(l); return v ? nick(v) : ''; }, store, day, did, el, btn, speak, get canRecord() { return canRecord && !closed(); }, sayBack, dropRec, saveBtn, saved, show, partner, busy: () => Boolean(S), 
+window.tutor = { api, wake, hasLang, closed, accent, deviceVoice: l => { const v = chosen(l); return v ? nick(v) : ''; }, store, day, did, el, btn, speak, get canRecord() { return canRecord && !closed(); }, sayBack, dropRec, saveBtn, saved, show, partner, sideName: () => (region() ? partner() : T.also.person), busy: () => Boolean(S), 
   pick(scene) { const r = document.querySelector(`[name=scene][value=${scene}]`); r.checked = true; $('customWrap').hidden = true; $('recap').hidden = $('memory').hidden = true; $('setup').hidden = false; show('speak'); $('setup').scrollIntoView({ block: 'start' }); $('start').focus({ preventScroll: true }); } };
 $('toPhrases').onclick = () => show('phrases');
 show(tabs.some(t => '#' + t.dataset.tab === location.hash) ? location.hash.slice(1) : 'speak');

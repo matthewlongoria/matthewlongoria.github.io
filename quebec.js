@@ -40,7 +40,7 @@ const SMALL = [['pantoute', 'pas du tout', 'not at all'], ['icitte', 'ici', 'her
 regionTab({
   id: 'quebec', home: { name: 'Québec', locale: 'fr-CA', flag: 'flag-quebec.svg' }, away: { name: 'France', locale: 'fr-FR', flag: 'flag-france.svg' }, voice: TUTOR.also,
   title: 'French, the Québec way', intro: 'The rest of Causette teaches the French of France. This part is for Québec: what people say there, how it sounds, and what the same thing is in France. Tap anything to hear it.',
-  note: (kind, name) => kind === 'natural' ? `Québec side: ${TUTOR.also.person}, a natural Canadian French voice.` : kind === 'device' ? `Québec side: ${name}, the Canadian French voice on this device.` : 'This device has no Canadian French voice, so both sides use a voice from France.',
+  note: (kind, name) => kind === 'natural' ? `Québec side: ${tutor.sideName()}, a natural Canadian French voice.` : kind === 'device' ? `Québec side: ${name}, the Canadian French voice on this device.` : 'This device has no Canadian French voice, so both sides use a voice from France.',
   words: WORDS, lines: LINES, sounds: SOUNDS, cheers: ['Attache ta tuque, you’re ready for Montréal.', 'Pas pire ! That means not bad.', 'Lâche pas la patate ! Don’t give up.'],
   grammar: ({ card, h, p, table, cells, word, hear }) => [
 
