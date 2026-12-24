@@ -1,7 +1,7 @@
 /* What moves behind each page: cherry petals, snow with maple leaves, pastel papel picado with bluebonnets, birds and feathers, or laurel leaves. The header button turns it on or off. */
 (() => { 'use strict';
 const kind = window.TUTOR.drift, root = document.documentElement, toggle = document.getElementById('drift');
-const NAME = { petals: 'Petals', snow: 'Snow', papel: 'Papel', birds: 'Birds', laurel: 'Laurel' }[kind];
+const ALL = { petals: 'Petals', maple: 'Maple leaves', snow: 'Snow', papel: 'Papel', birds: 'Birds', laurel: 'Laurel' }; let NAME = ALL[kind];
 const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.className = 'falling'; cv.setAttribute('aria-hidden', 'true');
 document.querySelector('.scenery').after(cv);
 const R = (a, b) => a + Math.random() * (b - a), S = 96;
@@ -28,6 +28,8 @@ const maple = (a, b) => sprite(x => { // a maple leaf: half its outline, mirrore
   const half = [[0, -44], [7, -30], [17, -35], [15, -16], [27, -26], [30, -18], [42, -20], [37, -7], [43, -3], [22, 14], [25, 22], [3, 19]], path = () => { x.beginPath(); half.forEach(([p, q], i) => (i ? x.lineTo(p, q) : x.moveTo(p, q))); [...half].reverse().forEach(([p, q]) => x.lineTo(-p, q)); x.closePath(); };
   const f = x.createLinearGradient(-30, -40, 30, 30); f.addColorStop(0, a); f.addColorStop(1, b); x.strokeStyle = b; x.lineWidth = 4; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(0, 16); x.quadraticCurveTo(2, 34, -5, 45); x.stroke(); x.fillStyle = f; path(); x.fill(); x.lineWidth = 2; x.stroke();
   x.strokeStyle = 'rgba(255,240,220,.6)'; x.lineWidth = 1.8; x.beginPath(); for (const [p, q] of [[0, -36], [30, -14], [-30, -14], [19, 14], [-19, 14]]) { x.moveTo(0, 17); x.lineTo(p, q); } x.stroke(); });
+const momiji = (a, b) => sprite(x => { // the Japanese one: seven slim fingers
+  x.scale(2.05, 2.05); x.translate(0, 2); x.strokeStyle = b; x.lineWidth = 1.6; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(1, 10, -2, 18); x.stroke(); const f = x.createLinearGradient(-14, -18, 12, 10); f.addColorStop(0, a); f.addColorStop(1, b); x.fillStyle = f; x.fill(new Path2D('M-0.5 1.9Q-3.0 3.7 -7.4 5.4Q-4.5 1.7 -5.0 1.3Q-7.9 0.4 -15.1 -2.1Q-7.5 -2.6 -5.2 -2.9Q-7.8 -6.1 -12.5 -14.3Q-4.9 -8.6 -2.3 -6.2Q-2.0 -10.2 0.0 -20.0Q2.0 -10.2 2.3 -6.2Q4.9 -8.6 12.5 -14.3Q7.8 -6.1 5.2 -2.9Q7.5 -2.6 15.1 -2.1Q7.9 0.4 5.0 1.3Q4.5 1.7 7.4 5.4Q3.0 3.7 0.5 1.9z')); });
 const bonnet = (a, b) => sprite(x => { // a Texas bluebonnet: a spike of little blue pouches with a white tip
   x.strokeStyle = '#5f9a62'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, 46); x.quadraticCurveTo(3, 20, 0, -30); x.stroke(); x.fillStyle = '#77b07a'; for (const r of [-1.25, -.75, .75, 1.25]) { x.save(); x.translate(0, 36); x.rotate(r); x.beginPath(); x.ellipse(0, -11, 4, 12, 0, 0, 7); x.fill(); x.restore(); }
   for (let i = 0; i < 6; i++) { const y = 17 - i * 9, w = 13 - i * 1.5; for (const s of [-1, 1]) { x.fillStyle = i % 2 ? a : b; x.beginPath(); x.ellipse(s * w * .72, y, w * .72, 6.2, s * -.5, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(s * w * .55, y - 2, 2, 0, 7); x.fill(); } }
@@ -45,13 +47,15 @@ function bird(c, x, y, s, dir, flap) { // drawn facing right
   g.fillStyle = '#fff'; g.beginPath(); g.arc(25, -9, 3.6, 0, 7); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(26, -9, 1.9, 0, 7); g.fill();
   w(wing, flap, -2); g.restore();
 }
-const K = {
+const MORE = {
+  maple: { art: () => [['#e8553c', '#b8231f'], ['#f08a3c', '#cf4f1f'], ['#f2b13f', '#d9801f'], ['#c0302b', '#861a22'], ['#a9c457', '#7a9c3a']].map(c => momiji(...c)), size: [20, 38], fall: [24, 52], sway: [22, 60], per: 40, max: 40, flip: 1 },
   birds: { art: () => [feather('#2aa35a', '#1b7a40'), feather('#ffcf3a', '#f0a81c'), feather('#ef5136', '#c62f1d'), feather('#33b3c4', '#1c8a9d'), feather('#ff9a4d', '#e8712a')], size: [16, 29], fall: [20, 44], sway: [22, 58], per: 42, max: 34, flip: 1, flock: 5 },
   laurel: { art: () => [leaf('#6f9a4c', '#557f3a', 'rgba(240,248,214,.75)'), leaf('#86a95a', '#6a8f45', 'rgba(245,250,222,.75)'), leaf('#e9bf52', '#cf9c2c', 'rgba(255,248,214,.85)')], size: [15, 27], fall: [22, 48], sway: [18, 48], per: 40, max: 38, flip: 1 },
   petals: { art: () => [petal('#fff0f5', '#f59ab8'), petal('#ffd9e5', '#f7a9c3'), petal('#ffe9f0', '#ee86a9')], size: [13, 26], fall: [26, 58], sway: [14, 42], per: 27, max: 60, flip: 1 },
   snow: { art: () => [dot(), dot(), dot(), dot(), crystal(), crystal(), ...[['#e8553c', '#b8231f'], ['#f08a3c', '#cf4f1f'], ['#f2b13f', '#d9801f']].slice(0, 2).map(c => as(maple(...c), 2.1, 1))], size: [6, 17], fall: [22, 62], sway: [8, 26], per: 15, max: 110, flip: 0 },
   papel: { art: () => ['#f9b4d2', '#ffdf85', '#a5dfcf', '#cbb8f0', '#a6d1f6', '#ffc09c'].map((c, i) => paper(c, i % 2)).concat([as(bonnet('#6f8fe0', '#4d6dcb'), 1.35, 0, .5), as(bonnet('#8aa2ea', '#6480d6'), 1.35, 0, .5), as(bonnet('#6f8fe0', '#5b78d4'), 1.2, 0, .5)]), size: [20, 34], fall: [28, 60], sway: [16, 46], per: 38, max: 42, flip: 1 }
-}[kind];
+};
+let K = MORE[kind];
 let art, birds = [], bits = [], W = 0, H = 0, raf = 0, last = 0, clock = 0, on = false;
 const make = y => ({ img: art[Math.floor(Math.random() * art.length)], x: Math.random() * W, y: y ?? R(-H, 0) * .2 - 30, s: R(...K.size), v: R(...K.fall), a: R(...K.sway), w: R(.5, 1.3), p: R(0, 7), r: R(0, 7), q: R(-.9, .9), f: R(.7, 1.8) });
 const fly = (i, at) => { const dir = i % 2 ? -1 : 1, s = R(.62, 1.05) * (innerWidth < 640 ? .72 : 1); return { c: FLOCK[i % FLOCK.length], dir, s, v: R(48, 86) * s, y: R(.12, .62), p: R(0, 7), b: R(6, 8.5), x: at === undefined ? (dir > 0 ? -R(70, 420) : W + R(70, 420)) : at * W }; };
@@ -79,6 +83,9 @@ function set(v) {
 }
 let saved = null; try { saved = localStorage.getItem('tutors.drift'); } catch {}
 toggle.hidden = false; toggle.onclick = () => { set(!on); try { localStorage.setItem('tutors.drift', on ? 'on' : 'off'); } catch {} };
+// one tab can have its own season: Kaiwa's Class tab turns the petals into maple leaves
+const dress = () => { const k = document.body.dataset.tab === 'class' ? 'maple' : kind; if (K === MORE[k]) return; K = MORE[k]; NAME = ALL[k]; art = null; bits = []; set(on); };
+if (kind === 'petals') { new MutationObserver(dress).observe(document.body, { attributes: true, attributeFilter: ['data-tab'] }); setTimeout(dress); }
 document.addEventListener('visibilitychange', run); addEventListener('resize', () => { if (on) size(); });
 // A visitor whose device asks for less motion starts with it off, and can still turn it on.
 set(saved ? saved === 'on' : !matchMedia('(prefers-reduced-motion:reduce)').matches);

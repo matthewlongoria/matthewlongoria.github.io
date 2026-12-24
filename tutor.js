@@ -134,7 +134,7 @@ async function speak(text, kana, style, alt) {
   const pick = who(), far = Boolean(alt) && !hasLang(alt.lang), shown = kana || text; text = voiced(spoken(text, kana));
   if (far) return deviceSpeak(text, alt.locale);
   if (cloud && locked && pick !== 'basic') { hush(); msg('passError', `${partner()} is locked. Enter the passcode, or tap “Use the free voice.”`); bar.scrollIntoView({ block: 'center' }); $('pass').focus({ preventScroll: true }); return false; }
-  if (cloud && !locked && pick !== 'basic') { const said = await cloudSpeak(text, alt?.person && !region() ? 'male' : side(), style, alt ? alt.lang : T.lang, shown); if (said !== null) return said; }
+  if (cloud && !locked && pick !== 'basic') { const said = await cloudSpeak(text, alt?.side || (alt?.person && !region() ? 'male' : side()), style, alt ? alt.lang : T.lang, shown); if (said !== null) return said; }
   return deviceSpeak(text, alt?.locale, null, shown);
 }
 function deviceSpeak(text, locale, voice, shown) {
