@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QGIS Lab: From Terrain to Runoff | Field &amp; Signal</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><meta name="apple-mobile-web-app-title" content="Field &amp; Signal">
+<meta name="description" content="QGIS Lab by Matthew Longoria, M. Eng., EIT: a drainage area worked out in QGIS from synthetic terrain, with creeks, land cover, runoff coefficient and time of concentration.">
+<link rel="canonical" href="https://fieldandsignal.tech/qgis-lab.html"><meta property="og:title" content="QGIS Lab: From Terrain to Runoff | Matthew Longoria, M. Eng., EIT"><meta property="og:description" content="A drainage area worked out in QGIS from synthetic terrain. Step through the creeks, watershed, land cover and flow path."><meta property="og:type" content="website"><meta property="og:url" content="https://fieldandsignal.tech/qgis-lab.html"><meta property="og:image" content="https://fieldandsignal.tech/qgis-lab-map.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#03111f">
+<link rel="stylesheet" href="calc.css"><style>
+.lab{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:28px}
+.plate{border:1px solid #4a7d99;border-radius:16px;overflow:hidden;background:#0c2f3f}.plate svg{display:block;width:100%;height:auto}
+.plate g{transition:opacity .35s}.plate g.off{opacity:0;pointer-events:none}
+.plate text{font:600 44px "Segoe UI",system-ui,sans-serif;fill:#fff;paint-order:stroke;stroke:#05202f;stroke-width:12px;stroke-linejoin:round}
+.steps-nav{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#steps button{width:100%;display:flex;gap:12px;align-items:center;justify-content:flex-start;text-align:left;padding:12px 16px;border:1px solid rgba(155,233,255,.32)!important;border-radius:14px!important;background:#0a2743!important;color:#dcedf8!important;font-weight:600;box-shadow:none!important;text-shadow:none!important}
+#steps button::before,#steps button::after{display:none!important}
+#steps button b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#174468;color:#9be9ff;font-size:14px}
+#steps button:hover{background:#0f3558!important}#steps button[aria-current=step]{background:#12598a!important;border-color:#9be9ff!important;color:#fff!important}#steps button[aria-current=step] b{background:#9be9ff;color:#06213b}
+.say{margin:16px 0 0;min-height:7.5em;color:#dcedf8}
+.toggles{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 0;padding:14px 16px!important}
+.toggles label{display:flex;gap:8px;align-items:center;margin:0;min-height:32px;font-size:15px;font-weight:500}.toggles input{width:18px;height:18px;margin:0;flex:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:26px 0 0}
+.stats div{padding:16px 18px;border:1px solid rgba(155,233,255,.3);border-radius:14px;background:#0a2743;color:#dcedf8}
+.stats dt{font-size:14px;color:#a9c9db}.stats dd{margin:2px 0 0;font-size:27px;font-weight:700;color:#fff;letter-spacing:-.02em}.stats small{display:block;font-size:13px;color:#a9c9db}
+.key{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:9px;vertical-align:-2px}
+.map-sheet{margin:34px 0 0}.map-sheet img{display:block;width:100%;height:auto;border-radius:14px}.map-sheet figcaption{margin-top:10px;font-size:14px;color:#a9c9db}
+@media(max-width:820px){.lab{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;gap:10px}.stats div{padding:12px 14px}.stats dd{font-size:23px}.say{min-height:0}.plate text{font-size:64px}}
+@media(prefers-reduced-motion:reduce){.plate g{transition:none}}
+</style><link rel="stylesheet" href="aero.css"></head>
+<body><a class="skip" href="#main">Skip to the lab</a><div class="wrap"><header class="site-header"><a class="brand" href="index.html">F/S · Field &amp; Signal<small>Matthew Longoria, M. Eng., EIT</small></a><nav aria-label="Navigation"><a href="tools.html">Tools</a><a href="Matthew_Longoria_Resume.pdf">Résumé</a><a href="mailto:matthewalongoria@gmail.com">Contact</a></nav></header><main id="main">
+<p class="eyebrow">QGIS Lab 01 · Synthetic data</p><h1>From terrain to runoff.</h1><p class="lead">How much land drains to one culvert, and how fast does the water get there? This lab answers that in QGIS, starting from nothing but ground elevations. Step through it.</p>
+<div class="lab"><div class="plate"><svg id="map" viewBox="0 0 3000 2400" role="img" aria-labelledby="map-t"><title id="map-t">Map of a made-up valley with contours, creeks, a drainage area boundary, land cover and the longest flow path to a culvert under a road</title><image href="qgis-lab-hillshade.jpg" width="3000" height="2400" preserveAspectRatio="none"/></svg></div>
+<div><ol class="steps-nav" id="steps"></ol><p class="say" id="say" aria-live="polite"></p><fieldset class="toggles" id="toggles"><legend>Show or hide layers</legend></fieldset></div></div>
+<dl class="stats"><div><dt>Drainage area</dt><dd>83.6 ac</dd><small>to the culvert</small></div><div><dt>Runoff coefficient</dt><dd>0.33</dd><small>area-weighted C</small></div><div><dt>Longest flow path</dt><dd>2,790 ft</dd><small>falling 38 ft</small></div><div><dt>Time of concentration</dt><dd>18.4 min</dd><small>Kirpich</small></div></dl>
+<figure class="map-sheet"><a href="qgis-lab-map.jpg"><img src="qgis-lab-map.jpg" width="1600" height="1000" loading="lazy" alt="Finished QGIS map sheet titled Drainage area to a culvert, with legend, scale bar and north arrow"></a><figcaption>The map sheet as exported from the QGIS print layout. Select it to see it full size.</figcaption></figure>
+<section class="method" aria-labelledby="m-title"><p class="eyebrow">Method</p><h2 id="m-title">How the numbers are worked out</h2><div class="grid">
+<div><h3>Drainage area</h3><p>Low spots in the 10 ft terrain grid are filled so every cell can drain. Each cell then sends its water to its steepest downhill neighbor, and everything upstream of the culvert becomes the drainage area.</p><p class="small">Checked against the GRASS watershed tools in QGIS, which gave 83.3 acres, a difference of 0.4%.</p></div>
+<div><h3>Runoff coefficient</h3><div class="scroll"><table><thead><tr><th scope="col">Land cover</th><th scope="col" class="num">C</th><th scope="col" class="num">Acres</th></tr></thead><tbody>
+<tr><th scope="row"><span class="key" style="background:#e0644f"></span>Neighborhood business</th><td class="num">0.60</td><td class="num">7.18</td></tr><tr><th scope="row"><span class="key" style="background:#f2c14e"></span>Single-family residential</th><td class="num">0.40</td><td class="num">42.19</td></tr><tr><th scope="row"><span class="key" style="background:#4fae5b"></span>Parks and greenbelt</th><td class="num">0.18</td><td class="num">27.63</td></tr><tr><th scope="row"><span class="key" style="background:#b7d77a"></span>Lawn, heavy soil, average slope</th><td class="num">0.20</td><td class="num">6.62</td></tr></tbody></table></div></div>
+<div><h3>Time of concentration</h3><p class="eq">tc = 0.0078 · L^0.77 · S^−0.385
+L = 2,790 ft, S = 0.0136 ft/ft</p><p class="small">Kirpich equation, with no adjustment for surface type. A design would normally compare this with a segment-by-segment travel time.</p></div>
+<div><h3>Peak flow</h3><p class="eq">Q = C · i · A = 27.5 · i</p><p class="small">Q in cfs for a rainfall intensity i in inches per hour, before any storm frequency factor. The <a href="rational-method.html">runoff calculator</a> works out the intensity from local rainfall coefficients.</p></div></div></section>
+<p class="disclaimer">Independent study built for this portfolio in QGIS 4.2.3 with Python. The terrain, creeks, road and land cover are made up. They are not a real place and not from any employer or client project. Not for design or construction.</p>
+<footer>© 2026 Field &amp; Signal · Matthew Longoria, M. Eng., EIT · <a href="drainage-gis-study.html">Drainage &amp; GIS study</a></footer></main></div>
+<script>
+(async()=>{'use strict';
+const $=id=>document.getElementById(id),svg=$('map');
+const TINT={'Neighborhood business':'#e0644f','Single-family residential':'#f2c14e','Parks and greenbelt':'#4fae5b','Lawn, heavy soil, average slope':'#b7d77a'};
+const LAYERS=[['cover','Land cover'],['contours','Contours'],['basin','Drainage area'],['creeks','Creeks'],['path','Longest flow path'],['road','Road and culvert']];
+const STEPS=[['Read the ground',['contours'],'The only input is a grid of ground elevations. Shading and 2 ft contours show two shallow valleys that meet and run south. Heavier lines are every 10 ft.'],
+['Trace the creeks',['contours','creeks'],'Water runs downhill from cell to cell. Wherever at least 6 acres drain through one spot, it is drawn as a creek. Thicker lines carry more land.'],
+['Find the drainage area',['creeks','basin','road'],'Pick the culvert under the road, then collect every cell that ends up there. That is 83.6 acres, bounded by the ridge.'],
+['Weigh the land cover',['cover','basin','road'],'Cutting the land cover to the drainage area gives the acres of each type. Weighting their runoff coefficients by area gives a C of 0.33.'],
+['Time the runoff',['contours','creeks','basin','path','road'],'The longest route to the culvert is 2,790 ft and falls 38 ft. The Kirpich equation turns that into about 18 minutes.']];
+let data;try{const r=await fetch('qgis-lab.json');if(!r.ok)throw 0;data=await r.json()}catch(e){$('say').textContent='The map layers did not load. Refresh the page to try again; the finished map is shown below.';return}
+const d=(p,z='')=>p.map(l=>'M'+l.map(q=>q.join(' ')).join('L')+z).join(''),g={
+ cover:data.cover.map(c=>`<path d="${d(c.p,'Z')}" fill="${TINT[c.n]}" fill-opacity=".55" stroke="#fff" stroke-width="3"><title>${c.n}, C = ${c.c.toFixed(2)}</title></path>`).join(''),
+ contours:data.contours.map(c=>`<path d="${d(c.p)}" stroke-width="${c.e%10?3:8}" stroke-opacity="${c.e%10?.45:.8}"/>`).join(''),
+ basin:`<path d="${d(data.basin,'Z')}" fill="#9be9ff" fill-opacity=".1" stroke="#fff" stroke-width="13" stroke-linejoin="round"/>`,
+ creeks:data.creeks.map(c=>`<path d="${d(c.p)}" stroke-width="${(8+Math.sqrt(c.a)*2).toFixed(1)}"/>`).join(''),
+ path:`<path d="${d(data.path)}" stroke="#ff8ad1" stroke-width="18" stroke-dasharray="46 24"/>`,
+ road:`<path d="M0 2050H3000" stroke="#d9e4ea" stroke-width="34"/><path d="M0 2050H3000" stroke="#33444f" stroke-width="24"/><circle cx="${data.culvert[0]}" cy="${data.culvert[1]}" r="30" fill="#fff" stroke="#05202f" stroke-width="13"/><text x="${data.culvert[0]+60}" y="${data.culvert[1]+100}">Culvert</text>`};
+const attr={contours:'fill="none" stroke="#ffe9c4"',creeks:'fill="none" stroke="#4fd6ff" stroke-linecap="round" stroke-linejoin="round"',path:'fill="none"'};
+svg.insertAdjacentHTML('beforeend',LAYERS.map(([k])=>`<g id="l-${k}" class="off" ${attr[k]||''}>${g[k]}</g>`).join(''));
+$('toggles').insertAdjacentHTML('beforeend',LAYERS.map(([k,n])=>`<label><input type="checkbox" value="${k}">${n}</label>`).join(''));
+$('steps').innerHTML=STEPS.map((s,i)=>`<li><button type="button" data-i="${i}"><b>${i+1}</b>${s[0]}</button></li>`).join('');
+const boxes=[...$('toggles').querySelectorAll('input')],set=(b,on)=>{b.checked=on;$('l-'+b.value).classList.toggle('off',!on)};
+function go(i){boxes.forEach(b=>set(b,STEPS[i][1].includes(b.value)));$('say').textContent=STEPS[i][2];$('steps').querySelectorAll('button').forEach((b,k)=>k===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))}
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('toggles').addEventListener('change',e=>set(e.target,e.target.checked));go(2);
+})();
+</script></body></html>
