@@ -340,7 +340,16 @@
     [data-motion=on] .hero-kaiwa .star{animation:star-turn 3.2s ease-in-out infinite}
     [data-motion=on] .hero-kaiwa .spark{animation:star-spark 1.6s ease-in-out infinite}
     [data-motion=on] .hero-kaiwa .spark:nth-of-type(3){animation-delay:.55s}[data-motion=on] .hero-kaiwa .spark:nth-of-type(4){animation-delay:1.05s}
-    @keyframes star-turn{0%,100%{transform:rotate(-12deg) scale(.92)}50%{transform:rotate(14deg) scale(1.12)}}
+    /* Two stacked banners share one width; the QGIS one is blue-green with a turning globe. */
+.hero-tabs{display:inline-grid;gap:12px;max-width:100%;margin-top:24px}
+.hero-tabs .hero-kaiwa{margin:0}.hero-tabs .hero-kaiwa a{display:flex;height:100%}
+.hero-lab a{border-color:#7fe0ff;background:linear-gradient(100deg,rgba(6,66,116,.9),rgba(8,82,66,.9));box-shadow:0 0 26px -6px rgba(110,220,255,.75)}
+.hero-lab a:hover{border-color:#d8f8ff;box-shadow:0 0 34px -2px rgba(110,220,255,.95)}
+.hero-lab .copy{color:#d9f3fb}
+.hero-lab svg .land{transform-box:view-box;transform-origin:0 0}
+[data-motion=on] .hero-lab .land{animation:globe-turn 14s linear infinite}
+@keyframes globe-turn{to{transform:translateX(-46px)}}
+@keyframes star-turn{0%,100%{transform:rotate(-12deg) scale(.92)}50%{transform:rotate(14deg) scale(1.12)}}
     @keyframes star-spark{0%,100%{transform:scale(.25);opacity:.2}50%{transform:scale(1.15);opacity:1}}
     .langs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin:0 0 34px;scroll-margin-top:90px}
     .langs-head{grid-column:1/-1}.langs-head h3{margin:0 0 6px;font-size:26px}.langs-head p{margin:0;max-width:72ch}
@@ -414,7 +423,8 @@
           <a class="btn btn-primary" href="Matthew_Longoria_Resume.pdf">View my résumé <span class="arrow" aria-hidden="true">↗</span></a>
           <a class="btn btn-ghost" href="#contact">Get in touch</a>
         </div>
-        <p class="hero-kaiwa"><a href="#languages"><svg viewBox="0 0 46 46" aria-hidden="true" focusable="false"><path class="star" fill="#ffd257" stroke="#fff3c4" stroke-width="1.5" stroke-linejoin="round" d="M22 7l4.9 10.2 11.2 1.5-8.2 7.8 2 11.1L22 32.2l-9.9 5.4 2-11.1-8.2-7.8 11.2-1.5z"/><path class="spark" fill="#fff" d="M39 3l1.5 4L44.500 8.500 40.500 10 39 14l-1.500-4L33.500 8.500 37.500 7z"/><path class="spark" fill="#ffe9a3" d="M6 5l1.100 2.900L10 9l-2.900 1.100L6 13l-1.100-2.900L2 9l2.900-1.100z"/><path class="spark" fill="#fff" d="M41 32l1.200 3.300 3.300 1.200-3.300 1.200L41 41l-1.200-3.300-3.300-1.200 3.300-1.200z"/></svg><span class="copy"><strong><span class="new">NEW</span> Learn Japanese and Latin</strong>And the Romance languages of the Americas: Spanish, French and Portuguese</span></a></p>
+        <div class="hero-tabs"><p class="hero-kaiwa"><a href="#languages"><svg viewBox="0 0 46 46" aria-hidden="true" focusable="false"><path class="star" fill="#ffd257" stroke="#fff3c4" stroke-width="1.5" stroke-linejoin="round" d="M22 7l4.9 10.2 11.2 1.5-8.2 7.8 2 11.1L22 32.2l-9.9 5.4 2-11.1-8.2-7.8 11.2-1.5z"/><path class="spark" fill="#fff" d="M39 3l1.5 4L44.500 8.500 40.500 10 39 14l-1.500-4L33.500 8.500 37.500 7z"/><path class="spark" fill="#ffe9a3" d="M6 5l1.100 2.900L10 9l-2.900 1.100L6 13l-1.100-2.900L2 9l2.900-1.100z"/><path class="spark" fill="#fff" d="M41 32l1.200 3.300 3.300 1.200-3.300 1.200L41 41l-1.200-3.300-3.300-1.200 3.300-1.200z"/></svg><span class="copy"><strong><span class="new">NEW</span> Learn Japanese and Latin</strong>And the Romance languages of the Americas: Spanish, French and Portuguese</span></a></p>
+<p class="hero-kaiwa hero-lab"><a href="qgis-lab.html"><svg viewBox="0 0 46 46" aria-hidden="true" focusable="false"><defs><radialGradient id="lab-sea" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#a8efff"/><stop offset=".45" stop-color="#2f9fe6"/><stop offset="1" stop-color="#083a78"/></radialGradient><clipPath id="lab-clip"><circle cx="21" cy="26" r="17"/></clipPath></defs><circle cx="21" cy="26" r="17" fill="url(#lab-sea)"/><g clip-path="url(#lab-clip)"><g class="land" fill="#7be08a"><g><path d="M7 17q5-6 10-4 3 3-1 6l-3 5q-5 0-6-7z"/><path d="M15 27q6-1 7 4l-4 8q-4-5-3-12z"/><path d="M29 14q8-4 14 1l1 6-6 3-3 6q-5-2-4-8-4-3-2-8z"/><path d="M41 31l6 1-2 5-5-2z"/></g><g transform="translate(46 0)"><path d="M7 17q5-6 10-4 3 3-1 6l-3 5q-5 0-6-7z"/><path d="M15 27q6-1 7 4l-4 8q-4-5-3-12z"/><path d="M29 14q8-4 14 1l1 6-6 3-3 6q-5-2-4-8-4-3-2-8z"/><path d="M41 31l6 1-2 5-5-2z"/></g></g><g fill="none" stroke="#e6fbff" stroke-opacity=".5"><path d="M4 26h34M7 17.500h28M7 34.500h28"/><ellipse cx="21" cy="26" rx="8" ry="17"/></g></g><circle cx="21" cy="26" r="17" fill="none" stroke="#d8f8ff" stroke-width="1.500"/><path class="star" fill="#ffd257" stroke="#fff3c4" stroke-width="1.200" stroke-linejoin="round" d="M36 1l2.900 6 6.600.900-4.800 4.600 1.200 6.500L36 15.900 30.100 19l1.200-6.500-4.800-4.600 6.600-.900z"/><path class="spark" fill="#fff" d="M5 3l1.300 3.500L9.800 7.800 6.300 9.100 5 12.600 3.700 9.100.200 7.800l3.500-1.300z"/><path class="spark" fill="#ffe9a3" d="M42 34l1.100 2.900L46 38l-2.900 1.100L42 42l-1.100-2.900L38 38l2.900-1.100z"/></svg><span class="copy"><strong><span class="new">NEW</span> Explore my QGIS Lab</strong>Follow the water from terrain to runoff on an interactive map</span></a></p></div>
         <ul class="avail" aria-label="Availability">
           <li>Open to remote roles across the US</li>
           <li>Available to start now</li>
