@@ -188,16 +188,91 @@ const L = [
   P('In a question it shows you’ve noticed something. {出かけますか？} asks if you’re going out. {出かけるんですか？} says “Oh, are you going out?” because you have your coat on.'),
   P('It’s also a soft way to start a request: {日本語を勉強しているんですが…} “I’m studying Japanese, and…”'),
   trap('Use the plain form before it, and {な} after nouns and な-adjectives: {学生なんです}, {静かなんです}. Overusing it can sound like you’re always justifying yourself.')],
-  q: ['A friend walks in soaking wet. You ask…', ['どうしましたか？', 'どうしたんですか？'], 1, 'You can see something happened and want the story.'], s: 'The learner arrives late and wet. Ask what happened, so they explain with んです.' }
+  q: ['A friend walks in soaking wet. You ask…', ['どうしましたか？', 'どうしたんですか？'], 1, 'You can see something happened and want the story.'], s: 'The learner arrives late and wet. Ask what happened, so they explain with んです.' },
+{ id: 'nominal', t: 'Turning a verb into a thing', jp: 'の と こと', d: () => [
+  P('Tags like {が} and {を} only attach to nouns. So when you want to say that you like **swimming** or that you forgot **to call**, the verb has to become a noun first. Japanese does it by putting a small word after the plain form: {の} or {こと}.'),
+  sentence(['泳ぐのが|およぐ の が|swimming|sub', '好きです。|すき です。|is liked|verb'], 'I like swimming.'), sentence(['電話するのを|でんわ する の を|calling|obj', '忘れました。|わすれました。|forgot|verb'], 'I forgot to call.'),
+  table(['', 'Feels like', 'Use it for'], [['{の}', 'something you see, hear or do', 'likes, watching, waiting, forgetting'], ['{こと}', 'an idea, a fact, a rule', 'fixed phrases, and right before {です}']]),
+  P('Most of the time either works. A few fixed phrases only take {こと}: {食べたことがあります} (I’ve eaten it before), {泳ぐことができます} (I can swim), and {趣味は写真を撮ることです} (my hobby is taking photos).'),
+  trap('With {見る} and {聞く}, watching or hearing it happen, use {の}: {父が歌うのを聞きました}, “I heard my father sing.”')],
+  q: ['“My hobby is reading books.” 趣味は本を読む___です。', ['の', 'こと'], 1, 'Right before です, it has to be こと.'], s: 'Talk about hobbies, what the learner likes and dislikes doing, and things they forgot to do.' },
+{ id: 'when', t: 'Before, after, while', jp: '時', d: () => [
+  P('The same tool every time: a plain verb goes in front of a time word, just as a description goes in front of a noun. What changes is **which** plain form.'),
+  table(['', 'Verb before it', 'Example'], [['before', 'always dictionary form', '{寝る前に} before going to bed'], ['after', 'always past', '{食べた後で} after eating'], ['when', 'depends, see below', '{行く時} when going'], ['while', '{ます}-form stem', '{歩きながら} while walking'], ['during', 'noun plus {の}', '{旅行の間} during the trip']]),
+  why('“Before” is always dictionary form because at that moment the action hasn’t happened yet. “After” is always past because it has. Japanese marks whether something is **finished at that point**, not where it sits on the calendar.'),
+  P('That’s the secret to {時}. {日本に行く時} means you hadn’t gotten there yet. {日本に行った時} means you were already there. Both can be about last year.'),
+  sentence(['日本に行く時、|にほん に いく とき、|when going to Japan|time', 'かばんを|かばん を|a bag|obj', '買いました。|かいました。|bought|verb'], 'I bought a bag on my way to Japan. (At home, or at the airport.)'), sentence(['日本に行った時、|にほん に いった とき、|when went to Japan|time', 'かばんを|かばん を|a bag|obj', '買いました。|かいました。|bought|verb'], 'I bought a bag when I was in Japan.')],
+  q: ['“I brushed my teeth before I went to bed.” ___前に、歯を磨きました。', ['寝た', '寝る'], 1, 'Before is always the dictionary form, even in a story about yesterday.'], s: 'Describe yesterday from morning to night, with before, after and while.' },
+{ id: 'become', t: 'Becoming and deciding', jp: 'なる・する', d: () => [
+  P('{なる} is “become,” and {する} is “make it so.” One happens. The other is someone’s doing. What comes before them follows one rule per word type.'),
+  table(['Before it', 'Change', 'It becomes', 'Make it'], [['い-adjective', '{い} to {く}', '{寒くなる} get cold', '{安くする} make it cheaper'], ['な-adjective', 'add {に}', '{静かになる} go quiet', '{静かにする} be quiet'], ['noun', 'add {に}', '{先生になる} become a teacher', '{コーヒーにする} decide on coffee'], ['verb', 'add {ように}', '{話せるようになる} get to where you can speak', '{毎日歩くようにする} make a point of walking daily']]),
+  sentence(['日本語が|にほんご が|Japanese|sub', '話せるように|はなせる よう に|so that can speak|e1', 'なりました。|なりました。|became|verb'], 'I’ve gotten to where I can speak Japanese.'), sentence(['私は|わたし は|me|top', 'ラーメンに|ラーメン に|to ramen|e1', 'します。|します。|make it|verb'], 'I’ll have the ramen.'),
+  P('Staff often say {お会計は千円になります}, “your total comes to 1,000 yen.” Nobody chose the number, it simply became that. It’s the same modest instinct as saying “it broke.”')],
+  q: ['“It got dark.” 暗い → …', ['暗いになりました', '暗くなりました'], 1, 'い-adjectives turn い into く.'], s: 'Order for two people at a restaurant with にします, then talk about how the weather and the town have changed.' },
+{ id: 'must', t: 'Must, needn’t, may, mustn’t', jp: '義務', d: () => [
+  P('Japanese has no word that means “must.” It says **“if I don’t, it won’t do.”** Once you see the pieces, the long endings stop being scary.'),
+  sentence(['薬を|くすり を|medicine|obj', '飲まなければ|のまなければ|if not drink|verb', 'なりません。|なりません。|it won’t do|e1'], 'I have to take my medicine.', 'If I don’t drink medicine, it won’t become.'),
+  table(['', 'Built from', 'Example'], [['must', 'not + if + won’t do', '{行かなければなりません}'], ['don’t have to', 'not + even if + fine', '{行かなくてもいいです}'], ['may', 'て + even if + fine', '{行ってもいいです}'], ['must not', 'て + as for + won’t do', '{行ってはいけません}']]),
+  P('In conversation the whole ending gets cut off, because everyone knows what’s coming: {もう行かなきゃ} or {もう行かないと}, “I’ve got to go.”'),
+  trap('{〜てはいけません} is for rules and for children. To another adult, say why it’s a problem instead: {ここはちょっと…}, “here is a little…”')],
+  q: ['“You don’t have to pay.” 払わなくて…', ['もいいです', 'はいけません'], 0, 'Not paying, even so, is fine.'], s: 'Ask about the rules at a hot spring: what the learner must do, may do and must not do.' },
+{ id: 'seems', t: 'Four ways to say “seems”', jp: 'そう・よう・らしい', d: () => [
+  P('English says “seems” and leaves it there. Japanese tells the listener **what you’re basing it on**.'),
+  table(['Ending', 'Based on', 'Example'], [['{〜そう} on the stem', 'one look', '{おいしそう！} that looks good'], ['{〜みたい} / {〜よう}', 'adding up the evidence', '{誰もいないみたい} looks like nobody’s here'], ['{〜らしい}', 'what you’ve heard or read', '{有名らしい} it’s famous, apparently'], ['{〜そう} on the plain form', 'someone told you', '{明日は雨だそう} they say rain tomorrow']]),
+  sentence(['雨が|あめ が|rain|sub', '降りそうです。|ふり そう です。|looks about to fall|verb'], 'It looks like it’s going to rain. (Look at that cloud.)'), sentence(['雨が|あめ が|rain|sub', '降るそうです。|ふる そう です。|falls, I hear|verb'], 'I hear it’s going to rain. (The news said so.)'),
+  P('Two words go irregular before the “one look” {そう}: {いい} becomes {よさそう}, and {ない} becomes {なさそう}.'),
+  trap('You can’t use “one look” {そう} for what you can plainly see. {きれいそう} sounds like you haven’t seen it. If it’s in front of you, say {きれいですね}.')],
+  q: ['You’re looking at a cake in a window. You say…', ['おいしいそう！', 'おいしそう！'], 1, 'One look uses the stem, so い drops off. おいしいそう is “I hear it’s good.”'], s: 'Walk down a food street guessing about each place from how it looks and what people say.' },
+{ id: 'helpers', t: 'Small verbs that ride on て', jp: '補助動詞', d: () => [
+  P('After a て-form, some ordinary verbs lose most of their meaning and add a shade to the first verb. Learn these six and you’ll suddenly understand a lot of real speech.'),
+  table(['Helper', 'By itself', 'After て', 'Example'], [['{いる}', 'be', 'in progress, or in that state', '{開いている} it’s open'], ['{ある}', 'exist', 'someone left it that way', '{書いてある} it’s written there'], ['{おく}', 'put down', 'in advance', '{予約しておく} book ahead'], ['{みる}', 'see', 'try it and see', '{食べてみる} try eating it'], ['{しまう}', 'put away', 'all done, or oh no', '{忘れてしまった} I went and forgot'], ['{くる}', 'come', 'go do and come back', '{買ってくる} I’ll go buy it']]),
+  sentence(['着て|きて|wear|verb', 'みても|みて も|even if try|e1', 'いいですか？|いい です か？|is it OK?|e2'], 'Can I try this on?'), sentence(['切符を|きっぷ を|ticket|obj', 'なくして|なくして|lose|verb', 'しまいました。|しまいました。|oh no|e1'], 'I’ve lost my ticket.'),
+  P('In fast speech they shrink: {ている} to {てる}, {ておく} to {とく}, {てしまう} to {ちゃう}. So {食べちゃった} is “I ate it all,” or “oops, I ate it.”')],
+  q: ['“I’ll make a reservation ahead of time.” 予約して…', ['みます', 'おきます', 'しまいます'], 1, 'おく is doing something now so it’s ready later.'], s: 'Get ready for a dinner party: say what’s been done in advance, what to try, and what went wrong.' },
+{ id: 'scripts', t: 'Why there are three scripts', jp: '文字', d: () => [
+  P('It looks like overkill. But each script has its own job, and together they do what spaces and capital letters do in English: show you where words start and what kind they are.'),
+  table(['Script', 'Its job', 'In this sentence'], [['{漢字} kanji', 'the meaning: nouns, and the front of verbs', '{私}, {東京}, {行}'], ['{ひらがな}', 'the grammar: tags and endings', '{は}, {で}, {きます}'], ['{カタカナ}', 'words from abroad, sounds, emphasis', '{ホテル}']]),
+  sentence(['私は|わたし は|me|top', '東京の|とうきょう の|Tokyo’s|x', 'ホテルに|ホテル に|to a hotel|place', '行きます。|いきます。|go|verb'], 'I’m going to a hotel in Tokyo.'),
+  P('**A reading trick:** look for the changes from kanji to hiragana. A new kanji after hiragana almost always starts a new word. You can find the pieces of a sentence before you can read any of them.'),
+  why('Writing came to Japan from China, for a language built completely differently. Chinese verbs don’t change their endings and Japanese ones do, so people needed something to write the endings with. They used certain characters just for their sound, and those wore down into kana. {安} became {あ}, and a piece of {伊} became {イ}.')],
+  q: ['In 食べました, which part is the meaning and which is the grammar?', ['食 is the meaning, べました the grammar', '食べ is a loanword, ました the meaning'], 0, 'The kanji holds “eat,” and the hiragana after it changes with the grammar.'], s: 'Look at signs and menus together. Ask the learner what each part of the writing might mean.' },
+{ id: 'onkun', t: 'Why one kanji has two readings', jp: '音読み・訓読み', d: () => [
+  P('Most kanji came with a Chinese sound, and Japanese already had its own word for the same thing. They kept **both**. The borrowed sound is called {音読み} on’yomi, and the native word is {訓読み} kun’yomi.'),
+  table(['Kanji', 'Alone (native)', 'In a compound (borrowed)'], [['{水} water', '{みず} mizu', '{水曜日} suiyoubi, Wednesday'], ['{山} mountain', '{やま} yama', '{富士山} Fujisan'], ['{人} person', '{ひと} hito', '{日本人} nihonjin, a Japanese person'], ['{車} car', '{くるま} kuruma', '{電車} densha, train'], ['{食} eat', '{食べる} taberu', '{食堂} shokudou, dining hall']]),
+  P('**The rule of thumb, good most of the time:**'),
+  table(['What you see', 'Read it with'], [['one kanji by itself', 'the native reading'], ['kanji with hiragana attached', 'the native reading'], ['two or more kanji together', 'the borrowed readings']]),
+  P('English does the same thing without noticing. We say **water** alone, but **aqua**rium and **hydr**ant in compounds. Nobody finds it strange that all three mean water.'),
+  trap('Names break the rule all the time, and so do some everyday words: {手紙} is tegami (letter), native plus native. When it’s a name, Japanese people ask too.')],
+  q: ['山 is yama alone. In 火山 (volcano), it’s probably…', ['yama', 'zan or san, the borrowed one'], 1, 'Two kanji together, so the borrowed reading: kazan.'], s: 'Show the learner simple kanji words, and let them guess the meaning from the parts.' },
+{ id: 'compounds', t: 'Kanji words are built from parts', jp: '熟語', d: () => [
+  P('Once you know a few hundred characters, new words start explaining themselves. Most are two characters, and there are only a handful of ways they fit together.'),
+  table(['How they join', 'Example', 'Pieces'], [['one describes the other', '{新年} shinnen, New Year', 'new + year'], ['action, then its object', '{読書} dokusho, reading', 'read + books'], ['two alike', '{森林} shinrin, forest', 'woods + woods'], ['opposites', '{売買} baibai, buying and selling', 'sell + buy'], ['a “not” in front', '{不便} fuben, inconvenient', 'not + convenient']]),
+  P('Certain endings turn up everywhere on signs. Learn the ending and you’ll know what kind of place it is:'),
+  table(['Ending', 'Means', 'Examples'], [['{駅} eki', 'station', '{東京駅} Tokyo Station'], ['{口} guchi', 'way in or out', '{入口} entrance, {出口} exit'], ['{屋} ya', 'shop', '{本屋} bookshop, {薬屋} drugstore'], ['{店} ten', 'store', '{喫茶店} coffee shop'], ['{室} shitsu', 'room', '{教室} classroom'], ['{行} iki, yuki', 'bound for', '{京都行} for Kyoto'], ['{線} sen', 'line', '{山手線} Yamanote Line'], ['{中} chuu', 'in the middle of', '{営業中} open for business']]),
+  why('{読書} puts “read” before “books,” which is backwards for Japanese. It’s Chinese word order, kept inside the word like a fossil. English has the same kind of fossil in “attorney general.”')],
+  q: ['You see 準備中 on a shop door. 準備 is “preparation.” So the shop is…', ['getting ready, not open yet', 'open'], 0, '中 is “in the middle of,” so it’s in the middle of preparing.'], s: 'Read signs in a station and on shop doors, and guess what each one says.' },
+{ id: 'loan', t: 'Decoding katakana English', jp: '外来語', d: () => [
+  P('There are thousands of English words hiding in katakana. They’re changed by rules, so you can change them back.'),
+  table(['Rule', 'English', 'Japanese'], [['every consonant gets a vowel, mostly **u**', 'mask', '{マスク} masuku'], ['after **t** and **d**, it’s **o**', 'hot', '{ホット} hotto'], ['**l** and **r** are the same', 'hotel', '{ホテル} hoteru'], ['**th** becomes **s** or **z**', 'thank you', '{サンキュー} sankyuu'], ['**v** becomes **b**', 'video', '{ビデオ} bideo'], ['**-er**, **-or**, **-ar** become a long **a**', 'computer', '{コンピューター} konpyuutaa'], ['**si** becomes **shi**, **ti** often **chi**', 'ticket', '{チケット} chiketto'], ['long words get cut', 'convenience store', '{コンビニ} konbini']]),
+  P('**How to decode one:** say it out loud, fast, and drop the extra u’s and o’s. {アイスクリーム} aisukuriimu. {クレジットカード} kurejitto kaado.'),
+  trap('Some don’t mean what they sound like. {マンション} is an apartment, {バイキング} is a buffet (Viking!), {サービス} often means it’s free, and {スマート} is slim. And a few aren’t from English: {パン} is Portuguese, {アルバイト} (part-time job) is German.')],
+  q: ['ハンバーガー is…', ['hamburger', 'handbag'], 0, 'han-baa-gaa: the -ur and -er sounds become a long a.'], s: 'Order at a fast food place and a café where almost everything on the menu is in katakana.' },
+{ id: 'sounds', t: 'Words that sound like what they mean', jp: 'オノマトペ', d: () => [
+  P('English has “splash” and “buzz.” Japanese has thousands of these, and they’re not childish. Doctors ask with them, menus sell with them, and they cover things that make no sound at all, like being nervous.'),
+  table(['Word', 'What it’s like', 'Where you’ll hear it'], [['{ぺこぺこ} pekopeko', 'an empty stomach', '{お腹がぺこぺこ} I’m starving'], ['{ずきずき} zukizuki', 'throbbing pain', 'at the doctor'], ['{ちくちく} chikuchiku', 'prickling pain', 'at the doctor'], ['{さくさく} sakusaku', 'light and crisp', 'tempura, cookies'], ['{もちもち} mochimochi', 'chewy and springy', 'bread, noodles'], ['{ふわふわ} fuwafuwa', 'fluffy', 'pancakes, cats'], ['{ぴかぴか} pikapika', 'shiny clean', 'a new car'], ['{どきどき} dokidoki', 'heart pounding', 'before a speech']]),
+  P('**There’s a pattern in the sounds.** Clear consonants are light, small or sharp. Their voiced partners, the ones with two dots, are heavy, big or rough:'),
+  table(['Light', 'Heavy'], [['{きらきら} twinkling', '{ぎらぎら} glaring'], ['{ころころ} a marble rolling', '{ごろごろ} a boulder rolling, or thunder'], ['{さらさら} silky', '{ざらざら} gritty'], ['{とんとん} a light knock', '{どんどん} pounding']]),
+  P('Grammar-wise they’re easy. Add {する} to make a verb, {どきどきする}, or put one straight in front of a verb: {ゆっくり歩く}. The cat on the Speak tab shows its feelings this way too.')],
+  q: ['A small dog barks きゃんきゃん. A big dog barks…', ['わんわん', 'つるつる'], 0, 'わんわん is the usual bark, and voiced sounds feel bigger. つるつる is smooth and slippery.'], s: 'A doctor asks where it hurts and what kind of pain it is. The learner answers with sound words.' }
 ];
-const PARTS = [['Start here', 'The rhythm, then the five ideas everything else rests on.', 'beat order particles topic drop verbs'], ['Build bigger sentences', 'Describe, link and point.', 'adj describe count te koso join if quote'], ['Sound like people really do', 'Politeness, favors, blame and tone.', 'polite end give pair voice noda']];
+const PARTS = [['Start here', 'The rhythm, then the five ideas everything else rests on.', 'beat order particles topic drop verbs'], ['Build bigger sentences', 'Describe, link and point.', 'adj describe count te koso join if quote nominal when become'], ['Sound like people really do', 'Politeness, favors, blame and tone.', 'polite end give pair voice noda must seems helpers'], ['Understand the words', 'How the writing works, and how to guess a word you’ve never seen.', 'scripts onkun compounds loan sounds']];
 L.sort((a, b) => { const o = PARTS.flatMap(p => p[2].split(' ')); return o.indexOf(a.id) - o.indexOf(b.id); });
 
 let done = []; try { done = JSON.parse(localStorage.getItem('kaiwa.grammar')) || []; } catch {}
 const card = el('div', 'card'), prog = el('p', 'small');
 const count = () => { const n = L.filter(l => done.includes(l.id)).length; prog.textContent = n ? `${n} of ${L.length} checks passed.` : `${L.length} short lessons, best in order. Each ends with a one-question check.`; };
 card.append(el('h2', '', 'How Japanese grammar works'), P('Most of what makes Japanese feel hard is that English habits don’t transfer. Three ideas explain a lot of it: **English shows each word’s job by its position. Japanese shows it with a tag. And the main word waits until the end.** Tap any Japanese sentence to hear it.'), prog); count();
-const key = el('p', 'rkey'); [['top', 'topic'], ['sub', 'subject'], ['obj', 'object'], ['time', 'time, place'], ['verb', 'verb']].forEach(([c, t]) => { const s = el('span', 'blk b-' + c, t); key.append(s); }); card.append(key); box.append(card);
+const key = el('p', 'rkey'); [['top', 'topic'], ['sub', 'subject'], ['obj', 'object'], ['time', 'time, place'], ['verb', 'verb']].forEach(([c, t]) => { const s = el('span', 'blk b-' + c, t); key.append(s); }); const cls = btn('Prefer rules in order? Go to Class', () => show('class')); card.append(key, P('This tab explains the **ideas**. The Class tab teaches the same language as numbered rules, with practice after each one.'), cls); box.append(card);
 const all = [];
 L.forEach((l, i) => {
   const part = PARTS.find(p => p[2].split(' ')[0] === l.id); if (part) { const h = el('div', 'part'); h.append(el('h2', '', part[0]), el('p', '', part[1])); box.append(h); }
