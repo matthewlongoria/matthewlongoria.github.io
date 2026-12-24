@@ -79,26 +79,26 @@ function loadVoices() {
   voices = synth ? synth.getVoices().filter(v => v.lang.toLowerCase().startsWith(HOME.slice(0, 2))).sort((a, b) => rank(b) - rank(a)) : [];
   const open = cloud && !locked, want = String(store.get('voice', '')).replace('cloud:', ''), opt = (v, t) => { const o = el('option', '', t); o.value = v; return o; };
   const natural = [['female', 'woman'], ['male', 'man']].map(([v, t]) => opt(v, `${T.people[v]} (${t})${locked ? ', needs passcode' : ''}`));
-  if (cloud && T.also?.people && hasLang(T.also.lang)) { const g = el('optgroup'); g.label = T.also.name; g.append(...[['female', 'woman'], ['male', 'man']].map(([v, t]) => opt('far-' + v, `${T.also.people[v]} (${t}, ${T.also.name})${locked ? ', needs passcode' : ''}`))); natural.push(g); }
-  $('voice').replaceChildren(...(cloud ? natural : []), opt('basic', `${T.people.basic} (basic voice)` + (voices.length ? '' : ', none on this device')));
+  if (cloud && T.also?.people && hasLang(T.also.lang)) { const g = el('optgroup'); g.label = T.also.name; g.append(...[['female', 'woman'], ['male', 'man']].map(([v, t]) => opt('far-' + v, `${T.also.people[v]} (${t})${locked ? ', needs passcode' : ''}`))); natural.push(g); }
+  $('voice').replaceChildren(...(cloud ? natural : []), opt('basic', `${T.people.basic} (basic)` + (voices.length ? '' : ', none on this device')));
   $('voice').value = cloud && [...$('voice').options].some(o => o.value === want) ? want : want || !open ? 'basic' : 'female';
   drawVoice(); drawPick();
 }
 function drawVoice() {
-  const basic = who() === 'basic'; $('voiceHelp').hidden = !basic; $('passWrap').hidden = basic || !locked;
+  const basic = who() === 'basic'; $('passWrap').hidden = basic || !locked;
   $('tryVoice').disabled = basic ? !voices.length : locked;
   drawBar();
   document.querySelectorAll('[data-partner]').forEach(x => { x.textContent = partner(); }); if ($('memNote').textContent) drawMem();
 }
-// One line under the tabs always says whose voice you hear, and whether the natural ones are locked on this device.
-const bar = el('div', 'voicebar'), passHome = $('passWrap').parentNode; let barNote = ''; document.querySelector('.tabs').after(bar);
+// The bar above the tabs picks the voice for the whole app, and always says whose voice you hear, and whether the natural ones are locked on this device.
+const bar = $('voicebar'); let barNote = '';
 { const see = btn('Show', () => { const hide = $('pass').type === 'text'; $('pass').type = hide ? 'password' : 'text'; see.textContent = hide ? 'Show' : 'Hide'; }); see.id = 'seePass'; $('unlock').before(see); }
 const barText = el('p'), barBtn = btn('', () => {});
 /* ---------- the voices this phone or computer shares with websites ---------- */
 const UA = navigator.userAgent, DEVICE = /iPhone/.test(UA) ? 'iPhone' : /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(UA) ? 'Android' : /Macintosh/.test(UA) ? 'Mac' : /Windows/.test(UA) ? 'PC' : 'Device', APPLE = /iPhone|iPad/.test(DEVICE);
 const PLACE = { 'es-MX': 'Mexico', 'es-US': 'United States', 'es-ES': 'Spain', 'es-419': 'Latin America', 'es-AR': 'Argentina', 'es-CO': 'Colombia', 'es-CL': 'Chile', 'fr-FR': 'France', 'fr-CA': 'Québec', 'fr-BE': 'Belgium', 'fr-CH': 'Switzerland', 'pt-BR': 'Brazil', 'pt-PT': 'Portugal', 'ja-JP': 'Japan', 'it-IT': 'Italy', 'it-CH': 'Switzerland' };
 const pickBtn = btn(`${DEVICE} voices`, () => { pickBox.hidden = !pickBox.hidden; pickBtn.setAttribute('aria-expanded', !pickBox.hidden); drawPick(); }), pickBox = el('div', 'vpick'); pickBox.id = 'voicePick'; pickBox.hidden = true;
-pickBtn.setAttribute('aria-expanded', 'false'); pickBtn.setAttribute('aria-controls', 'voicePick'); bar.append(barText, pickBtn, barBtn, pickBox);
+pickBtn.setAttribute('aria-expanded', 'false'); pickBtn.setAttribute('aria-controls', 'voicePick'); $('passWrap').before(barText, pickBtn, barBtn); bar.append(pickBox);
 function drawPick() {
   pickBtn.hidden = !synth; if (pickBox.hidden) return; const groups = new Map(), at = v => v.lang.replace('_', '-');
   voices.forEach(v => { const k = at(v); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(v); });
@@ -112,13 +112,13 @@ function drawPick() {
   pickBox.replaceChildren(el('p', '', voices.length ? (T.reader ? `No phone or computer comes with a ${T.language} voice, so these ${T.reader} ones read it. ` : '') + 'Free, and no passcode. Tap one to hear it and use it.' : `No ${READER} voice was found on this device.`), ...[...groups].sort((a, b) => first(a[0]) - first(b[0])).map(row), help);
 }
 function drawBar() {
-  const basic = who() === 'basic', shut = !basic && locked; barText.replaceChildren('Voice: ', el('b', '', partner()), basic ? `, the free basic voice${voices.length ? ` (${nick(chosen())})` : ''}.` : shut ? ', locked. Enter the passcode to hear this voice.' : `, natural voice${region() ? ' from ' + T.also.name : ''}, unlocked on this device.${region()?.note ? ' ' + T.also.note : ''}`, barNote ? ' ' + barNote : ''); bar.classList.toggle('shut', shut);
-  barBtn.hidden = !cloud; barBtn.textContent = basic ? (locked ? 'Unlock natural voices' : `Switch to ${T.people.female}`) : shut ? 'Use the free voice' : 'Lock';
+  const basic = who() === 'basic', shut = !basic && locked; barText.replaceChildren(basic ? `The free basic voice${voices.length ? ` (${nick(chosen())})` : ''}.` : shut ? 'Locked. Enter the passcode to hear this voice.' : `Natural voice${region() && !region().note ? ' from ' + T.also.name : ''}.${region()?.note ? ' ' + T.also.note : ''}`, barNote ? ' ' + barNote : ''); bar.classList.toggle('shut', shut);
+  barBtn.hidden = !cloud || (basic && !locked); barBtn.textContent = basic ? 'Unlock natural voices' : shut ? 'Use the free voice' : 'Lock';
   barBtn.onclick = () => { hush(); barNote = '';
-    if (basic) { pickVoice('female'); if (locked) { bar.append($('passWrap')); $('pass').focus(); } }
-    else { if (!shut) { passcode(''); locked = true; clips.forEach(u => URL.revokeObjectURL(u)); clips.clear(); } store.set('voice', 'basic'); passHome.append($('passWrap')); loadVoices(); } };
+    if (basic) { pickVoice('female'); if (locked) { $('pass').focus(); } }
+    else { if (!shut) { passcode(''); locked = true; clips.forEach(u => URL.revokeObjectURL(u)); clips.clear(); } store.set('voice', 'basic'); loadVoices(); } };
 }
-function pickVoice(v) { $('voice').value = v; store.set('voice', v); msg('passError', ''); drawVoice(); }
+function pickVoice(v) { $('voice').value = v; store.set('voice', v); msg('passError', ''); drawVoice(); dispatchEvent(new Event('voice')); }
 loadVoices();
 if (synth) { synth.addEventListener?.('voiceschanged', loadVoices); addEventListener('pageshow', loadVoices); }
 function hush() { utter = null; turnId++; synth?.cancel(); player.onended = player.onerror = player.onplaying = player.onpause = null; settle?.(false); settle = null; player.pause(); }
@@ -133,7 +133,7 @@ async function speak(text, kana, style, alt) {
   if (alt === undefined) alt = region();
   const pick = who(), far = Boolean(alt) && !hasLang(alt.lang), shown = kana || text; text = voiced(spoken(text, kana));
   if (far) return deviceSpeak(text, alt.locale);
-  if (cloud && locked && pick !== 'basic') { hush(); bar.append($('passWrap')); msg('passError', `${partner()} is locked. Enter the passcode, or tap “Use the free voice.”`); bar.scrollIntoView({ block: 'center' }); $('pass').focus({ preventScroll: true }); return false; }
+  if (cloud && locked && pick !== 'basic') { hush(); msg('passError', `${partner()} is locked. Enter the passcode, or tap “Use the free voice.”`); bar.scrollIntoView({ block: 'center' }); $('pass').focus({ preventScroll: true }); return false; }
   if (cloud && !locked && pick !== 'basic') { const said = await cloudSpeak(text, alt?.person && !region() ? 'male' : side(), style, alt ? alt.lang : T.lang, shown); if (said !== null) return said; }
   return deviceSpeak(text, alt?.locale, null, shown);
 }
@@ -246,13 +246,13 @@ function setBusy(b, text = '') { act(b ? 'think' : 'idle'); if (S) S.busy = b; $
 // One passcode for all the tutors, remembered in this browser. It only opens the natural voices.
 function passcode(v) { try { if (v !== undefined) localStorage.setItem('tutors.pass', v); return localStorage.getItem('tutors.pass') || ''; } catch { return ''; } }
 async function openVoices() {
-  const code = $('pass').value.trim(); msg('passError', ''); if (!code) { msg('passError', 'Enter the passcode, or pick the basic voice.'); $('pass').focus(); return false; }
+  const code = $('pass').value.trim(); msg('passError', ''); if (!code) { msg('passError', 'Enter the passcode, or pick the basic voice.'); bar.scrollIntoView({ block: 'center' }); $('pass').focus({ preventScroll: true }); return false; }
   $('unlock').disabled = true;
   try {
     const res = await fetch(BASE + '/unlock', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json', 'X-Kaiwa-Secret': encodeURIComponent(code) }, body: '{}' });
     if (!res.ok) { msg('passError', (await res.json().catch(() => ({}))).message || 'The passcode could not be checked. Try again.'); return false; }
   } catch { msg('passError', "Couldn't reach the tutor. Check your connection and try again."); return false; } finally { $('unlock').disabled = false; }
-  const v = who(); passcode(code); $('pass').value = ''; locked = false; store.set('voice', v); loadVoices(); passHome.append($('passWrap')); window.dispatchEvent(new Event('voice')); return true;
+  const v = who(); passcode(code); $('pass').value = ''; locked = false; store.set('voice', v); loadVoices(); window.dispatchEvent(new Event('voice')); return true;
 }
 function fail(e) {
   setBusy(false); $('optHands').checked = false; act('oops');
@@ -387,7 +387,7 @@ $('typing').onsubmit = e => { e.preventDefault(); say($('text').value); };
 $('hintBtn').onclick = () => { const open = $('hints').hidden; $('hints').hidden = !open; $('hintBtn').setAttribute('aria-expanded', open); };
 $('end').onclick = () => finish(false);
 window.tutorSpeak = t => speak(t, '', 'letter'); // used by the letters note and Kaiwa's writing tab
-$('voice').onchange = () => { passHome.append($('passWrap')); pickVoice(who()); if (locked && who() !== 'basic') { hush(); $('pass').focus(); } else speak(sample()); };
+$('voice').onchange = () => { pickVoice(who()); if (locked && who() !== 'basic') { hush(); $('pass').focus(); } else speak(sample()); };
 $('unlock').onclick = async () => { if (await openVoices()) speak(sample()); };
 $('pass').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('unlock').click(); } };
 $('tryVoice').onclick = () => speak(sample());
