@@ -7,11 +7,13 @@ const p = (t, c) => el('p', c, t), h = (t, k = 'h2') => el(k, '', t);
 /* ---------- beats: Japanese keeps time in kana, one beat each ---------- */
 const hira = s => s.replace(/[ァ-ヴ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)), kata = s => s.replace(/[ぁ-ゔ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
 const VOW = { a: 'ア', i: 'イ', u: 'ウ', e: 'エ', o: 'オ' };
+const APART = { まるのうち: 'のう', ふしみいなり: 'みい', にしきいちば: 'きい' }; // two words side by side, so this vowel is its own beat and not a long one
 function beats(kana) { // [{ k: shown kana, r: rōmaji, say: what the voice is given, hold }]
   const out = []; for (const c of kana) { if (/[ゃゅょぁぃぅぇぉャュョァィゥェォ]/.test(c) && out.length) out[out.length - 1].k += c; else out.push({ k: c }); }
   out.forEach((b, i) => {
     const k = hira(b.k), prev = out[i - 1]?.r?.slice(-1);
     if (k === 'っ') Object.assign(b, { r: '', stop: true });
+    else if (k !== 'ー' && APART[kana] === (out[i - 1]?.k || '') + b.k) Object.assign(b, { r: window.toRoma(k), say: kata(k) });
     else if (k === 'ー' || (k === 'う' && /[ou]/.test(prev || '')) || (k === 'お' && prev === 'o') || (k === 'い' && prev === 'i')) Object.assign(b, { r: prev, say: VOW[prev], hold: true });
     else Object.assign(b, { r: k === 'ん' ? 'n' : window.toRoma(k), say: kata(k) });
   });
@@ -111,24 +113,37 @@ function prefCard(id, level) {
 
 /* ---------- the map: every prefecture can be tapped, and the view glides to a region ---------- */
 const NUDGE = { 23: [-12, -6], 22: [14, 8], '06': [-6, 14], '04': [6, -4], 42: [-14, 26], 41: [2, -2], 43: [0, 6] }; // screen pixels, for labels that would touch
-function map({ pick, label }) {
-  const svg = sv('svg', { class: 'nippon', 'aria-hidden': 'true' }), land = sv('g', {}), names = sv('g', { class: 'names' }), box = sv('path', { d: 'M-250-60H4900V2900H2400L1500 3900H-250Z', class: 'inset' }), path = {};
+let clips = 0;
+function map({ pick, label, pickCity, plain }) { // plain: a small picture of the map, with no satellite photo or cities
+  const svg = sv('svg', { class: 'nippon', 'aria-hidden': 'true' }), land = sv('g', {}), names = sv('g', { class: 'names' }), photo = sv('g', { class: 'photo' }), spots = sv('g', { class: 'spots' }), CORNER = 'M-250-60H4900V2900H2400L1500 3900H-250Z', box = sv('path', { d: CORNER, class: 'inset' }), far = sv('g', {}), path = {}; let cityOn = false;
   const full = [-330, -120, J.w + 560, J.h + 330]; let view = [...full], anim = 0, now = null;
   for (const r of REGIONS) for (const id of r.ids) { const n = path[id] = sv('path', { d: J.d[id], class: 'pf r-' + r.id }); n.dataset.id = id; land.append(n); }
-  svg.append(box, land, names); svg.addEventListener('click', e => { const id = e.target.dataset?.id; if (id) pick(id); });
+  svg.append(photo, box, far, land, spots, names); svg.addEventListener('click', e => { const c = e.target.closest?.('[data-city]'), id = e.target.dataset?.id; if (c && !svg.classList.contains('busy')) pickCity?.(window.JCITIES[c.dataset.city]); else if (id) pick(id); });
   const set = v => { view = v; svg.setAttribute('viewBox', v.map(n => Math.round(n)).join(' ')); };
   const area = ids => { const b = ids.map(i => J.b[i]), a = [Math.min(...b.map(x => x[0])), Math.min(...b.map(x => x[1])), Math.max(...b.map(x => x[2])), Math.max(...b.map(x => x[3]))], w = a[2] - a[0], hh = a[3] - a[1], m = Math.max(w, hh) * .09 + 40, R = full[2] / full[3]; let W = w + 2 * m, H = hh + 2 * m; if (W / H < R) W = H * R; else H = W / R; return [(a[0] + a[2] - W) / 2, (a[1] + a[3] - H) / 2, W, H]; };
   function text(ids) { // sizes follow the zoom, so words stay the same size on screen
-    const u = view[2] / (svg.clientWidth || 340), put = (x, y, t, s, c) => { const n = sv('text', { x, y, class: c || '', 'font-size': s * u, 'stroke-width': 3.2 * u }, t); n.style.pointerEvents = 'none'; return n; };
+    const u = view[2] / (svg.clientWidth || 340); if (cityOn) return towns(ids, u); spots.replaceChildren(); const put = (x, y, t, s, c) => { const n = sv('text', { x, y, class: c || '', 'font-size': s * u, 'stroke-width': 3.2 * u }, t); n.style.pointerEvents = 'none'; return n; };
     names.replaceChildren(...(ids ? ids.map(id => { const [x, y] = J.c[id], own = id === '47' && ids.length > 1 ? [0, 0] : null; return own ? '' : put(x + (NUDGE[id]?.[0] || 0) * u, y + (4 + (NUDGE[id]?.[1] || 0)) * u, label(id), 12.5, 'nm'); }).filter(Boolean) : [['hokkaido', 6450, 1500], ['tohoku', 6650, 3500, 1], ['kanto', 5950, 5480, 1], ['chubu', 3300, 4750], ['kinki', 3400, 7450], ['chugoku', 1350, 5800], ['shikoku', 2300, 7950], ['kyushu', 1800, 8700]].map(([id, x, y, end]) => put(x, y, { kinki: 'Kansai', kyushu: 'Kyūshū' }[id] || REGIONS.find(r => r.id === id).en, 13, end ? 'reg start' : 'reg')).concat(put(2300, 420, 'Okinawa', 11, 'reg soft'))));
   }
+  function towns(ids, u) { // city dots, with their names in place of the prefecture names
+    const inside = c => (ids ? ids.includes(c.pref) && (c.pref !== '47' || ids.length === 1) : c.big), list = (window.JCITIES || []).filter(inside); names.replaceChildren(); if (ids && !ids.length) { spots.replaceChildren(); return; }
+    spots.replaceChildren(...list.map(c => { const [dx, dy, a] = { r: [9, 4.500, 'start'], l: [-9, 4.500, 'end'], t: [0, -10, 'middle'], b: [0, 19, 'middle'] }[c.at], g = sv('g', { class: 'spot' + (c === chosen ? ' on' : '') }); g.dataset.city = window.JCITIES.indexOf(c);
+      g.append(sv('circle', { cx: c.x, cy: c.y, r: 15 * u, class: 'hit' }), c.peak ? sv('path', { d: `M${c.x - 7 * u} ${c.y + 5 * u}l${7 * u}-${12 * u} ${7 * u} ${12 * u}z`, 'stroke-width': 1.8 * u }) : sv('circle', { cx: c.x, cy: c.y, r: 4.6 * u, 'stroke-width': 1.8 * u }), sv('text', { x: c.x + dx * u, y: c.y + dy * u, 'text-anchor': a, 'font-size': ((svg.clientWidth || 340) < 300 && !ids ? 10.5 : 12.5) * u, 'stroke-width': 3.2 * u }, roma(c.kana))); return g; }));
+  }
+  let chosen = null;
+  function satellite(v) { // NASA's photo is only fetched when someone asks for it
+    svg.classList.toggle('satellite', v); if (!v || photo.firstChild) return; const K = Math.cos(37 * Math.PI / 180) * 600, id = 'corner' + ++clips, img = (href, x, y, width, height) => sv('image', { href, x, y, width, height, preserveAspectRatio: 'none' });
+    photo.append(img('japan-satellite.webp', -2 * K, -450, 21 * K, 10500)); const c = sv('clipPath', { id }, sv('path', { d: CORNER })), g = sv('g', { 'clip-path': `url(#${id})` }, img('okinawa-satellite.webp', -1.3 * K * 1.05 + 330, -171, 10.5 * K * 1.05, 4158)); far.append(c, sv('path', { d: CORNER, class: 'deep' }), g);
+  }
   function zoom(ids, all) {
-    const ok = new Set(ids || Object.keys(path)); for (const id in path) path[id].classList.toggle('dim', !ok.has(id)); const inset = !ids || ids[0] === '47'; box.style.display = inset ? '' : 'none';
-    const main = ids && ids.length > 1 ? ids.filter(i => i !== '47') : ids, to = ids ? area(main) : full, from = view, t0 = performance.now(); now = all === false ? [] : ids; cancelAnimationFrame(anim); names.replaceChildren();
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches || !svg.isConnected) { set(to); text(now); return; }
+    const ok = new Set(ids || Object.keys(path)); for (const id in path) path[id].classList.toggle('dim', !ok.has(id)); const inset = !ids || ids[0] === '47'; box.style.display = far.style.display = inset ? '' : 'none';
+    const main = ids && ids.length > 1 ? ids.filter(i => i !== '47') : ids, to = ids ? area(main) : full, from = view, t0 = performance.now(); now = all === false ? [] : ids; cancelAnimationFrame(anim); names.replaceChildren(); spots.replaceChildren();
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches || !svg.isConnected || to.every((v, i) => Math.abs(v - from[i]) < 1)) { set(to); text(now); return; }
     const step = t => { const k = Math.min(1, (t - t0) / 420), e = 1 - (1 - k) ** 3; set(from.map((v, i) => v + (to[i] - v) * e)); if (k < 1) anim = requestAnimationFrame(step); else text(now); }; anim = requestAnimationFrame(step);
   }
-  set(full); return { svg, path, zoom, relabel: () => text(now), mark(id, c = 'on') { for (const k in path) path[k].classList.toggle(c, k === id); if (id) land.append(path[id]); }, clear(c) { for (const k in path) path[k].classList.remove(c); }, names };
+  set(full); return { svg, path, zoom, relabel: () => text(now), satellite, cities(v) { cityOn = v; if (!v) chosen = null; text(now); }, city(c) { chosen = c; if (cityOn) text(now); }, mark(id, c = 'on') { for (const k in path) path[k].classList.toggle(c, k === id); if (id) land.append(path[id]); }, clear(c) { for (const k in path) path[k].classList.remove(c); }, names };
 }
-return { REGIONS, P, regionOf, prefCard, soundCard, chip, map, beats, roma, ja, sv, p, h, stop: () => { ++run; } };
+/* a row of paper lanterns for a quiz: one lights up for each right answer */
+function lights(n) { const row = el('div', 'lights'); row.setAttribute('aria-hidden', 'true'); row.append(...Array.from({ length: n }, () => el('i'))); return { el: row, set: (i, ok) => { row.children[i].className = ok ? 'ok' : 'no'; }, at: i => row.children[i].classList.add('at') }; }
+return { lights, REGIONS, P, regionOf, prefCard, soundCard, chip, map, beats, roma, ja, sv, p, h, stop: () => { ++run; } };
 })();

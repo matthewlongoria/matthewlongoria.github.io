@@ -144,3 +144,13 @@ body:has(:is(#session,#recap,#memory):not([hidden])) .today{display:none}@media(
 .dicho{padding:12px 0;border-top:1px solid var(--line)}.dicho:first-of-type{border-top:0}.dicho>p{margin:6px 0 0}.srcs{padding-left:20px;margin:0;display:grid;gap:8px}.azday .big{font-size:34px;margin:14px 0 0}.azday p{margin:0 0 8px}#aztecDate{max-width:260px}
 .shelfcard{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
 body{overflow-x:clip} /* the header banner swings a few pixels past the edge */
+/* Speak comes first and biggest: it's what these pages are for. The other tabs line up under it. */
+.tabs{grid-auto-flow:row!important;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))!important}
+.tabs #tabSpeak{grid-column:1/-1;display:grid;grid-template-columns:auto auto 1fr;align-items:center;justify-items:start;column-gap:16px;min-height:92px;padding:14px 20px!important;text-align:left}
+.tabs #tabSpeak .mike{grid-row:1/3;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--shu);color:#fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--shu) 22%,transparent)}.mike svg{width:32px;height:32px}
+.tabs #tabSpeak b{writing-mode:horizontal-tb;font-size:31px!important;line-height:1.2;letter-spacing:0}.tabs #tabSpeak>span{align-self:end;font-size:21px;font-weight:700;line-height:1.35}.tabs #tabSpeak em{grid-column:2/-1;font-style:normal;font-weight:500;font-size:15.5px;line-height:1.35;opacity:.9}
+.tabs #tabSpeak:not([aria-selected=true]){background:var(--mist);border-width:2.5px}.tabs #tabSpeak:not([aria-selected=true]):hover{background:#fff}
+.tabs:has(#tabQuebec),.tabs:has(#tabLisboa){--n:3}
+@media(max-width:640px){.tabs{--n:2!important}.tabs:has(#tabQuebec) #tabHowto,.tabs:has(#tabLisboa) #tabHowto{grid-column:1/-1!important}.tabs:not(:has(#tabQuebec,#tabLisboa)) #tabHowto{grid-column:auto!important}.tabs #tabSpeak{column-gap:14px;padding:13px 16px!important}.tabs #tabSpeak b{font-size:29px!important}}
+/* a phone zooms the whole page when a box with small type is tapped, so boxes never go under 16px */
+@media(max-width:899px){input:not([type=checkbox],[type=radio]),select,textarea{font-size:max(16px,1em)}}

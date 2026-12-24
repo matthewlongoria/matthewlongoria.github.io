@@ -409,19 +409,30 @@ $('showSaved').onclick = () => { const s = saved(); showRecap('Saved phrases', s
 
 /* ---------- tabs: Speak, Phrases and, in Kaiwa, Read & write. Each extra tab's scripts load when it is first opened. ---------- */
 const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
+const files = new Map(); // each script loads once, however many tabs ask for it; one that failed may be asked for again
+const load = f => { if (!files.has(f)) files.set(f, new Promise((ok, bad) => { const s = el('script'); s.src = f; s.async = false; s.onload = ok; s.onerror = () => { files.delete(f); s.remove(); bad(new Error(f)); }; document.body.append(s); })); return files.get(f); };
+const need = t => (t.dataset.load || '').split(' ').filter(Boolean);
 async function show(name, focus) {
+  if (document.body.dataset.tab === name && !$(name).querySelector('.loadfail')) return;
   dropRec(); if (name !== 'speak') hush();
-  document.body.dataset.tab = name;
+  document.body.dataset.tab = name; history.replaceState(null, '', name === 'speak' ? location.pathname + location.search : '#' + name);
   for (const t of tabs) {
     const on = t.dataset.tab === name; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $(t.dataset.tab).hidden = !on; if (!on) continue;
     if (focus) t.focus();
-    const files = (t.dataset.load || '').split(' ').filter(Boolean); t.dataset.load = '';
-    for (const f of files) await new Promise(ok => { const s = el('script'); s.src = f; s.onload = s.onerror = ok; document.body.append(s); });
   }
-  $(name).dispatchEvent(new Event('shown'));
-  history.replaceState(null, '', name === 'speak' ? location.pathname + location.search : '#' + name);
+  const tab = tabs.find(t => t.dataset.tab === name), box = $(name), list = need(tab); let slow;
+  if (list.length) {
+    box.querySelector('.loadfail')?.remove(); slow = setTimeout(() => { if (!box.childElementCount) { const w = el('p', 'card loading', 'Opening…'); w.setAttribute('role', 'status'); box.append(w); } }, 250);
+    try { for (const f of list) await load(f); tab.dataset.load = ''; } catch { clearTimeout(slow); const c = el('div', 'card loadfail'); c.setAttribute('role', 'alert'); c.append(el('p', '', 'This part didn’t load. Check your connection, then try again.'), btn('Try again', () => show(name))); box.replaceChildren(c); return; }
+    clearTimeout(slow); box.querySelector('.loading')?.remove();
+  }
+  if (document.body.dataset.tab === name) box.dispatchEvent(new Event('shown'));
 }
-tabs.forEach((t, i) => { t.onclick = () => show(t.dataset.tab); t.onkeydown = e => { const d = /^Arrow(Right|Down)$/.test(e.key) ? 1 : /^Arrow(Left|Up)$/.test(e.key) ? -1 : 0; if (d) { e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length].dataset.tab, true); } }; });
+// Fetch a tab's scripts as soon as a finger or pointer is on it, so it's ready by the time the tap lands.
+const warmed = new Set(), warm = t => need(t).forEach(f => { if (files.has(f) || warmed.has(f)) return; warmed.add(f); const l = el('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = f; document.head.append(l); });
+tabs.forEach(t => ['pointerenter', 'pointerdown', 'focus'].forEach(e => t.addEventListener(e, () => warm(t), { passive: true })));
+tabs.forEach((t, i) => { t.onclick = async () => { const again = document.body.dataset.tab === t.dataset.tab; await show(t.dataset.tab); if (again && t.dataset.tab === 'speak' && !$('setup').hidden) $('liveSetup').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }; // Speak, tapped while it's open, goes straight to picking a scene
+  t.onkeydown = e => { const d = /^Arrow(Right|Down)$/.test(e.key) ? 1 : /^Arrow(Left|Up)$/.test(e.key) ? -1 : 0; if (d) { e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length].dataset.tab, true); } }; });
 // Used by the phrases tab: record one phrase, then report what the speech recognizer heard.
 function sayBack(button, idle, tell, got) {
   if (rec?.job.button === button) return stopRec(rec);
@@ -432,7 +443,7 @@ function sayBack(button, idle, tell, got) {
     catch (e) { tell(e.message); } finally { button.disabled = false; }
   } });
 }
-window.tutor = { api, wake, hasLang, closed, accent, deviceVoice: l => { const v = chosen(l); return v ? nick(v) : ''; }, store, day, did, el, btn, speak, get canRecord() { return canRecord && !closed(); }, sayBack, dropRec, saveBtn, saved, show, partner, sex: () => { const s = side(), v = s === 'basic' && chosen(); return s === 'basic' ? (v ? sex(v) : '') : s === 'male' ? 'man' : 'woman'; }, sideName: () => (region() ? partner() : T.also.person), busy: () => Boolean(S), 
+window.tutor = { api, wake, hush, hasLang, closed, accent, deviceVoice: l => { const v = chosen(l); return v ? nick(v) : ''; }, store, day, did, el, btn, speak, get canRecord() { return canRecord && !closed(); }, sayBack, dropRec, saveBtn, saved, show, partner, sex: () => { const s = side(), v = s === 'basic' && chosen(); return s === 'basic' ? (v ? sex(v) : '') : s === 'male' ? 'man' : 'woman'; }, sideName: () => (region() ? partner() : T.also.person), busy: () => Boolean(S), 
   pick(scene) { const r = document.querySelector(`[name=scene][value=${scene}]`); r.checked = true; $('customWrap').hidden = true; $('recap').hidden = $('memory').hidden = true; $('setup').hidden = false; show('speak'); $('setup').scrollIntoView({ block: 'start' }); $('start').focus({ preventScroll: true }); } };
 $('toPhrases').onclick = () => show('phrases');
 show(tabs.some(t => '#' + t.dataset.tab === location.hash) ? location.hash.slice(1) : 'speak');
