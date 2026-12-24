@@ -81,7 +81,7 @@ function loadVoices() {
   const natural = [['female', 'woman'], ['male', 'man']].map(([v, t]) => opt(v, `${T.people[v]} (${t})${locked ? ', needs passcode' : ''}`));
   if (cloud && T.also?.people && hasLang(T.also.lang)) { const g = el('optgroup'); g.label = T.also.name; g.append(...[['female', 'woman'], ['male', 'man']].map(([v, t]) => opt('far-' + v, `${T.also.people[v]} (${t})${locked ? ', needs passcode' : ''}`))); natural.push(g); }
   $('voice').replaceChildren(...(cloud ? natural : []), opt('basic', `${T.people.basic} (basic)` + (voices.length ? '' : ', none on this device')));
-  $('voice').value = cloud && [...$('voice').options].some(o => o.value === want) ? want : want || !open ? 'basic' : 'female';
+  $('voice').value = cloud && [...$('voice').options].some(o => o.value === want) ? want : cloud && want.startsWith('far-') ? want.replace('far-', '') : want || !open ? 'basic' : 'female'; // a speaker who has left falls back to the main one
   drawVoice(); drawPick();
 }
 function drawVoice() {
