@@ -365,6 +365,10 @@ function finish(quiet) {
 
 /* ---------- wiring ---------- */
 $('scenes').append(...SCENES.map(([id, jp, en], i) => { const l = el('label'), r = el('input'), s = el('span'), b = el('b', '', jp); r.type = 'radio'; r.name = 'scene'; r.value = id; r.checked = i === 0; b.lang = T.locale; s.append(b, en); l.append(r, s); return l; }));
+// scenes after "custom" wait behind a button, so Start stays close
+const spare = [...$('scenes').children].slice(SCENES.findIndex(x => x[0] === 'custom') + 1), moreScenes = btn(`${spare.length} more places`, () => openScenes(moreScenes.getAttribute('aria-expanded') !== 'true')); moreScenes.id = 'moreScenes'; moreScenes.setAttribute('aria-controls', 'scenes');
+function openScenes(yes) { spare.forEach(x => { x.hidden = !yes && !x.firstChild.checked; }); moreScenes.setAttribute('aria-expanded', yes); moreScenes.textContent = yes ? 'Fewer places' : `${spare.length} more places`; }
+if (spare.length) { $('scenes').after(moreScenes); openScenes(false); }
 $('scenes').onchange = e => { $('customWrap').hidden = e.target.value !== 'custom'; };
 $('handsWrap').hidden = $('mic').hidden = !canRecord;
 const opts = { optKana: 0, optRoma: 1, optEn: 0, optSlow: 1, optHands: 0 };
@@ -444,7 +448,7 @@ function sayBack(button, idle, tell, got) {
   } });
 }
 window.tutor = { api, wake, hush, hasLang, closed, accent, deviceVoice: l => { const v = chosen(l); return v ? nick(v) : ''; }, store, day, did, el, btn, speak, get canRecord() { return canRecord && !closed(); }, sayBack, dropRec, saveBtn, saved, show, partner, sex: () => { const s = side(), v = s === 'basic' && chosen(); return s === 'basic' ? (v ? sex(v) : '') : s === 'male' ? 'man' : 'woman'; }, sideName: () => (region() ? partner() : T.also.person), busy: () => Boolean(S), 
-  pick(scene) { const r = document.querySelector(`[name=scene][value=${scene}]`); r.checked = true; $('customWrap').hidden = true; $('recap').hidden = $('memory').hidden = true; $('setup').hidden = false; show('speak'); $('setup').scrollIntoView({ block: 'start' }); $('start').focus({ preventScroll: true }); } };
+  pick(scene) { const r = document.querySelector(`[name=scene][value=${scene}]`); r.checked = true; if (spare.includes(r.parentNode)) openScenes(true); $('customWrap').hidden = true; $('recap').hidden = $('memory').hidden = true; $('setup').hidden = false; show('speak'); $('setup').scrollIntoView({ block: 'start' }); $('start').focus({ preventScroll: true }); } };
 $('toPhrases').onclick = () => show('phrases');
 show(tabs.some(t => '#' + t.dataset.tab === location.hash) ? location.hash.slice(1) : 'speak');
 addEventListener('pagehide', () => { keep(S); hush(); if (rec) { rec.cancelled = true; stopRec(rec); } });

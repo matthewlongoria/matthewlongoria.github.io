@@ -19,6 +19,58 @@ window.PHRASES = [
 ['これは日本語で何と言いますか？','これ は にほんご で なん と いいます か？','How do you say this in Japanese?'],
 ['書いてください。','かいて ください。','Please write it down.'],
 ['ちょっと待ってください。','ちょっと まって ください。','Wait a moment, please.']]],
+['nod','Listening noises','chat',[
+['うん、うん。','うん、 うん。','Mm-hm.','Casual. In Japan, a good listener makes a small noise every sentence or so. Silence can feel cold.'],
+['はい、はい。','はい、 はい。','Yes, I’m with you.','It means “I’m listening,” not always “I agree.”'],
+['そうなんですね。','そう なん です ね。','Oh, I see.','The safest one. Works for nearly anything you’re told.'],
+['なるほど。','なるほど。','That makes sense.','Fine with friends. With a boss, そうなんですね is safer.'],
+['へえ！','へえ！','Huh, really!','Stretch it when you’re impressed: へえええ.'],
+['本当ですか？','ほんとう です か？','Really?'],
+['マジで？','まじ で？','For real?','Very casual, close friends only.'],
+['それで？','それで？','And then?','Shows you want the rest of the story.'],
+['確かに。','たしかに。','True, good point.'],
+['えっと…','えっと…','Um…','Fill the gap in Japanese instead of English, and people will wait for you.']]],
+['mood','Feelings','chat',[
+['楽しかったです！','たのしかった です！','That was fun!'],
+['楽しみです。','たのしみ です。','I’m looking forward to it.'],
+['疲れました。','つかれました。','I’m tired.'],
+['お腹がすきました。','おなか が すきました。','I’m hungry.'],
+['お腹がいっぱいです。','おなか が いっぱい です。','I’m full.'],
+['びっくりしました。','びっくり しました。','That surprised me.'],
+['緊張しています。','きんちょう して います。','I’m nervous.'],
+['よかったです。','よかった です。','I’m glad.','Also “what a relief.”'],
+['残念です。','ざんねん です。','That’s too bad.'],
+['感動しました。','かんどう しました。','I was moved.','For a film, a view, a kindness.']]],
+['say','Set phrases','chat',[
+['いただきます。','いただきます。','(before eating)','“I humbly receive.” It thanks everyone, and everything, that made the meal.'],
+['ごちそうさまでした。','ごちそうさま でした。','(after eating)','Say it to the cook on your way out too.'],
+['お疲れさまです。','おつかれさま です。','Good work today.','Coworkers’ hello, goodbye and thanks, all in one.'],
+['お邪魔します。','おじゃま します。','(entering someone’s home)','“I’m going to be in your way.”'],
+['ただいま。','ただいま。','I’m home.','The answer is おかえり. Hotel and inn staff may say おかえりなさいませ to you.'],
+['行ってきます。','いって きます。','I’m heading out.','“I’ll go and come back.” The answer is いってらっしゃい.'],
+['お先に失礼します。','おさき に しつれいします。','Excuse me for leaving first.','When you go home before the others.'],
+['お世話になりました。','おせわ に なりました。','Thank you for everything.','When you leave an inn, a host family or a job.'],
+['つまらないものですが…','つまらない もの です が…','It’s just something small…','Handing over a gift. ほんの気持ちです, “just a token,” is the more modern line.'],
+['よろしくお願いします。','よろしく おねがいします。','I’m in your hands.','There’s no English for it. Use it after meeting someone, and after asking for anything.']]],
+['proverb','Sayings','chat',[
+['七転び八起き','ななころび やおき','Fall seven times, get up eight.','Good one for a language learner.'],
+['猿も木から落ちる','さる も き から おちる','Even monkeys fall from trees.','Experts slip up too.'],
+['花より団子','はな より だんご','Dumplings over flowers.','For someone who came to the cherry blossoms for the food.'],
+['石の上にも三年','いし の うえ に も さんねん','Three years on a stone.','Even a cold stone warms up if you sit long enough. Stick with it.'],
+['一期一会','いちごいちえ','One time, one meeting.','From the tea ceremony. This moment won’t come again.'],
+['猫の手も借りたい','ねこ の て も かりたい','I’d even borrow a cat’s paw.','That busy.'],
+['二兎を追う者は一兎をも得ず','にと を おう もの は いっと を も えず','Chase two rabbits and catch neither.'],
+['千里の道も一歩から','せんり の みち も いっぽ から','A thousand-ri road starts with one step.']]],
+['fam','With family','chat',[
+['父と旅行しています。','ちち と りょこう して います。','I’m traveling with my father.','Your own father is 父 when you talk about him to others.'],
+['こちらは父です。','こちら は ちち です。','This is my father.'],
+['二人です。','ふたり です。','There are two of us.','The first thing a restaurant asks.'],
+['父は日本語が分かりません。','ちち は にほんご が わかりません。','My father doesn’t understand Japanese.'],
+['少し休みましょうか？','すこし やすみましょう か？','Shall we rest a little?'],
+['座れる所はありますか？','すわれる ところ は あります か？','Is there somewhere to sit?'],
+['エレベーターはどこですか？','エレベーター は どこ です か？','Where is the elevator?','Big stations hide them. Station staff are glad to point.'],
+['家族で写真を撮りたいです。','かぞく で しゃしん を とりたい です。','We’d like a family photo.'],
+['写真を撮っていただけますか？','しゃしん を とって いただけます か？','Could you take our picture?']]],
 ['meet','Meeting people','chat',[
 ['はじめまして。','はじめまして。','Nice to meet you.','Only the first time you meet.'],
 ['お名前は何ですか？','おなまえ は なん です か？','What’s your name?'],
@@ -60,7 +112,7 @@ window.PHRASES = [
 ['袋はいりません。','ふくろ は いりません。','I don’t need a bag.'],
 ['見ているだけです。','みて いる だけ です。','I’m just looking.'],
 ['もっと大きいサイズはありますか？','もっと おおきい サイズ は あります か？','Do you have a bigger size?'],
-['免税できますか？','めんぜい できます か？','Can I get this tax-free?']]],
+['免税できますか？','めんぜい できます か？','Can I get this tax-free?','Since November 2026 you pay the tax in the shop and get it refunded at the airport on the way out, so keep the receipts and the goods together.']]],
 ['way','Getting around','station',[
 ['駅はどこですか？','えき は どこ です か？','Where is the station?'],
 ['トイレはどこですか？','トイレ は どこ です か？','Where is the restroom?'],
@@ -97,4 +149,4 @@ window.PHRASES = [
 ];
 
 // How the speech recognizer may write these words, for "Say it".
-window.READINGS = '失礼=しつれい 頑張=がんば お疲れ=おつかれ 凄い=すごい 成る程=なるほど 今日は=こんにちは お早う=おはよう 有難う=ありがとう 有り難う=ありがとう 御座います=ございます 済みません=すみません 願=ねが 大丈夫=だいじょうぶ 分か=わか 解=わか 判=わか 一度=いちど 1度=いちど 話=はな 下さい=ください 英語=えいご 日本語=にほんご 少し=すこし 何と=なんと 何時=なんじ 何で=なんで 何=なに 言=い 書=か 待=ま 初め=はじめ 始め=はじめ 名前=なまえ 来=き 勉強=べんきょう 元気=げんき 趣味=しゅみ 宜しく=よろしく 又=また 二人=ふたり 2人=ふたり 勧め=すすめ お水=おみず 水=みず お肉=おにく 肉=にく 入=はい 頂=いただ 美味=おい 会計=かいけい 馳走=ちそう 様=さま 使=つか 現金=げんきん 払=はら 袋=ふくろ 要り=いり 見て=みて 大き=おおき 免税=めんぜい 出来=でき 東京=とうきょう 駅=えき 道=みち 迷=まよ 電車=でんしゃ 行=い 次=つぎ 降=お 右=みぎ 左=ひだり 真っ直ぐ=まっすぐ 予約=よやく 荷物=にもつ 預=あず 良い=いい wi-fi=わいふぁい wifi=わいふぁい 朝ご飯=あさごはん 朝御飯=あさごはん 朝ごはん=あさごはん 動=うご 助=たす 救急車=きゅうきゅうしゃ 呼=よ 警察=けいさつ 病院=びょういん 痛=いた 有り=あり 財布=さいふ 無く=なく 失く=なく 亡く=なく 一つ=ひとつ 二つ=ふたつ 三つ=みっつ 1つ=ひとつ 2つ=ふたつ 3つ=みっつ 一万=いちまん 1万=いちまん 一=いち 二=に 三=さん 四=よん 五=ご 六=ろく 七=なな 八=はち 九=きゅう 十=じゅう 百=ひゃく 千=せん 今日=きょう 明日=あした 昨日=きのう 此処=ここ 幾ら=いくら 何処=どこ';
+window.READINGS = '七転び八起き=ななころびやおき 一期一会=いちごいちえ 二兎=にと 一兎=いっと 三年=さんねん 千里=せんり 一歩=いっぽ 本当=ほんとう 確か=たしか 疲れ=つかれ お腹=おなか 緊張=きんちょう 残念=ざんねん 感動=かんどう 邪魔=じゃま 世話=せわ お先=おさき 猿=さる 木から=きから 落ち=おち 花=はな 団子=だんご 石=いし 上に=うえに 猫=ねこ 手も=ても 借り=かり 追う=おう 者=もの 得ず=えず 父=ちち 旅行=りょこう 休み=やすみ 座れ=すわれ 所=ところ 家族=かぞく 写真=しゃしん 撮り=とり 撮っ=とっ 楽し=たのし 行って=いって 分かり=わかり 空き=すき 物=もの 気持ち=きもち 失礼=しつれい 頑張=がんば お疲れ=おつかれ 凄い=すごい 成る程=なるほど 今日は=こんにちは お早う=おはよう 有難う=ありがとう 有り難う=ありがとう 御座います=ございます 済みません=すみません 願=ねが 大丈夫=だいじょうぶ 分か=わか 解=わか 判=わか 一度=いちど 1度=いちど 話=はな 下さい=ください 英語=えいご 日本語=にほんご 少し=すこし 何と=なんと 何時=なんじ 何で=なんで 何=なに 言=い 書=か 待=ま 初め=はじめ 始め=はじめ 名前=なまえ 来=き 勉強=べんきょう 元気=げんき 趣味=しゅみ 宜しく=よろしく 又=また 二人=ふたり 2人=ふたり 勧め=すすめ お水=おみず 水=みず お肉=おにく 肉=にく 入=はい 頂=いただ 美味=おい 会計=かいけい 馳走=ちそう 様=さま 使=つか 現金=げんきん 払=はら 袋=ふくろ 要り=いり 見て=みて 大き=おおき 免税=めんぜい 出来=でき 東京=とうきょう 駅=えき 道=みち 迷=まよ 電車=でんしゃ 行=い 次=つぎ 降=お 右=みぎ 左=ひだり 真っ直ぐ=まっすぐ 予約=よやく 荷物=にもつ 預=あず 良い=いい wi-fi=わいふぁい wifi=わいふぁい 朝ご飯=あさごはん 朝御飯=あさごはん 朝ごはん=あさごはん 動=うご 助=たす 救急車=きゅうきゅうしゃ 呼=よ 警察=けいさつ 病院=びょういん 痛=いた 有り=あり 財布=さいふ 無く=なく 失く=なく 亡く=なく 一つ=ひとつ 二つ=ふたつ 三つ=みっつ 1つ=ひとつ 2つ=ふたつ 3つ=みっつ 一万=いちまん 1万=いちまん 一=いち 二=に 三=さん 四=よん 五=ご 六=ろく 七=なな 八=はち 九=きゅう 十=じゅう 百=ひゃく 千=せん 今日=きょう 明日=あした 昨日=きのう 此処=ここ 幾ら=いくら 何処=どこ';
