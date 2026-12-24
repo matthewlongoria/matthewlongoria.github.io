@@ -88,7 +88,7 @@ window.TUTOR = {
     ["koban", "交番", "Police box", "The learner lost something and is at a kōban, a neighborhood police box. You are a patient officer: ask what it was, where and when, and fill in a report. Do not ask for real personal details."]
   ]
 };
-</script><script src="kanji-tap.js"></script><script src="tutor.js"></script><script src="pal-cat.js"></script><script src="pal.js"></script><script src="drift.js"></script><script src="flags.js"></script><script src="today.js"></script><script>
+</script><script src="kanji-tap.js"></script><script src="tutor.js"></script><script src="pal-kit.js"></script><script src="pal-cat.js"></script><script src="pal.js"></script><script src="pal-home.js"></script><script src="drift.js"></script><script src="flags.js"></script><script src="today.js"></script><script>
 /* the lantern at the bottom corner: back up to the tabs after a long scroll. 上 is "up." */
 (() => { const b = document.createElement('button'), tabs = document.querySelector('.tabs'); b.id = 'up'; b.type = 'button'; b.className = 'away'; b.textContent = '上'; b.lang = 'ja'; b.setAttribute('aria-label', 'Back up to the tabs'); document.body.append(b);
   b.onclick = () => { tabs.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); tabs.querySelector('[aria-selected=true]').focus({ preventScroll: true }); };
