@@ -1,4 +1,4 @@
-/* The private page. Everything it shows arrives from the server once the password is right; none of it is in this repository. */
+/* The private page. The usage numbers and the record arrive from the server once the password is right; only the general notes on provider limits are in this repository. */
 (() => { 'use strict';
 const API = 'https://kaiwa.matthewalongoria.workers.dev', $ = id => document.getElementById(id), KEY = 'record.pass';
 const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter(k => k !== undefined)); return n; };
@@ -24,7 +24,31 @@ function use() {
   out.push(plot, el('div', 'ticks', el('span', '', date(days[0])), el('span', '', date(days[15])), el('span', '', 'Today')), tip);
   const more = el('details', '', el('summary', '', 'Show the days as a table')); more.append(table(['Day', '#Actions'], days.map((d, i) => [date(d), num(per[i])]).filter((_, i) => per[i]).reverse())); out.push(more, h('By app'));
   out.push(table(['App', '#Visits', '#Chat', '#Lookup', '#Heard', '#Spoken'], Object.entries(APPS).map(([a, [n, l]]) => [`${n}, ${l}`, ...['open', 'chat', 'lookup', 'heard', 'voice'].map(k => num(sum(r => month(r) && r.app === a && r.kind === k)))]), 'apps'), p('Heard is a recording turned into text. Spoken is a line read by a natural voice.'));
-  const chars = sum(r => r.day.slice(0, 7) === today.slice(0, 7) && r.kind === 'letters'); out.push(h('Natural voices this month'), p(`${many(chars, 'character')} sent to Azure so far. That’s what Azure bills by, and the exact cost is in the Azure portal. Phrases a visitor has already heard are replayed for free.`), p('These are counts and nothing else. There’s no record of who visited or what anyone said.'));
+  const chars = sum(r => r.day.slice(0, 7) === today.slice(0, 7) && r.kind === 'letters'); out.push(h('Natural voices this month'), p(`${many(chars, 'character')} sent to Azure so far. That’s what Azure bills by, and the Limits and bills sheet shows how much of the free amount is left. Phrases a visitor has already heard are replayed for free.`), p('These are counts and nothing else. There’s no record of who visited or what anyone said.'));
+  return out;
+}
+// What each service gives away, how much is left, and what happens after. Limits are the providers' published ones, read December 2026.
+const VOICE_FREE = 500000;
+function pie(used, total) {
+  const NS = 'http://www.w3.org/2000/svg', f = Math.min(used / total, 1), s = document.createElementNS(NS, 'svg'), add = (tag, o) => { const n = document.createElementNS(NS, tag); for (const k in o) n.setAttribute(k, o[k]); s.append(n); };
+  s.setAttribute('viewBox', '0 0 200 200'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', `Pie chart: ${num(Math.min(used, total))} characters used, ${num(Math.max(total - used, 0))} left`);
+  add('circle', { cx: 100, cy: 100, r: 96, class: f >= 1 ? 'used' : 'left' });
+  if (f > 0 && f < 1) { const a = 2 * Math.PI * f; add('path', { d: `M100 100V4A96 96 0 ${f > .5 ? 1 : 0} 1 ${100 + 96 * Math.sin(a)} ${100 - 96 * Math.cos(a)}Z`, class: 'used' }); }
+  return s;
+}
+function bills() {
+  const { ready, rows = [], today = '' } = data.usage, sum = f => rows.filter(f).reduce((a, r) => a + r.n, 0), out = [p('What each service gives for free, how much is left, and what happens when it runs out.', 'lead'), h('Azure voices left this month')];
+  if (ready) {
+    const mine = r => r.kind === 'letters' && r.day.slice(0, 7) === today.slice(0, 7), used = sum(mine), left = Math.max(VOICE_FREE - used, 0), pct = used / VOICE_FREE * 100, share = !used ? '0%' : pct < 1 ? 'under 1%' : pct > 99 && left ? 'over 99%' : Math.round(pct) + '%';
+    const row = (c, n, t) => el('div', c, el('dt', '', num(n)), el('dd', '', t));
+    out.push(el('div', 'fuel', pie(used, VOICE_FREE), el('dl', '', row('left', left, 'characters left'), row('used', used, `characters used (${share})`))));
+    out.push(p(`This is measured against Azure’s free ${num(VOICE_FREE)} characters a month, using this site’s own count. Azure counts each kanji as two characters and also counts most formatting code sent with the text, so its total can be higher. The Azure portal has the official number.`));
+  } else out.push(p(`The chart needs the usage counter, which isn’t connected yet. Azure’s free amount is ${num(VOICE_FREE)} characters a month.`));
+  out.push(h('How Azure bills for voices'), table(['Plan', 'Free amount', 'After that'], [['Free (F0)', '500,000 characters each month', 'Voices stop until the next month. This plan has no paid rate.'], ['Standard (S0)', 'None listed for these voices', 'Every character is billed. Microsoft’s own example uses $15 per million.']], 'parts'));
+  out.push(h('How Workers AI bills'), p('Workers AI runs the chat and turns recordings into text. Cloudflare measures that work in neurons: longer chats, longer recordings and bigger models use more. The count starts over at midnight UTC, which is 6 pm Central in winter and 7 pm in summer.'));
+  out.push(table(['Plan', 'Free amount', 'After that'], [['Workers Free', '10,000 neurons each day', 'Requests fail until the count starts over. Nothing is billed.'], ['Workers Paid', '10,000 neurons each day', '$0.011 for every extra 1,000 neurons, on top of the plan’s $5 a month.']], 'parts'));
+  if (ready) { const t = k => sum(r => r.day === today && r.kind === k); out.push(p(`So far today: ${t('chat') === 1 ? '1 chat reply' : num(t('chat')) + ' chat replies'}, ${many(t('lookup'), 'lookup')} and ${many(t('heard'), 'recording')}. This site doesn’t count neurons. Cloudflare’s Workers AI page shows them.`)); }
+  out.push(h('What keeps the bill at zero'), el('ol', 'steps', ...['The Azure Speech resource stays on Free (F0).', 'The Cloudflare account stays on Workers Free.', 'The natural voices stay behind the passcode, so visitors can’t use up the characters.'].map(x => el('li', '', el('span', '', x)))));
   return out;
 }
 function runs() {
@@ -39,7 +63,7 @@ function changes() {
   const c = data.record.changes, NS = 'http://www.w3.org/2000/svg', delta = n => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 48 44'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<path d="M24 3 45 41H3Z" fill="none" stroke="#ff8d7c" stroke-width="2.500" stroke-linejoin="round"/><text x="24" y="35" text-anchor="middle" font-size="18" font-weight="650" fill="#ff8d7c"></text>'; s.lastChild.textContent = n; return s; };
   return [p(c.intro, 'lead'), el('ol', 'reds', ...c.list.map(([t, was, now, why], i) => el('li', '', delta(i + 1), el('div', '', el('h3', '', t), el('p', '', el('s', '', was)), el('p', 'now', now), el('p', 'because', why)))))];
 }
-const SHEETS = [['Use', use], ['How it runs', runs], ['How it was made', built], ['Field changes', changes]], index = document.querySelector('.index');
+const SHEETS = [['Use', use], ['Limits and bills', bills], ['How it runs', runs], ['How it was made', built], ['Field changes', changes]], index = document.querySelector('.index');
 function draw(i, focus) { [...index.children].forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; if (k === i && focus) b.focus(); }); $('no').textContent = `${i + 1} of ${SHEETS.length}`; $('view').replaceChildren(...SHEETS[i][1]()); }
 SHEETS.forEach(([t], i) => { const b = el('button', '', el('b', '', `Sheet ${i + 1}`), el('span', '', t)); b.type = 'button'; b.setAttribute('role', 'tab'); b.onclick = () => draw(i); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) draw((i + d + SHEETS.length) % SHEETS.length, true); }; index.append(b); });
 
