@@ -228,6 +228,7 @@ const newPad = t => { const p = pad(t); pads.push(p); return p; };
 const oops = again => screen(el('div', 'msg error', "The characters couldn't load. Check your connection."), btn('Try again', again, ''));
 const title = (t, back) => { const b = el('div', 'bar'), h = el('h2', '', t); h.tabIndex = -1; b.append(h); if (back) b.append(btn('Close', back)); return [b, h]; };
 
+let guide; // built once, so it keeps its place
 function home() {
   const card = el('div', 'card'), [bar] = title('Read and write Japanese'), d = current(), r = due().length, n = d ? Math.min(freshLeft(), d.items.length - begun(d)) : 0;
   card.append(bar, el('p', '', 'Japanese uses three sets of characters together. Learn them in this order, a few a day.'));
@@ -245,7 +246,7 @@ function home() {
   for (const [t, s] of [['New characters', per], ['Learn from', dk]]) { const l = el('label', '', t); l.append(s); set.append(l); } card.append(set);
   const how = el('details'), sm = el('summary', '', 'Why this works'); how.append(sm);
   ['Watch the strokes, trace them, then write the character from memory. Recalling it is what makes it stick.', 'Each character comes back just before you’d forget it: after 1 day, then 2, 4, 8, 16, 35 and 90. Miss one and it returns sooner.', 'Kanji come with real words, because a reading is easier to remember inside a word than in a list.', 'Drop rōmaji as soon as you know hiragana. In the Speak tab, switch on Kana and switch off Rōmaji.'].forEach(t => how.append(el('p', '', t))); card.append(how);
-  screen(card, chart());
+  screen(card, ...(window.romajiGuide ? [guide ||= window.romajiGuide()] : []), chart());
 }
 let shown = 'h';
 function chart() {

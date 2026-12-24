@@ -1,4 +1,4 @@
-/* Kaiwa only. Rōmaji is computed from the kana reading, so it always matches the kana shown. */
+/* Kaiwa only. window.toRoma gives one kana at a time, for the sound-it-out cards. Rōmaji is computed from the kana reading, so it always matches the kana shown. */
 const toRomaji = (() => {
   const T = {}, add = (k, r) => k.split(' ').forEach((c, i) => T[c] = r.split(' ')[i]);
   add('あ い う え お か き く け こ が ぎ ぐ げ ご さ し す せ そ ざ じ ず ぜ ぞ た ち つ て と だ ぢ づ で ど', 'a i u e o ka ki ku ke ko ga gi gu ge go sa shi su se so za ji zu ze zo ta chi tsu te to da ji zu de do');
@@ -35,3 +35,4 @@ const toRomaji = (() => {
     return s.replace(/(^|[.?!] )([a-z])/g, (m, a, b) => a + b.toUpperCase());
   };
 })();
+window.toRoma = k => ({ は: 'ha', へ: 'he', を: 'o' })[k] || toRomaji(k).toLowerCase(); // alone, は and へ are sounds here, not the particles wa and e
