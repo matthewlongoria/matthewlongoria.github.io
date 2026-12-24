@@ -428,7 +428,7 @@ function sayBack(button, idle, tell, got) {
     catch (e) { tell(e.message); } finally { button.disabled = false; }
   } });
 }
-window.tutor = { api, wake, hasLang, closed, accent, deviceVoice: l => { const v = chosen(l); return v ? nick(v) : ''; }, store, day, did, el, btn, speak, get canRecord() { return canRecord && !closed(); }, sayBack, dropRec, saveBtn, saved, show, partner, sideName: () => (region() ? partner() : T.also.person), busy: () => Boolean(S), 
+window.tutor = { api, wake, hasLang, closed, accent, deviceVoice: l => { const v = chosen(l); return v ? nick(v) : ''; }, store, day, did, el, btn, speak, get canRecord() { return canRecord && !closed(); }, sayBack, dropRec, saveBtn, saved, show, partner, sex: () => { const s = side(), v = s === 'basic' && chosen(); return s === 'basic' ? (v ? sex(v) : '') : s === 'male' ? 'man' : 'woman'; }, sideName: () => (region() ? partner() : T.also.person), busy: () => Boolean(S), 
   pick(scene) { const r = document.querySelector(`[name=scene][value=${scene}]`); r.checked = true; $('customWrap').hidden = true; $('recap').hidden = $('memory').hidden = true; $('setup').hidden = false; show('speak'); $('setup').scrollIntoView({ block: 'start' }); $('start').focus({ preventScroll: true }); } };
 $('toPhrases').onclick = () => show('phrases');
 show(tabs.some(t => '#' + t.dataset.tab === location.hash) ? location.hash.slice(1) : 'speak');
