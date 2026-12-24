@@ -277,6 +277,7 @@ function keep(s) {
     const hit = p.used && m.fixes.find(f => f.jp === p.used.jp);
     if (hit && !s.credited.has(hit.jp)) { s.credited.add(hit.jp); hit.ok += 1; if (hit.ok >= 2) m.fixes = m.fixes.filter(f => f !== hit); } // right in two sessions: learned
   });
+  s.memory.facts = recall().facts; // so the tutor still knows them once the message that said so is no longer sent
 }
 function recall() {
   const m = mem(); if (!m.on) return { facts: [], practice: [] };
@@ -293,11 +294,13 @@ function drawMem() {
 }
 
 /* ---------- conversation ---------- */
+// Only the latest messages go to the tutor, which keeps long chats from using up the day's free AI. An even number, so it starts on the tutor's line as a whole chat does.
+const RECENT = 12;
 async function nextTurn() {
   const mine = S; setBusy(true, partner() + ' is thinking…'); msg('error', ''); $('hintBtn').hidden = $('hints').hidden = true;
   let t;
   try {
-    t = await api('/chat', { ...(S.lang && { lang: S.lang }), scene: S.scene, level: S.level, voice: S.voice, memory: { facts: S.memory.facts, practice: S.memory.practice.map(f => ({ jp: f.jp, said: f.said, note: f.note })) }, messages: S.turns.map(x => ({ role: x.role, content: x.jp })) });
+    t = await api('/chat', { ...(S.lang && { lang: S.lang }), scene: S.scene, level: S.level, voice: S.voice, memory: { facts: S.memory.facts, practice: S.memory.practice.map(f => ({ jp: f.jp, said: f.said, note: f.note })) }, messages: S.turns.slice(-RECENT).map(x => ({ role: x.role, content: x.jp })) });
   } catch (e) {
     if (S !== mine) return;
     // take the unanswered message back so it can be resent
