@@ -79,8 +79,56 @@ docēre|to teach|Docēre est discere.|To teach is to learn.|doceō, docēs, doce
 lūdere|to play|Puerī lūdere volunt.|The boys want to play.|lūdō, lūdis, lūdit
 rīdēre|to laugh|Rīdēre bonum est.|It is good to laugh.|rīdeō, rīdēs, rīdet
 cantāre|to sing|Cantāre nōn possum.|I can’t sing.|cantō, cantās, cantat
+# verbs3|Doing things|Agere
+vocāre|to call|Māter puerōs vocat.|The mother calls the boys.
+portāre|to carry|Servus aquam portat.|The slave carries water.
+aperīre|to open|Iānuam aperīre nōn possum.|I can’t open the door.
+claudere|to close|Portam nocte claudunt.|They close the gate at night.
+capere|to take, to catch|Fēlēs mūrem capit.|The cat catches the mouse.
+mittere|to send|Epistulam ad amīcum mittō.|I’m sending a letter to a friend.
+pōnere|to put|Librum in mēnsā pōnit.|She puts the book on the table.
+nāvigāre|to sail|Per mare nāvigāmus.|We’re sailing across the sea.
+pugnāre|to fight|Mīlitēs fortiter pugnant.|The soldiers fight bravely.
+vincere|to win, to defeat|Amor omnia vincit.|Love conquers everything.|Virgil wrote it as omnia vincit Amor
+clāmāre|to shout|Cūr clāmās?|Why are you shouting?
+rogāre|to ask|Magistrum rogō.|I’m asking the teacher.
+respondēre|to answer|Discipulus nōn respondet.|The student doesn’t answer.
+labōrāre|to work|Agricola in agrō labōrat.|The farmer is working in the field.
+timēre|to fear|Canem nōn timeō.|I’m not afraid of the dog.
+# rome|The people of Rome|Populus Rōmānus
+populus|the people|Populus in forō est.|The people are in the forum.|One big group, so it takes “is”
+cīvis|citizen|Cīvis Rōmānus sum.|I am a Roman citizen.
+senātor|senator|Senātor togam gerit.|The senator wears a toga.
+imperātor|general, emperor|Imperātor mīlitēs laudat.|The general praises the soldiers.
+mīles|soldier|Mīles gladium habet.|The soldier has a sword.
+gladius|sword|Gladius novus est.|The sword is new.
+agricola|farmer|Agricola equōs habet.|The farmer has horses.|Looks like a she, but it’s a he
+nauta|sailor|Nauta stēllās spectat.|The sailor watches the stars.
+mercātor|merchant|Mercātor vīnum vēndit.|The merchant sells wine.
+servus|slave|Servus iānuam aperit.|The slave opens the door.
+medicus|doctor|Medicus oculōs spectat.|The doctor looks at the eyes.
+poēta|poet|Poēta dē amōre scrībit.|The poet writes about love.
+deus|god|Neptūnus deus maris est.|Neptune is the god of the sea.
+toga|toga|Toga alba est.|The toga is white.
+pīrāta|pirate|Pīrāta nāvem capit.|The pirate captures the ship.
+# describe2|What it’s like|Quālis est?
+longus|long|Fābula longa est.|The story is long.
+brevis|short|Vīta brevis est.|Life is short.
+altus|high, deep|Mōns altus est.|The mountain is high.
+gravis|heavy, serious|Liber gravis est.|The book is heavy.
+fortis|brave, strong|Leō fortis est.|The lion is brave.
+celer|fast|Equus celer est.|The horse is fast.
+tardus|slow|Bōs tardus est.|The ox is slow.
+plēnus|full|Forum plēnum est.|The forum is full.
+clārus|bright, famous|Lūna clāra est.|The moon is bright.
+albus|white|Equus albus est.|The horse is white.
+niger|black|Canis niger est.|The dog is black.
+ruber|red|Ūva rubra est.|The grape is red.
+dīves|rich|Mercātor dīves est.|The merchant is rich.
+pauper|poor|Poēta pauper est.|The poet is poor.
+sōlus|alone|Rēx sōlus sedet.|The king sits alone.
 `;
-window.WGROUPS = [['Start here', 'people time food verbs describe glue'], ['The Roman day', 'town home number mind'], ['Out in the world', 'animals nature verbs2']];
+window.WGROUPS = [['Start here', 'people time food verbs describe describe2 glue'], ['The Roman day', 'town home number mind'], ['Out in the world', 'animals nature verbs2 verbs3 rome']];
 window.READS.push(
 { id: 'r4', lv: 2, t: 'The fox and the grapes', jp: 'Vulpēs et ūva', see: 'An old fable, told in the present.', lines: [
 ['Vulpēs ūvam in altā vīneā videt.', '', 'A fox sees a bunch of grapes high on a vine.'], ['Ūvam edere vult, sed nimis alta est.', '', 'She wants to eat the grapes, but they’re too high.'], ['Iterum atque iterum salit.', '', 'She jumps again and again.'], ['Ūvam tangere nōn potest.', '', 'She can’t touch the grapes.'], ['Tandem discēdit et dīcit: «Ūva acerba est.»', '', 'At last she goes away and says, “The grapes are sour.”']],

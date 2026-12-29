@@ -89,4 +89,28 @@ A Tu me manquerais.|I’d miss you.
 B Moi aussi, mais je viendrais te voir. Pour les restaurants.|I’d miss you too, but I’d come see you. For the restaurants.
 ? What’s she afraid of?|That it’s too far|That it’s too hard|That it pays too little
 ? What does he say he’d do?|Go for a year|Stay home|Ask their parents
+# d9|2|At the doctor|Chez le médecin|You’ve been coughing for three days.|The doctor, f|You, m
+A Bonjour. Qu’est-ce qui ne va pas ?|Hello. What’s wrong?
+B Je tousse depuis trois jours, et j’ai mal à la gorge.|I’ve been coughing for three days, and my throat hurts.
+A Vous avez de la fièvre ?|Do you have a fever?
+B Un peu, surtout le soir.|A little, mostly in the evening.
+A Ouvrez la bouche, s’il vous plaît. Oui, c’est rouge.|Open your mouth, please. Yes, it’s red.
+B C’est grave ?|Is it serious?
+A Non, c’est un gros rhume. Reposez-vous et buvez beaucoup.|No, it’s a bad cold. Rest and drink a lot.
+B Merci, docteur.|Thank you, doctor.
+? How long has he been coughing?|Three days|Three weeks|Since last night
+? Why the present tense in “Je tousse depuis…”?|He’s still coughing|He stopped|He’s being polite
+? What is it?|A bad cold|The flu|An allergy
+# d10|3|A cabin in the woods|Au chalet|You’re planning a weekend in the Laurentians.|Your friend, m|You, f
+A Si on louait un chalet en fin de semaine ?|What if we rented a cabin this weekend?
+B Bonne idée ! Il faut que je demande congé vendredi.|Good idea! I’ll have to ask for Friday off.
+A Il y a un foyer et un lac juste à côté.|There’s a fireplace and a lake right next to it.
+B S’il fait assez froid, on pourra patiner.|If it’s cold enough, we’ll be able to skate.
+A Apporte ta tuque et des bas chauds.|Bring your winter hat and warm socks.
+B Et toi, apporte le sirop d’érable !|And you bring the maple syrup!
+A J’en ai déjà mis trois bouteilles dans l’auto.|I’ve already put three bottles in the car.
+B Trois ? Pour deux jours ?|Three? For two days?
+? Which phrase is Québec for “this weekend”?|en fin de semaine|ce week-end|la semaine
+? What does she need to do first?|Ask for Friday off|Buy skates|Rent a car
+? What do bas mean in Québec?|Socks|Low tables|Boots
 `;

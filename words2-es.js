@@ -127,8 +127,72 @@ el zancudo|mosquito|Me picó un zancudo.|A mosquito bit me.
 la mariposa|butterfly|Las mariposas llegan en noviembre.|The butterflies arrive in November.|The monarchs, to Michoacán
 el venado|deer|Un venado cruzó el camino.|A deer crossed the road.
 el tlacuache|opossum|Hay un tlacuache en la basura.|There’s an opossum in the trash.|From Náhuatl
+# verbs2|More verbs|Más verbos
+abrir|to open|¿Puedes abrir la ventana?|Can you open the window?
+cerrar|to close|Hay que cerrar la puerta con llave.|We have to lock the door.
+empezar|to start|La película va a empezar.|The movie’s about to start.
+terminar|to finish|Quiero terminar hoy.|I want to finish today.
+esperar|to wait, to hope|Tienes que esperar un poquito.|You have to wait a little.
+pagar|to pay|¿Dónde puedo pagar?|Where can I pay?
+comprar|to buy|Tengo que comprar leche.|I have to buy milk.
+vender|to sell|Quiero vender mi carro.|I want to sell my car.
+dormir|to sleep|No pude dormir anoche.|I couldn’t sleep last night.
+manejar|to drive|Mi papá me enseñó a manejar.|My dad taught me to drive.|conducir in Spain
+caminar|to walk|Vamos a caminar un rato.|Let’s walk for a while.
+correr|to run|Me gusta correr en la mañana.|I like running in the morning.
+olvidar|to forget|No vayas a olvidar las llaves.|Don’t forget the keys.
+recordar|to remember|No puedo recordar su nombre.|I can’t remember his name.
+platicar|to chat|Nos quedamos a platicar un rato.|We stayed to chat for a while.|This app’s name comes from it
+# kitchen|In the kitchen|En la cocina
+la olla|pot|Los frijoles están en la olla.|The beans are in the pot.
+el sartén|frying pan|Primero calienta el sartén.|Heat the pan first.|la sartén in Spain
+el comal|flat griddle|Las tortillas van en el comal.|The tortillas go on the griddle.
+el cuchillo|knife|Ese cuchillo ya no corta.|That knife doesn’t cut anymore.
+la cuchara|spoon|Pásame una cuchara, por favor.|Pass me a spoon, please.
+el tenedor|fork|Se me cayó el tenedor.|I dropped my fork.
+la estufa|stove|¿Apagaste la estufa?|Did you turn off the stove?
+el refri|fridge|Hay salsa en el refri.|There’s salsa in the fridge.|Short for refrigerador
+la sal|salt|Le falta sal.|It needs salt.
+el azúcar|sugar|Sin azúcar, por favor.|No sugar, please.
+el ajo|garlic|La cocina huele a ajo.|The kitchen smells like garlic.
+la masa|corn dough|La masa ya está lista.|The dough is ready.
+la receta|recipe|Es la receta de mi abuela.|It’s my grandma’s recipe.|Also a doctor’s prescription
+cocinar|to cook|Me gusta cocinar con mi papá.|I like cooking with my dad.
+probar|to taste, to try|¿Quieres probar la salsa?|Do you want to try the salsa?
+# clothes|Clothes and looks|La ropa
+el pantalón|pants|Este pantalón me queda grande.|These pants are too big on me.
+el vestido|dress|Ese vestido está precioso.|That dress is gorgeous.
+la falda|skirt|La falda es de algodón.|The skirt is cotton.
+la chamarra|jacket|Llévate una chamarra.|Take a jacket.|chaqueta in many other countries
+el sombrero|hat|El sombrero es de palma.|The hat is made of palm.
+la gorra|cap|Dejé la gorra en el carro.|I left my cap in the car.
+las botas|boots|Mis botas son de piel.|My boots are leather.
+los calcetines|socks|No encuentro mis calcetines.|I can’t find my socks.
+el cinturón|belt|Necesito un cinturón.|I need a belt.
+los lentes|glasses|No veo nada sin lentes.|I can’t see a thing without glasses.
+el anillo|ring|El anillo era de mi abuela.|The ring was my grandma’s.
+el pelo|hair|Tiene el pelo largo.|She has long hair.
+alto|tall|Mi primo es muy alto.|My cousin is very tall.
+bajo|short (height)|Soy el más bajo de la familia.|I’m the shortest in the family.
+guapo|good-looking|¡Qué guapo te ves!|You look so handsome!
+# describe|What it’s like|Cómo es
+lleno|full|Estoy lleno, gracias.|I’m full, thanks.
+vacío|empty|El tanque está vacío.|The tank is empty.
+limpio|clean|El baño está limpio.|The bathroom is clean.
+sucio|dirty|El vaso está sucio.|The glass is dirty.
+rápido|fast|Es un tren muy rápido.|It’s a very fast train.
+lento|slow|El internet está muy lento.|The internet is really slow.
+largo|long|Fue un día muy largo.|It was a very long day.|Not “large”
+corto|short (length)|El camino es corto.|The way is short.
+pesado|heavy|Está muy pesado para mí.|It’s too heavy for me.
+abierto|open|¿Está abierto todavía?|Is it still open?
+cerrado|closed|El banco ya está cerrado.|The bank is already closed.
+fuerte|strong|El café está muy fuerte.|The coffee is very strong.
+raro|strange|Oí un ruido raro.|I heard a strange noise.
+mismo|same|Vivimos en el mismo barrio.|We live in the same neighborhood.
+otro|another, other|¿Me da otro, por favor?|Could I have another, please?|Never “un otro”
 `;
-window.WGROUPS = [['Start here', 'people time food verbs feel glue'], ['Out and about', 'out travel stay shop trouble'], ['Every day', 'home body work phone party'], ['The world outside', 'weather animals']];
+window.WGROUPS = [['Start here', 'people time food verbs verbs2 feel describe glue'], ['Out and about', 'out travel stay shop trouble'], ['Every day', 'home kitchen clothes body work phone party'], ['The world outside', 'weather animals']];
 window.READS.push(
 { id: 'r5', lv: 2, t: 'The phone call', jp: 'La llamada', see: 'Ser and estar in the same short story.', lines: [
 ['Mi abuela no usa celular.', '', 'My grandma doesn’t use a cell phone.'], ['Dice que está muy ocupada para esas cosas.', '', 'She says she’s too busy for those things.'], ['Ayer mi primo le regaló uno.', '', 'Yesterday my cousin gave her one.'], ['Hoy me llamó siete veces.', '', 'Today she called me seven times.'], ['La primera fue para preguntar si ya comí.', '', 'The first was to ask whether I’d eaten.'], ['Las otras seis también.', '', 'So were the other six.']],

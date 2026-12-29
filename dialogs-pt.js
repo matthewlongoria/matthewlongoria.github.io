@@ -89,4 +89,28 @@ B Combinado. Tomara que faça sol!|It’s a deal. I hope it’s sunny!
 ? What’s the plan if it rains?|A movie|The waterfall|Stay in bed
 ? What time will he call?|Nine|Six|Seven
 ? “Tomara que” means…|I hope that|I take it that|It’s too bad that
+# d9|2|A lost phone|Perdi o celular|You left it in a taxi. You think.|You, f|The driver, m
+A Alô? Quem está falando?|Hello? Who’s speaking?
+B É o motorista do táxi. Achei esse celular no banco.|It’s the taxi driver. I found this phone on the seat.
+A Graças a Deus! É meu!|Thank God! It’s mine!
+B Onde a senhora está agora?|Where are you now, ma’am?
+A Estou no hotel, em Ipanema.|I’m at the hotel, in Ipanema.
+B Passo aí em vinte minutos.|I’ll come by in twenty minutes.
+A O senhor é um anjo! Eu pago a corrida.|You’re an angel! I’ll pay for the ride.
+B Imagina! Já estou indo.|Don’t mention it! I’m on my way.
+? Where was the phone?|On the seat|On the beach|At the hotel
+? What does Imagina! mean here?|Don’t mention it|Picture this|Hurry up
+? How do they show respect?|a senhora, o senhor|você|tu
+# d10|3|A birthday surprise|A surpresa|You’re planning a party, and she must not find out.|Your friend, f|You, m
+A Ela já sabe de alguma coisa?|Does she know anything yet?
+B Não. Eu disse que a gente ia jantar fora.|No. I said we were going out to dinner.
+A Boa! Você quer que eu traga o bolo?|Nice! Do you want me to bring the cake?
+B Quero. E pede pro João trazer o violão.|I do. And ask João to bring his guitar.
+A A que horas a gente se esconde?|What time do we hide?
+B Às sete. Quando ela abrir a porta, todo mundo grita.|At seven. When she opens the door, everybody shouts.
+A E se ela chegar atrasada?|And if she’s late?
+B Ela sempre chega atrasada. Marquei com ela às seis!|She’s always late. I told her six!
+? What did he tell her?|They’re going out to dinner|There’s a party|He’s sick
+? Who’s bringing the cake?|Your friend|João|He is
+? Why did he say six?|She’s always late|The party is at six|The cake comes at six
 `;

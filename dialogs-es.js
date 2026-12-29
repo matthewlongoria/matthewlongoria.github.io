@@ -91,4 +91,28 @@ B Solo si pasamos por barbacoa.|Only if we stop for barbacoa.
 ? What does his mother want?|For him to stay|For him to go|For him to call
 ? What’s the advice?|Visit first|Say yes now|Say no
 ? Which verb is a wish, not a fact?|me quede|dice|quiero
+# d9|2|A flat tire|Se ponchó la llanta|The road to Laredo, two in the afternoon, no shade.|You, f|A man in a pickup, m
+A Buenas tardes. ¿Me puede ayudar? Se me ponchó la llanta.|Good afternoon. Can you help me? I’ve got a flat tire.
+B Claro que sí. ¿Trae llanta de refacción?|Of course. Do you have a spare?
+A Sí, pero no tengo gato.|Yes, but I don’t have a jack.
+B Yo traigo uno. Póngase en la sombra de la troca.|I’ve got one. Stand in the shade of the truck.
+A Muchísimas gracias. ¿Cuánto le debo?|Thank you so much. How much do I owe you?
+B Nada, hombre. Hoy por ti, mañana por mí.|Nothing at all. You today, me tomorrow.
+A Por lo menos llévese un refresco.|At least take a soda.
+B Eso sí se lo acepto.|That I’ll accept.
+? What’s the gato here?|A car jack|A cat|A spare tire
+? What does the saying at the end mean?|People help each other|Pay me tomorrow|I’ll be back
+? Do they use tú or usted with each other?|Usted, except in the saying|Tú|Vos
+# d10|3|Leaving a message|Deje su recado|You’re calling about an apartment.|The landlady’s son, m|You, f
+A ¿Bueno?|Hello?
+B Buenas tardes. ¿Se encuentra la señora Garza?|Good afternoon. Is Mrs. Garza in?
+A Fíjese que acaba de salir. ¿Quién la busca?|I’m afraid she just stepped out. Who’s calling?
+B Me llamo Elena. Llamo por el departamento que se renta.|My name’s Elena. I’m calling about the apartment for rent.
+A ¿Quiere que le diga algo?|Would you like me to tell her something?
+B Sí, dígale que me llame cuando pueda, por favor.|Yes, tell her to call me when she can, please.
+A Con mucho gusto. Yo le digo en cuanto llegue.|Gladly. I’ll tell her as soon as she gets in.
+B Muy amable. Que esté bien.|That’s very kind. Take care.
+? Where’s Mrs. Garza?|She just left|She’s asleep|She’s at work
+? How do people often answer the phone in Mexico?|¿Bueno?|¿Dígame?|¿Aló?
+? Why llame and not llama?|It’s a request|It’s in the past|It’s a fact
 `;

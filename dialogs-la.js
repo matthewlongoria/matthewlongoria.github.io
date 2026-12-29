@@ -55,4 +55,28 @@ A Quid faciam? Tōtum diem ambulāvī.|What am I to do? I’ve been walking all 
 B Flūmen semper apertum est!|The river is always open!
 ? Why are the baths closed?|The key is lost|It’s a holiday|There’s no water
 ? What does she suggest?|The river|An inn|Coming back tomorrow
+# d6|1|Is this your dog?|Canis tuus|A muddy dog has just run into your garden.|You, f|A boy at the gate, m
+A Salvē, puer! Estne hic canis tuus?|Hello, boy! Is this dog yours?
+B Ita, canis meus est. Ignōsce!|Yes, he’s my dog. I’m sorry!
+A Quid est nōmen eius?|What’s his name?
+B Ferōx vocātur.|He’s called Ferox.
+A Ferōx? Sed parvus est!|Ferox? But he’s small!
+B Parvus est, sed fortis.|He’s small, but brave.
+A Cūr nunc sub mēnsā sedet?|Then why is he sitting under the table?
+B Quia fēlem tuam videt.|Because he sees your cat.
+? What does the dog’s name suggest?|Fierce|Tiny|Happy
+? Why is he under the table?|He saw the cat|He’s hungry|It’s raining
+? What does -ne on Estne do?|Makes it a question|Says no|Makes it past
+# d7|2|Before the ship leaves|In portū|The harbor at Ostia. The wind is good.|You, m|The captain, m
+A Quō nāvigat haec nāvis?|Where is this ship sailing?
+B In Graeciam nāvigāmus. Vīsne venīre?|We’re sailing to Greece. Do you want to come?
+A Volō! Quandō nāvigātis?|I do! When do you sail?
+B Hodiē, sī ventus bonus est.|Today, if the wind is good.
+A Estne mare tranquillum?|Is the sea calm?
+B Nunc tranquillum est. Crās, quis scit?|It’s calm now. Tomorrow, who knows?
+A Timeō tempestātēs.|I’m afraid of storms.
+B Fortēs fortūna adiuvat!|Fortune helps the brave!
+? Where is the ship going?|Greece|Egypt|Spain
+? What does he fear?|Storms|Pirates|Being late
+? In Graeciam means…|To Greece|In Greece|From Greece
 `;

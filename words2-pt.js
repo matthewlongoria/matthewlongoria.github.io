@@ -127,8 +127,72 @@ a onça|jaguar|A onça vive no Pantanal.|The jaguar lives in the Pantanal.
 o golfinho|dolphin|Vimos três golfinhos.|We saw three dolphins.
 a barata|cockroach|Socorro, uma barata!|Help, a cockroach!|barata is also “cheap”
 o mosquito|mosquito|Tem muito mosquito à noite.|There are a lot of mosquitoes at night.
+# verbs2|More verbs|Mais verbos
+abrir|to open|Você pode abrir a janela?|Can you open the window?
+fechar|to close|Tem que fechar a porta.|You have to close the door.
+começar|to start|O filme vai começar.|The movie’s about to start.
+terminar|to finish|Quero terminar hoje.|I want to finish today.
+esperar|to wait, to hope|Pode esperar um pouquinho?|Can you wait a little?
+pagar|to pay|Onde eu posso pagar?|Where can I pay?
+comprar|to buy|Preciso comprar leite.|I need to buy milk.
+vender|to sell|Ele quer vender o carro.|He wants to sell the car.
+dormir|to sleep|Não consegui dormir ontem.|I couldn’t sleep last night.
+dirigir|to drive|Meu pai me ensinou a dirigir.|My dad taught me to drive.|conduzir in Portugal
+andar|to walk|Vamos andar na praia.|Let’s walk on the beach.
+correr|to run|Gosto de correr na orla.|I like running along the beachfront.
+esquecer|to forget|Não vai esquecer a chave!|Don’t go forgetting the key!
+lembrar|to remember|Não consigo lembrar o nome dele.|I can’t remember his name.
+bater papo|to chat|A gente parou pra bater papo.|We stopped to chat.|The name Papo comes from this
+# kitchen|In the kitchen|Na cozinha
+a panela|pot|O feijão está na panela.|The beans are in the pot.
+a frigideira|frying pan|A frigideira está quente.|The frying pan is hot.
+a faca|knife|Essa faca não corta mais.|This knife doesn’t cut anymore.
+o garfo|fork|Falta um garfo.|There’s a fork missing.
+a colher|spoon|Me passa uma colher?|Can you pass me a spoon?
+o fogão|stove|Você desligou o fogão?|Did you turn off the stove?
+a geladeira|fridge|Tem suco na geladeira.|There’s juice in the fridge.|frigorífico in Portugal
+o alho|garlic|Que cheiro bom de alho!|What a nice smell of garlic!
+a cebola|onion|Sem cebola, por favor.|No onion, please.
+o leite|milk|Um café com leite, por favor.|A coffee with milk, please.
+a farofa|toasted cassava flour|Churrasco sem farofa não dá.|You can’t have barbecue without farofa.
+o coco|coconut|Uma água de coco bem gelada.|A nice cold coconut water.|Stress the first “co”
+a receita|recipe|É a receita da minha avó.|It’s my grandma’s recipe.
+cozinhar|to cook|Gosto de cozinhar no domingo.|I like cooking on Sundays.
+provar|to taste, to try|Quer provar o molho?|Do you want to try the sauce?
+# clothes|Clothes and looks|A roupa
+a calça|pants|Essa calça ficou grande.|These pants are too big.|calças in Portugal
+o vestido|dress|Que vestido lindo!|What a gorgeous dress!
+a saia|skirt|A saia é de algodão.|The skirt is cotton.
+a bermuda|knee-length shorts|Pode ir de bermuda.|You can go in shorts.
+a camiseta|T-shirt|Comprei uma camiseta do time.|I bought a team T-shirt.
+o casaco|coat, jacket|Leva um casaco.|Take a jacket.
+o chapéu|hat|Esse chapéu protege do sol.|This hat keeps the sun off.
+o boné|cap|Esqueci o boné no carro.|I left my cap in the car.
+a meia|sock|Não acho a outra meia.|I can’t find the other sock.
+o tênis|sneakers|Meu tênis molhou.|My sneakers got wet.|ténis in Portugal
+os óculos|glasses|Não vejo nada sem óculos.|I can’t see a thing without glasses.
+a sunga|men’s swim briefs|Todo mundo usa sunga aqui.|Everybody wears swim briefs here.
+o cabelo|hair|Ela tem cabelo comprido.|She has long hair.
+alto|tall|Meu primo é muito alto.|My cousin is very tall.
+baixo|short (height)|Sou o mais baixo da família.|I’m the shortest in the family.
+# describe|What it’s like|Como é
+cheio|full|O ônibus está cheio.|The bus is full.
+vazio|empty|O copo está vazio.|The glass is empty.
+limpo|clean|O quarto está limpo.|The room is clean.
+sujo|dirty|Meu tênis está sujo.|My sneakers are dirty.
+rápido|fast|O metrô é mais rápido.|The subway is faster.
+lento|slow|O wi-fi está lento.|The Wi-Fi is slow.
+comprido|long|Foi um dia bem comprido.|It was a really long day.|Not “complicated”
+curto|short (length)|O caminho é curto.|The way is short.
+pesado|heavy|Está pesado demais pra mim.|It’s too heavy for me.
+leve|light (weight)|Quero alguma coisa leve.|I want something light.
+aberto|open|Ainda está aberto?|Is it still open?
+fechado|closed|O museu está fechado hoje.|The museum is closed today.
+forte|strong|O café daqui é forte.|The coffee here is strong.
+esquisito|strange|Ouvi um barulho esquisito.|I heard a strange noise.|Not “exquisite.” That’s Spanish and English
+outro|another, other|Me vê outro, por favor.|Get me another one, please.
 `;
-window.WGROUPS = [['Start here', 'people time food verbs feel glue'], ['Out and about', 'out travel stay shop trouble'], ['Every day', 'home body work phone party'], ['The world outside', 'weather animals']];
+window.WGROUPS = [['Start here', 'people time food verbs verbs2 feel describe glue'], ['Out and about', 'out travel stay shop trouble'], ['Every day', 'home kitchen clothes body work phone party'], ['The world outside', 'weather animals']];
 window.READS.push(
 { id: 'r5', lv: 2, t: 'The dog on the beach', jp: 'O cachorro na praia', see: 'The set (estava, tinha) and the action (chegou, pegou).', lines: [
 ['A praia estava cheia e eu estava quase dormindo.', '', 'The beach was packed and I was almost asleep.'], ['Um cachorro molhado chegou e deitou na minha toalha.', '', 'A wet dog came up and lay down on my towel.'], ['Ninguém sabia de quem ele era.', '', 'Nobody knew whose he was.'], ['Ele ficou comigo a tarde toda.', '', 'He stayed with me all afternoon.'], ['Quando fui embora, ele pegou meu chinelo.', '', 'When I left, he took my flip-flop.'], ['Voltei para o hotel com um pé só.', '', 'I went back to the hotel with one shoe on.']],

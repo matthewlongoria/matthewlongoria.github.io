@@ -127,8 +127,72 @@ l’orignal|moose|L’orignal est énorme.|The moose is enormous.|l’élan in F
 le renard|fox|Le renard est rusé.|The fox is sly.
 la grenouille|frog|La grenouille saute.|The frog jumps.
 le moustique|mosquito|Les moustiques m’adorent.|Mosquitoes love me.
+# verbs2|More verbs|Encore des verbes
+ouvrir|to open|Tu peux ouvrir la fenêtre ?|Can you open the window?
+fermer|to close|Il faut fermer la porte à clé.|We have to lock the door.
+commencer|to start|Le film va commencer.|The movie’s about to start.
+finir|to finish|Je veux finir aujourd’hui.|I want to finish today.
+attendre|to wait|Il faut attendre un peu.|We have to wait a little.
+acheter|to buy|Je dois acheter du lait.|I have to buy milk.
+vendre|to sell|Elle veut vendre sa voiture.|She wants to sell her car.
+dormir|to sleep|J’ai envie de dormir.|I feel like sleeping.
+conduire|to drive|Mon père m’a appris à conduire.|My dad taught me to drive.|In Québec, chauffer too
+marcher|to walk, to work (a machine)|On peut marcher jusqu’au port.|We can walk to the harbor.
+courir|to run|J’aime courir le matin.|I like running in the morning.
+oublier|to forget|Ne va pas oublier tes clés !|Don’t go forgetting your keys!
+écouter|to listen to|J’aime écouter la radio.|I like listening to the radio.
+regarder|to look at, to watch|On va regarder un film.|We’re going to watch a movie.
+trouver|to find|Je ne peux pas trouver mon billet.|I can’t find my ticket.
+# kitchen|In the kitchen|Dans la cuisine
+la casserole|saucepan|La soupe est dans la casserole.|The soup is in the pan.|Not a baked casserole
+la poêle|frying pan|La poêle est encore chaude.|The frying pan is still hot.
+le couteau|knife|Ce couteau ne coupe plus.|This knife doesn’t cut anymore.
+la fourchette|fork|Il manque une fourchette.|There’s a fork missing.
+la cuillère|spoon|Une cuillère, s’il vous plaît.|A spoon, please.
+le four|oven|La tarte est dans le four.|The pie is in the oven.
+le frigo|fridge|Il n’y a rien dans le frigo.|There’s nothing in the fridge.
+la farine|flour|Il faut 200 grammes de farine.|You need 200 grams of flour.
+l’ail|garlic|Ça sent l’ail.|It smells like garlic.
+l’oignon|onion|Une soupe à l’oignon, s’il vous plaît.|An onion soup, please.
+le lait|milk|Un café avec du lait.|A coffee with milk.
+la confiture|jam|C’est de la confiture maison.|It’s homemade jam.
+la recette|recipe|C’est la recette de ma grand-mère.|It’s my grandmother’s recipe.
+cuisiner|to cook|J’aime cuisiner le dimanche.|I like cooking on Sundays.
+goûter|to taste|Tu veux goûter la sauce ?|Do you want to taste the sauce?
+# clothes|Clothes and looks|Les vêtements
+le pantalon|pants|Ce pantalon est trop grand.|These pants are too big.
+la robe|dress|Elle porte une robe bleue.|She’s wearing a blue dress.
+la jupe|skirt|La jupe est en coton.|The skirt is cotton.
+le pull|sweater|Prends un pull, il fait froid.|Take a sweater, it’s cold.
+la veste|jacket|J’ai laissé ma veste au café.|I left my jacket at the café.
+l’écharpe|scarf|Mon écharpe est en laine.|My scarf is wool.
+le chapeau|hat|Ton chapeau est très chic.|Your hat is very stylish.
+la tuque|winter hat|Mets ta tuque !|Put your winter hat on!|Québec. In France, un bonnet
+le gant|glove|J’ai perdu un gant.|I’ve lost a glove.
+la botte|boot|Il y a de la neige dans ma botte.|There’s snow in my boot.
+la chaussette|sock|Il manque une chaussette.|There’s a sock missing.
+les lunettes|glasses|Je ne vois rien sans mes lunettes.|I can’t see a thing without my glasses.
+la ceinture|belt|Il me faut une ceinture.|I need a belt.
+les cheveux|hair|Elle a les cheveux longs.|She has long hair.|Always plural
+le parapluie|umbrella|N’oublie pas ton parapluie.|Don’t forget your umbrella.
+# describe|What it’s like|C’est comment ?
+plein|full|Le train est plein.|The train is full.|For food, say j’ai bien mangé
+vide|empty|Le frigo est vide.|The fridge is empty.
+propre|clean|Le verre est propre.|The glass is clean.
+sale|dirty|Mon manteau est sale.|My coat is dirty.
+rapide|fast|C’est un train très rapide.|It’s a very fast train.
+lent|slow|Le wifi est lent.|The Wi-Fi is slow.
+long|long|Le voyage est long.|The trip is long.
+court|short (length)|C’est un film très court.|It’s a very short film.
+lourd|heavy|Ce sac est trop lourd.|This bag is too heavy.
+léger|light (weight)|Je préfère un repas léger.|I’d rather have a light meal.
+ouvert|open|C’est encore ouvert ?|Is it still open?
+fermé|closed|Le musée est fermé le mardi.|The museum is closed on Tuesdays.
+fort|strong, loud|Le café est très fort.|The coffee is very strong.
+même|same|On habite dans la même rue.|We live on the same street.
+autre|other|Vous avez une autre taille ?|Do you have another size?
 `;
-window.WGROUPS = [['Start here', 'people time food verbs feel glue'], ['Out and about', 'out travel stay shop trouble'], ['Every day', 'home body work phone party'], ['The world outside', 'weather animals']];
+window.WGROUPS = [['Start here', 'people time food verbs verbs2 feel describe glue'], ['Out and about', 'out travel stay shop trouble'], ['Every day', 'home kitchen clothes body work phone party'], ['The world outside', 'weather animals']];
 window.READS.push(
 { id: 'r5', lv: 2, t: 'The wrong floor', jp: 'Le mauvais étage', see: 'On for “we,” and the everyday past.', lines: [
 ['On est arrivés à l’hôtel à minuit.', '', 'We got to the hotel at midnight.'], ['La dame a dit : « Chambre douze, au premier étage. »', '', 'The lady said, “Room twelve, premier étage.”'], ['On a cherché la chambre au rez-de-chaussée.', '', 'We looked for the room on the ground floor.'], ['Il n’y avait que la cuisine.', '', 'There was only the kitchen.'], ['Le cuisinier nous a donné de la soupe.', '', 'The cook gave us some soup.'], ['Le premier étage peut attendre.', '', 'The premier étage can wait.']],

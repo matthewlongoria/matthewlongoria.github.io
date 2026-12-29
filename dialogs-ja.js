@@ -163,4 +163,72 @@ B お母さんも、お元気で。|おかあさん も、 おげんき で。|Y
 ? What’s in the package?|Rice balls|Medicine|Photos
 ? Which phrase thanks someone for looking after you?|お世話になりました|お元気で|気をつけて
 ? Who’s coming next year?|He and his dad|Only him|The host mother
+# d15|1|At the convenience store|レジで|Midnight. A rice ball, a tea, and a cheerful clerk.|The clerk, m|You, f
+A いらっしゃいませ。お弁当は温めますか？|いらっしゃいませ。 おべんとう は あたためます か？|Welcome. Shall I heat up the boxed meal?
+B はい、お願いします。|はい、 おねがいします。|Yes, please.
+A 袋は要りますか？|ふくろ は いります か？|Do you need a bag?
+B いいえ、大丈夫です。|いいえ、 だいじょうぶ です。|No, I’m fine.
+A お箸は一つでいいですか？|おはし は ひとつ で いい です か？|Is one pair of chopsticks enough?
+B 二つください。|ふたつ ください。|Two, please.
+A 七百円です。|ななひゃくえん です。|That’s 700 yen.
+B カードでお願いします。|カード で おねがいします。|By card, please.
+? What does 大丈夫です mean here?|No, thank you|Yes, please|Are you OK?
+? How many pairs of chopsticks?|Two|One|None
+# d16|1|Which train?|どの電車？|Two trains, one platform, two minutes.|You, m|A student, f
+A すみません、この電車は京都に行きますか？|すみません、 この でんしゃ は きょうと に いきます か？|Excuse me, does this train go to Kyoto?
+B いいえ、これは奈良行きです。|いいえ、 これ は なら ゆき です。|No, this one’s for Nara.
+A 京都行きはどれですか？|きょうと ゆき は どれ です か？|Which one goes to Kyoto?
+B 次の電車です。三番線ですよ。|つぎ の でんしゃ です。 さんばんせん です よ。|The next one. It’s platform 3.
+A 三番線はどこですか？|さんばんせん は どこ です か？|Where’s platform 3?
+B あの階段の上です。急いでください！|あの かいだん の うえ です。 いそいで ください！|Up those stairs. Hurry!
+A ありがとうございます！|ありがとう ございます！|Thank you!
+? Where does the first train go?|Nara|Kyoto|Osaka
+? What does 行き after a place name mean?|Bound for|Coming from|Near
+# d17|2|The lost umbrella|忘れ物|You left something on the train an hour ago.|You, f|The station worker, m
+A すみません、電車に傘を忘れました。|すみません、 でんしゃ に かさ を わすれました。|Excuse me, I left my umbrella on the train.
+B どんな傘ですか？|どんな かさ です か？|What kind of umbrella?
+A 青くて、小さい傘です。|あおくて、 ちいさい かさ です。|It’s a small blue one.
+B 何時ごろの電車でしたか？|なんじ ごろ の でんしゃ でした か？|About what time was the train?
+A 二時ごろだと思います。|にじ ごろ だ と おもいます。|Around two, I think.
+B 少々お待ちください。……これですか？|しょうしょう おまち ください。…… これ です か？|One moment, please. ... Is this it?
+A あ、それです！見つかってよかったです。|あ、 それ です！ みつかって よかった です。|Oh, that’s it! I’m so glad you found it.
+B ここに名前を書いてください。|ここ に なまえ を かいて ください。|Please write your name here.
+? What’s the umbrella like?|Small and blue|Big and blue|Small and black
+? How does she join two adjectives?|青くて、小さい|青いと小さい|青いの小さい
+? What does she have to do at the end?|Write her name|Pay a fee|Show her ticket
+# d18|2|Trying on shoes|靴を履いてみる|Your feet are bigger than anything on the shelf.|You, m|The shop assistant, f
+A この靴を履いてみてもいいですか？|この くつ を はいて みて も いい です か？|May I try these shoes on?
+B はい、どうぞ。サイズはいかがですか？|はい、 どうぞ。 サイズ は いかが です か？|Yes, please do. How’s the size?
+A ちょっと小さいです。もっと大きいのはありますか？|ちょっと ちいさい です。 もっと おおきい の は あります か？|They’re a bit small. Do you have a bigger one?
+B 二十八センチまでございます。|にじゅうはっ センチ まで ございます。|We have up to 28 centimeters.
+A それをお願いします。……あ、ぴったりです。|それ を おねがいします。…… あ、 ぴったり です。|That one, please. ... Oh, it’s a perfect fit.
+B よくお似合いですよ。|よく おにあい です よ。|They look great on you.
+A じゃあ、これにします。|じゃあ、 これ に します。|Then I’ll take these.
+? What does 〜てみる add?|Trying something out|Finishing something|Having to do it
+? How are Japanese shoe sizes measured?|In centimeters|In inches|By age
+? What does これにします mean?|I’ll take this|I made this|I’ll be here
+# d19|2|A guest in someone’s home|お邪魔します|You’ve been invited to dinner. You’re holding a box of sweets.|Your host, f|You, m
+A いらっしゃい。どうぞ上がってください。|いらっしゃい。 どうぞ あがって ください。|Welcome. Please, come on in.
+B お邪魔します。|おじゃまします。|Thank you for having me.
+A 靴はここで脱いでくださいね。|くつ は ここ で ぬいで ください ね。|Please take your shoes off here.
+B はい。あの、これ、テキサスのお菓子です。どうぞ。|はい。 あの、 これ、 テキサス の おかし です。 どうぞ。|Sure. Um, these are sweets from Texas. Please, for you.
+A まあ、ありがとうございます。何か飲みますか？|まあ、 ありがとう ございます。 なにか のみます か？|Oh my, thank you. Would you like something to drink?
+B じゃあ、お茶をいただきます。|じゃあ、 おちゃ を いただきます。|Then I’ll have some tea, thank you.
+A もう少しでご飯ができますよ。|もう すこし で ごはん が できます よ。|Dinner’s almost ready.
+B 何か手伝いましょうか？|なにか てつだいましょう か？|Can I help with anything?
+? What do you say when you step inside?|お邪魔します|いらっしゃい|ただいま
+? What did he bring?|Sweets|Flowers|Tea
+? What does 〜ましょうか do at the end?|Offers to help|Asks for permission|Says no
+# d20|3|The talkative taxi driver|タクシーで|A long ride, and he’s curious about you.|The driver, m|You, f
+A お客さん、どちらからいらっしゃったんですか？|おきゃくさん、 どちら から いらっしゃった ん です か？|Where have you come from, miss?
+B アメリカのテキサスから来ました。|アメリカ の テキサス から きました。|I’m from Texas, in America.
+A へえ、遠いですね。日本語がお上手ですね。|へえ、 とおい です ね。 にほんご が おじょうず です ね。|Wow, that’s far. Your Japanese is very good.
+B いいえ、まだまだです。父と一緒に勉強しています。|いいえ、 まだまだ です。 ちち と いっしょ に べんきょう して います。|No, I’ve a long way to go. I study with my dad.
+A それはいいですね。日本は何回目ですか？|それ は いい です ね。 にほん は なんかいめ です か？|That’s nice. How many times have you been to Japan?
+B 初めてです。ずっと来たかったんです。|はじめて です。 ずっと きたかった ん です。|It’s my first time. I’ve always wanted to come.
+A じゃあ、富士山が見える道で行きましょうか？|じゃあ、 ふじさん が みえる みち で いきましょう か？|Then shall we take the road where you can see Mt. Fuji?
+B 本当ですか？ぜひお願いします！|ほんとう です か？ ぜひ おねがいします！|Really? Yes, please!
+? How does she answer the compliment?|She says she has a long way to go|She says thank you|She changes the subject
+? How many times has she been to Japan?|This is the first|Twice|Every year
+? What does the driver offer?|A road with a view|A lower price|A place to eat
 `;
