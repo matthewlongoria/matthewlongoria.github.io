@@ -210,11 +210,12 @@ function mistakes() {
 }
 
 /* ---------- the page ---------- */
-const VIEW = { course: ['Course', course], talk: ['Confidence', () => speakKit().confidence(open)], book: ['Rule book', book], verbs: ['Verb machine', verbs], numbers: ['Number lab', numbers], drills: ['Drills', drills], fix: ['Mistakes', mistakes] };
+const VIEW = { course: ['Course', course], talk: ['Confidence', () => speakKit().confidence(open)], pair: ['Together', () => pairKit().view()], book: ['Rule book', book], verbs: ['Verb machine', verbs], numbers: ['Number lab', numbers], drills: ['Drills', drills], fix: ['Mistakes', mistakes] };
 const head = el('section', 'card chead'), nav = el('div', 'chips'), body = el('div', 'qbody'), t0 = h(''); t0.append(ja('span', '', '授業'), ' Class'); head.append(t0, p('A course that gets you talking: listen, copy, take your part, and know the rule behind it.'), nav); box.append(head, body);
 let view = Object.hasOwn(VIEW, store.get('class.view', '')) ? store.get('class.view', '') : 'course', at = null;
 nav.append(...Object.entries(VIEW).map(([k, [t]]) => { const b = btn(t, () => { view = k; at = null; store.set('class.view', k); draw(); }); b.dataset.v = k; return b; }));
-function draw() { S0?.stop(); U.hush(); box.classList.toggle('big', store.get('class.big', false) === true); nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view)); body.replaceChildren(...VIEW[view][1]()); body.classList.remove('fresh'); void body.offsetWidth; body.classList.add('fresh'); dispatchEvent(new Event('palplace')); }
-window.JClass = { open: id => { const c = byId(id); if (c) open(c); }, CLASSES, UNITS, RULES, DRILL, GAPS, prices, quiz, chunks };
+function draw() { S0?.stop(); P0?.close(); U.hush(); box.classList.toggle('big', store.get('class.big', false) === true); nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view)); body.replaceChildren(...VIEW[view][1]()); body.classList.remove('fresh'); void body.offsetWidth; body.classList.add('fresh'); dispatchEvent(new Event('palplace')); }
+let P0 = null; const pairKit = () => (P0 ||= window.JPair({ U, T, el, btn, ja, h, p, rich, card, mix, store, prog, save, CLASSES, TALK: speakKit().TALK, DRILL, prices }));
+window.JClass = { pair: () => pairKit(), open: id => { const c = byId(id); if (c) open(c); }, CLASSES, UNITS, RULES, DRILL, GAPS, prices, quiz, chunks };
 draw();
 })();
