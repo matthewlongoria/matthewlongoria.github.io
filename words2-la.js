@@ -141,7 +141,13 @@ q: [['Who fed the babies first?', 'A she-wolf', 'A shepherd', 'Their mother'], [
 q: [['What do they do first?', 'Play ball', 'Sit in the warm room', 'Jump in cold water'], ['Which room is hottest?', 'The caldārium', 'The tepidārium', 'The palaestra'], ['What makes Marcus shout?', 'The cold water', 'The hot water', 'The ball']] },
 { id: 'r7', lv: 3, t: 'A letter home', jp: 'Epistula ad mātrem', see: 'How Romans opened and closed a letter.', lines: [
 ['Lūcius mātrī suae salūtem dīcit.', '', 'Lucius sends greetings to his mother.'], ['Sī valēs, bene est; ego valeō.', '', 'If you are well, all is well; I am well.'], ['Hīc in Britanniā semper pluit.', '', 'Here in Britain it always rains.'], ['Cibus malus est, sed amīcī bonī sunt.', '', 'The food is bad, but my friends are good.'], ['Mitte mihi, quaesō, tunicās calidās.', '', 'Please send me some warm tunics.'], ['Tē et patrem dēsīderō.', '', 'I miss you and Father.'], ['Cūrā ut valeās.', '', 'Take care of yourself.']],
-q: [['Where is Lucius?', 'In Britain', 'In Rome', 'In Gaul'], ['What does he need?', 'Warm clothes', 'Food', 'Money'], ['How is the food?', 'Bad', 'Good', 'Expensive']] }
+q: [['Where is Lucius?', 'In Britain', 'In Rome', 'In Gaul'], ['What does he need?', 'Warm clothes', 'Food', 'Money'], ['How is the food?', 'Bad', 'Good', 'Expensive']] },
+{ id: 'r8', lv: 1, t: 'The cat and the fish', jp: 'Fēlēs et piscis', see: '-em marks the one it’s done to.', lines: [
+['Piscis in mēnsā est.', '', 'The fish is on the table.'], ['Fēlēs piscem videt.', '', 'The cat sees the fish.'], ['Māter in hortō est.', '', 'Mother is in the garden.'], ['Fēlēs piscem capit et currit.', '', 'The cat grabs the fish and runs.'], ['Māter clāmat, sed fēlēs nōn audit.', '', 'Mother shouts, but the cat isn’t listening.']],
+q: [['Where was the mother?', 'In the garden', 'In the kitchen', 'At the market'], ['Piscis became piscem. Why?', 'It’s being seen', 'There are two', 'It’s in the past'], ['What does the cat do at the end?', 'Doesn’t listen', 'Says sorry', 'Goes to the garden']] },
+{ id: 'r9', lv: 3, t: 'A night at sea', jp: 'Nox in marī', see: 'Erat for the scene, and -it for what happened.', lines: [
+['Nox erat, et ventus magnus.', '', 'It was night, and the wind was strong.'], ['Nauta vetus sōlus stābat.', '', 'An old sailor was standing alone.'], ['“Ubi est terra?” rogāvit puer.', '', '“Where is the land?” asked the boy.'], ['Nauta caelum spectāvit.', '', 'The sailor looked at the sky.'], ['“Stēllam illam vidēs? Illa domum dūcit.”', '', '“Do you see that star? That one leads home.”'], ['Māne lītus vīdimus.', '', 'In the morning we saw the shore.']],
+q: [['How did the sailor find the way?', 'By a star', 'By the wind', 'With a map'], ['Which one describes the scene?', 'erat', 'rogāvit', 'vīdimus'], ['Who asked the question?', 'The boy', 'The sailor', 'The captain']] }
 );
 window.READS.forEach(r => { r.lv ||= 1; });
 window.MIXUPS = [
