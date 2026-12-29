@@ -21,7 +21,7 @@ const say = w => U.speak(w.jp, w.kana, 'letter'), sayEx = w => U.speak(w.ex, w.e
 
 let view = 'learn', turn = 0; const did = () => U.did(view === 'learn' || view === 'all' ? 'words' : 'extra'); const card = (...n) => { const c = el('section', 'card'); c.append(...n.filter(Boolean)); return c; }, head = el('section', 'card'), nav = el('div', 'chips wnav'), body = el('div', 'wbody'), count = p('', 'small'); count.setAttribute('role', 'status');
 const title = el('h2'); title.append(loc(el('span', '', { ja: '単語', es: 'Palabras', fr: 'Les mots', pt: 'Palavras', la: 'Verba' }[T.lang])), ' Words'); head.append(title, count, nav); box.append(head, body);
-let N0 = null; const nums = () => (N0 ||= window.Numbers({ U, T, el, btn, loc, p, acts, main, mix, card, put, back, store, body, did, home: () => { view = 'play'; draw(); } }));
+let N0 = null; const nums = () => (N0 ||= window.Numbers({ U, T, el, btn, loc, p, roma, acts, main, mix, card, put, back, store, body, did, home: () => { view = 'play'; draw(); } }));
 let D0 = null; const dlg = () => (D0 ||= window.Dialogs({ U, T, el, btn, loc, p, roma, acts, main, mix, card, put, back, store, plain, did, home: () => { view = 'talk'; draw(); } }));
 const VIEW = { learn: ['Learn', learn], play: ['Practice', practice], ...(window.DIALOGS ? { talk: ['Conversations', () => dlg().view()] } : {}), make: ['Sentences', frames], read: ['Short reads', reads], ...(window.MIXUPS ? { mix: ['Mix-ups', mixups] } : {}), rules: ['Word rules', rules], all: ['Look up', lookup] };
 nav.append(...Object.entries(VIEW).map(([k, [n]]) => { const b = btn(n, () => { view = k; draw(); }); b.dataset.v = k; return b; }));
