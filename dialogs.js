@@ -2,7 +2,7 @@
 window.Dialogs = K => { 'use strict';
 const { U, T, el, btn, loc, p, roma, acts, main, mix, card, put, back, store, plain, home } = K, L = [];
 window.DIALOGS.trim().split('\n').forEach(x => { const f = x.split('|'), d = L[L.length - 1]; if (x[0] === '#') { const who = s => { const [n, g] = s.split(', '); return { n, side: g === 'm' ? 'male' : 'female' }; }; L.push({ id: f[0].slice(2), lv: +f[1], t: f[2], sign: f[3], scene: f[4], A: who(f[5]), B: who(f[6]), lines: [], q: [] }); } else if (x[0] === '?') d.q.push([f[0].slice(2), ...f.slice(1)]); else d.lines.push(T.lang === 'ja' ? { who: x[0], jp: f[0].slice(2), kana: f[1], en: f[2] } : { who: x[0], jp: f[0].slice(2), kana: '', en: f[1] }); });
-const done = () => store.get('dialogs', {}), mark = (d, k) => { const o = done(); (o[d.id] ||= {})[k] = 1; store.set('dialogs', o); U.did('words'); }, say = (d, x) => U.speak(x.jp, x.kana, 'phrase', { lang: T.lang, locale: T.locale, side: d[x.who].side });
+const done = () => store.get('dialogs', {}), mark = (d, k) => { const o = done(); (o[d.id] ||= {})[k] = 1; store.set('dialogs', o); K.did(); }, say = (d, x) => U.speak(x.jp, x.kana, 'phrase', { lang: T.lang, locale: T.locale, side: d[x.who].side });
 // how close two sentences are, 0 to 1, by the letter pairs they share
 const near = (a, b) => { const g = s => { const t = plain(s).replace(/[\s、。？！.,?!¿¡«»…・]/g, ''), o = []; for (let i = 0; i < t.length - 1; i++) o.push(t.slice(i, i + 2)); return o; }, x = g(a), y = g(b), n = x.length + y.length; let hit = 0; x.forEach(q => { const i = y.indexOf(q); if (i >= 0) { hit++; y.splice(i, 1); } }); return n ? 2 * hit / n : 0; };
 

@@ -419,5 +419,89 @@ window.WORDS += `# count|Counting things|数える
 夢|ゆめ|dream|昨日、変な夢を見ました。|きのう、 へん な ゆめ を みました。|I had a strange dream yesterday.
 話|はなし|a talk, a story|父の話は長いです。|ちち の はなし は ながい です。|My dad’s stories are long.
 気持ち|きもち|feeling|気持ちが分かります。|きもち が わかります。|I know how you feel.
+# school|Class and study|教室
+授業|じゅぎょう|a class, lesson|授業は九時からです。|じゅぎょう は くじ から です。|Class starts at nine.
+教室|きょうしつ|classroom|教室はどこですか？|きょうしつ は どこ です か？|Where’s the classroom?
+宿題|しゅくだい|homework|宿題を忘れました。|しゅくだい を わすれました。|I forgot my homework.
+作文|さくぶん|essay|日本語で作文を書きました。|にほんご で さくぶん を かきました。|I wrote an essay in Japanese.
+紙|かみ|paper|紙に書いてください。|かみ に かいて ください。|Please write it on paper.
+鉛筆|えんぴつ|pencil|鉛筆を貸してください。|えんぴつ を かして ください。|Please lend me a pencil.
+新聞|しんぶん|newspaper|父は毎朝、新聞を読みます。|ちち は まいあさ、 しんぶん を よみます。|My dad reads the newspaper every morning.
+雑誌|ざっし|magazine|この雑誌はいくらですか？|この ざっし は いくら です か？|How much is this magazine?
+図書館|としょかん|library|図書館で勉強します。|としょかん で べんきょう します。|I study at the library.
+本棚|ほんだな|bookshelf|本棚に辞書があります。|ほんだな に じしょ が あります。|There’s a dictionary on the bookshelf.
+箱|はこ|box|箱の中は何ですか？|はこ の なか は なん です か？|What’s in the box?
+字|じ|letter, character|字が小さくて読めません。|じ が ちいさくて よめません。|The letters are so small I can’t read them.
+声|こえ|voice|大きい声で言ってください。|おおきい こえ で いって ください。|Please say it in a loud voice.
+絵|え|picture, drawing|きれいな絵ですね。|きれい な え です ね。|What a beautiful picture.
+例|れい|example|例を見せてください。|れい を みせて ください。|Please show me an example.
+試験|しけん|exam|試験は難しかったです。|しけん は むずかしかった です。|The exam was hard.
+答え|こたえ|answer|答えが分かりました！|こたえ が わかりました！|I’ve got the answer!
+習う|ならう|to learn from someone|先生に漢字を習っています。|せんせい に かんじ を ならって います。|I’m learning kanji from a teacher.|1
+違う|ちがう|to be different, to be wrong|答えが違います。|こたえ が ちがいます。|The answer is wrong.|1
+渡す|わたす|to hand over|先生に紙を渡します。|せんせい に かみ を わたします。|I hand the paper to the teacher.|1
+# places|Buildings and corners|建物
+建物|たてもの|building|あの高い建物は何ですか？|あの たかい たてもの は なん です か？|What’s that tall building?
+喫茶店|きっさてん|old-style coffee shop|喫茶店で休みましょう。|きっさてん で やすみましょう。|Let’s rest at a coffee shop.
+食堂|しょくどう|cafeteria, diner|食堂は安くておいしいです。|しょくどう は やすくて おいしい です。|The diner is cheap and good.
+映画館|えいがかん|movie theater|映画館の前で待っています。|えいがかん の まえ で まって います。|I’m waiting in front of the movie theater.
+美術館|びじゅつかん|art museum|美術館は月曜日が休みです。|びじゅつかん は げつようび が やすみ です。|The art museum is closed on Mondays.
+動物園|どうぶつえん|zoo|動物園にパンダがいます。|どうぶつえん に パンダ が います。|There’s a panda at the zoo.
+交差点|こうさてん|intersection|交差点を渡ってください。|こうさてん を わたって ください。|Please cross the intersection.
+玄関|げんかん|entryway|玄関で靴を脱ぎます。|げんかん で くつ を ぬぎます。|You take off your shoes in the entryway.
+廊下|ろうか|hallway|廊下は静かに歩いてください。|ろうか は しずか に あるいて ください。|Please walk quietly in the hallway.
+門|もん|gate|門の前で写真を撮りました。|もん の まえ で しゃしん を とりました。|We took a photo in front of the gate.
+横|よこ|beside|机の横にあります。|つくえ の よこ に あります。|It’s beside the desk.
+真ん中|まんなか|the middle|真ん中の席がいいです。|まんなか の せき が いい です。|I’d like a seat in the middle.
+市場|いちば|market|市場で魚を買いました。|いちば で さかな を かいました。|I bought fish at the market.
+商店街|しょうてんがい|shopping street|商店街を歩くのが好きです。|しょうてんがい を あるく の が すき です。|I like walking along shopping streets.
+田舎|いなか|the countryside|田舎は空気がきれいです。|いなか は くうき が きれい です。|The air is clean in the countryside.
+都会|とかい|big city|都会は夜も明るいです。|とかい は よる も あかるい です。|The big city is bright at night, too.
+世界|せかい|the world|世界を旅行したいです。|せかい を りょこう したい です。|I want to travel the world.
+外国|がいこく|foreign country|外国は初めてです。|がいこく は はじめて です。|It’s my first time abroad.
+留守|るす|not at home|母は今、留守です。|はは は いま、 るす です。|My mom isn’t home right now.
+所|ところ|place|静かな所が好きです。|しずか な ところ が すき です。|I like quiet places.
+# self|You, up close|顔と体
+体|からだ|body|体を大切にしてください。|からだ を たいせつ に して ください。|Please take care of your health.
+顔|かお|face|朝、顔を洗います。|あさ、 かお を あらいます。|I wash my face in the morning.
+髪|かみ|hair|髪を切りたいです。|かみ を きりたい です。|I’d like a haircut.
+鼻|はな|nose|鼻が赤いですよ。|はな が あかい です よ。|Your nose is red.
+首|くび|neck|首が痛いです。|くび が いたい です。|My neck hurts.
+肩|かた|shoulder|荷物が重くて、肩が痛いです。|にもつ が おもくて、 かた が いたい です。|My luggage is so heavy that my shoulders hurt.
+腕|うで|arm|腕に時計をしています。|うで に とけい を して います。|I’m wearing a watch on my arm.
+指|ゆび|finger|指を切りました。|ゆび を きりました。|I cut my finger.
+膝|ひざ|knee|父は膝が悪いです。|ちち は ひざ が わるい です。|My dad has bad knees.
+背|せ|height, back|弟は背が高いです。|おとうと は せ が たかい です。|My younger brother is tall.
+年|とし|age, year|父と私は同じ年に始めました。|ちち と わたし は おなじ とし に はじめました。|My dad and I started in the same year.
+兄弟|きょうだい|siblings|兄弟はいますか？|きょうだい は います か？|Do you have any siblings?
+自分|じぶん|oneself|自分で作りました。|じぶん で つくりました。|I made it myself.
+皆さん|みなさん|everyone, politely|皆さん、こんにちは。|みなさん、 こんにちは。|Hello, everyone.
+男の子|おとこ の こ|boy|男の子が走っています。|おとこ の こ が はしって います。|A boy is running.
+女の子|おんな の こ|girl|女の子が歌っています。|おんな の こ が うたって います。|A girl is singing.
+お年寄り|おとしより|elderly person|お年寄りに席をどうぞ。|おとしより に せき を どうぞ。|Please give your seat to the elderly.
+運動|うんどう|exercise|毎日、運動しています。|まいにち、 うんどう して います。|I exercise every day.
+野球|やきゅう|baseball|父と野球を見ました。|ちち と やきゅう を みました。|I watched baseball with my dad.
+釣り|つり|fishing|父は釣りが好きです。|ちち は つり が すき です。|My dad likes fishing.
+# verbs6|Verbs for fun and the rest|動詞 六
+遊ぶ|あそぶ|to play, to hang out|週末、友達と遊びます。|しゅうまつ、 ともだち と あそびます。|I hang out with friends on the weekend.|1
+泳ぐ|およぐ|to swim|海で泳ぎたいです。|うみ で およぎたい です。|I want to swim in the sea.|1
+登る|のぼる|to climb|富士山に登ります。|ふじさん に のぼります。|I’m going to climb Mount Fuji.|1
+歌う|うたう|to sing|カラオケで歌いましょう。|カラオケ で うたいましょう。|Let’s sing at karaoke.|1
+踊る|おどる|to dance|祭りで踊りました。|まつり で おどりました。|I danced at the festival.|1
+弾く|ひく|to play strings or piano|ギターを弾けますか？|ギター を ひけます か？|Can you play the guitar?|1
+吸う|すう|to smoke, to breathe in|ここでたばこを吸わないでください。|ここ で たばこ を すわないで ください。|Please don’t smoke here.|1
+売る|うる|to sell|切手を売っていますか？|きって を うって います か？|Do you sell stamps?|1
+要る|いる|to need|予約が要りますか？|よやく が いります か？|Do I need a reservation?|1
+飛ぶ|とぶ|to fly|飛行機が飛んでいます。|ひこうき が とんで います。|An airplane is flying.|1
+降る|ふる|to fall, rain or snow|雪が降っています。|ゆき が ふって います。|It’s snowing.|1
+咲く|さく|to bloom|桜が咲きました。|さくら が さきました。|The cherry trees have bloomed.|1
+消える|きえる|to go out, to vanish|電気が消えました。|でんき が きえました。|The lights went out.|2
+見せる|みせる|to show|写真を見せます。|しゃしん を みせます。|I’ll show you the photo.|2
+並べる|ならべる|to line things up|皿を並べます。|さら を ならべます。|I set out the plates.|2
+勤める|つとめる|to work for|銀行に勤めています。|ぎんこう に つとめて います。|I work for a bank.|2
+疲れる|つかれる|to get tired|たくさん歩いて、疲れました。|たくさん あるいて、 つかれました。|I walked a lot and got tired.|2
+浴びる|あびる|to shower in|シャワーを浴びます。|シャワー を あびます。|I take a shower.|2
+散歩する|さんぽ する|to take a walk|公園を散歩します。|こうえん を さんぽ します。|I take a walk in the park.|3
+運転する|うんてん する|to drive|日本で運転できますか？|にほん で うんてん できます か？|Can you drive in Japan?|3
 `;
-window.WGROUPS = [['Start here', 'people time ask food station town verbs1 adj1 glue count'], ['Out and about', 'eatout izakaya shop hotel airport signs staff phone trouble culture'], ['Every day', 'calendar home kitchen wear body study life'], ['Verbs and describing', 'verbs2 verbs3 verbs4 verbs5 feel adj2 nadj glue2 feelings2'], ['The world outside', 'nature nature2 land']];
+window.WGROUPS = [['Start here', 'people time ask food station town verbs1 adj1 glue count'], ['Out and about', 'eatout izakaya shop hotel airport signs staff phone trouble culture'], ['Every day', 'calendar home kitchen wear body self study school life'], ['Verbs and describing', 'verbs2 verbs3 verbs4 verbs5 verbs6 feel adj2 nadj glue2 feelings2'], ['The world outside', 'nature nature2 land places']];
