@@ -60,7 +60,7 @@ L.forEach((l, i) => {
   const mark = () => { const ok = done.includes(l.id); d.classList.toggle('ok', ok); n.setAttribute('aria-label', ok ? `${i + 1}, passed` : String(i + 1)); }; mark(); let made = false;
   d.addEventListener('toggle', () => { if (!d.open || made) return; made = true;
     const b = el('div', 'body'), [q, o, a, because] = l.q, chk = el('div', 'check'), ops = el('div', 'opts'), res = el('p', 'small'), act = el('div', 'actions'); res.setAttribute('role', 'status'); b.append(...l.d());
-    ops.append(...o.map((x, k) => btn(x, e => { ops.querySelectorAll('button').forEach(z => z.classList.remove('right', 'wrong')); e.currentTarget.classList.add(k === a ? 'right' : 'wrong'); res.replaceChildren(k === a ? 'Yes. ' : 'Not that one. Try again.'); if (k !== a) return; rich(res, because); if (!done.includes(l.id)) { done.push(l.id); store.set('grammar', done); mark(); count(); } U.did('grammar'); })));
+    ops.append(...o.map((x, k) => btn(x, e => { ops.querySelectorAll('button').forEach(z => z.classList.remove('right', 'wrong')); e.currentTarget.classList.add(k === a ? 'right' : 'wrong'); res.replaceChildren(k === a ? 'Yes. ' : 'Not that one. Try again.'); if (k !== a) return; rich(res, because); if (!done.includes(l.id)) { done = [...new Set([...store.get('grammar', []), ...done, l.id])]; store.set('grammar', done); mark(); count(); } U.did('grammar'); })));
     chk.append(el('h4', '', 'Quick check'), P(q), ops, res);
     if (L[i + 1]) act.append(btn('Next: ' + L[i + 1].t, () => { d.open = false; all[i + 1].open = true; all[i + 1].scrollIntoView({ block: 'start' }); all[i + 1].firstChild.focus({ preventScroll: true }); }));
     b.append(chk, act); d.append(b); }); box.append(d);
