@@ -123,7 +123,7 @@ loadVoices();
 if (synth) { synth.addEventListener?.('voiceschanged', loadVoices); addEventListener('pageshow', loadVoices); }
 function hush() { utter = null; turnId++; synth?.cancel(); player.onended = player.onerror = player.onplaying = player.onpause = null; settle?.(false); settle = null; player.pause(); }
 // Words with two readings are sent in kana, so the voice says what the screen shows.
-const TWO = '明日=あした 昨日=きのう 一昨日=おととい 今日=きょう 私=わたし 何時=なんじ 何人=なんにん 何の=なんの 何で=なんで 四=よん 七=なな 九=きゅう 一人=ひとり 二人=ふたり 一つ=ひとつ 二つ=ふたつ 三つ=みっつ 家=いえ 家=うち 上手=じょうず 下手=へた 大人=おとな 一日=いちにち 一日=ついたち 他=ほか 後=あと 市場=いちば 人気=にんき 生=なま 辛い=からい 方=ほう 方=かた 空いて=あいて 空いて=すいて 開く=あく 開く=ひらく 止める=とめる 入って=はいって 行って=いって 三本=さんぼん 三匹=さんびき 来ました=きました 十分=じゅっぷん 開きます=あきます 開きません=あきません 二十歳=はたち 十匹=じゅっぴき 二晩=ふたばん'.split(' ').map(x => x.split('='));
+const TWO = '明日=あした 昨日=きのう 一昨日=おととい 今日=きょう 私=わたし 何時=なんじ 何人=なんにん 何の=なんの 何で=なんで 四=よん 七=なな 九=きゅう 一人=ひとり 二人=ふたり 一つ=ひとつ 二つ=ふたつ 三つ=みっつ 家=いえ 家=うち 上手=じょうず 下手=へた 大人=おとな 一日=いちにち 一日=ついたち 他=ほか 後=あと 市場=いちば 人気=にんき 生=なま 辛い=からい 方=ほう 方=かた 空いて=あいて 空いて=すいて 開く=あく 開く=ひらく 止める=とめる 入って=はいって 行って=いって 三本=さんぼん 三匹=さんびき 来ました=きました 十分=じゅっぷん 開きます=あきます 開きません=あきません 二十歳=はたち 十匹=じゅっぴき 二晩=ふたばん 辛すぎ=からすぎ 辛くない=からくない 明後日=あさって 何が=なにが 何を=なにを 三階=さんがい 米=こめ 角=かど 後で=あとで 「押」=「おす」 「引」=「ひく」 「開」=「ひらく」 「閉」=「とじる」 八分=はちぶ 入れます=はいれます 何分=なんぷん 三〇五=さんまるご 五〇二=ごまるに 何に=なにに'.split(' ').map(x => x.split('='));
 function spoken(text, kana) { if (!kana) return text; const k = kana.replace(/[\s、。]/g, ''); for (const [w, r] of TWO) if (text.includes(w) && k.includes(r)) text = text.replaceAll(w, r); return text; }
 // style: 'letter' for one letter or word (and the page's T.plain phrases), 'phrase' for fixed phrases, nothing for conversation
 // alt: a second variety to speak in, { lang, locale }. Saved phrases remember theirs.
