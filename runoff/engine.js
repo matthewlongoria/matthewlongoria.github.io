@@ -118,7 +118,7 @@ const pipe=inlets.map(i=>bins((outfall.y-(i>>7))*dx,pipeSpeed));
 const spill=inlets.map((i,k)=>bins(((k<2?inlets[k+1]>>7:outfall.y)-(i>>7))*dx,spillSpeed));
 
 // Compute in advance, independent of rendering. All queues and storage use ft³.
-export function simulate(name,storm,{limits=true,C}={}){
+export function simulate(name,storm,{limits=true,C,capacities=[capacity,capacity,capacity]}={}){
   const s=scenarios[name];
   if(!s || !(storm.duration>0 && Number.isFinite(storm.duration)) ||
     (C!==undefined && !(C>=0 && C<=1))) throw Error('Invalid event parameters');
@@ -150,7 +150,7 @@ export function simulate(name,storm,{limits=true,C}={}){
     let pond=0;
     for(let t=0;t<n;t++){
       const available=a.queue[t]+pond;
-      const take=limits?Math.min(available,capacity*dt):available;
+      const take=limits?Math.min(available,capacities[k]*dt):available;
       pond=Math.min(storage,available-take);
       const excess=available-take-pond;
       a.arrival[t]=a.queue[t]/dt;
@@ -179,7 +179,7 @@ export function simulate(name,storm,{limits=true,C}={}){
   }
   // First interval ending at the maximum, ignoring floating-point noise.
   if(peak) time=(flow.findIndex(q=>q>=peak*(1-1e-12))+1)*dt;
-  return {name,nodes,flow,stored,peak,time,input,lost,output,worst};
+  return {name,capacities,nodes,flow,stored,peak,time,input,lost,output,worst};
 }
 export function checks(){
   const rational=simulate('Developed',uniform(4,3600),{limits:false,C:0.6});

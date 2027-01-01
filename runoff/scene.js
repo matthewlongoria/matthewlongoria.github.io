@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
-import {N,grid,scenarios,lots,inlets,storage,capacity} from './engine.js';
+import {N,grid,scenarios,lots,inlets,storage,capacity} from './engine.js?v=3';
 
 export function create(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
@@ -97,6 +97,12 @@ export function create(canvas){
   camera.lookAt(0,0,0);camera.updateProjectionMatrix();camera.updateMatrixWorld();
   const a=stream.position.clone().project(camera);
   tag.style.left=(a.x+1)*50+'%';tag.style.top=(1-a.y)*50+'%';
+  rings.forEach(({ring},i)=>{
+   const button=document.getElementById('pin'+i);
+   if(!button)return;
+   const p=ring.position.clone().project(camera);
+   button.style.left=(p.x+1)*50+'%';button.style.top=(1-p.y)*50+'%';
+  });
   renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);renderer.render(world,camera);
  }
  new ResizeObserver(frame).observe(canvas);frame();
@@ -134,7 +140,7 @@ export function create(canvas){
  function draw(name,storm,r,t,step){
   const s=scenarios[name];
   rings.forEach(({ring,pond},k)=>{
-   const a=r.nodes[k],f=a.pond[step]/storage,load=Math.min(1,a.capture[step]/capacity);
+   const a=r.nodes[k],f=a.pond[step]/storage,load=Math.min(1,a.capture[step]/r.capacities[k]);
    ring.material.color.set(0x86fff3).lerp(color.set(0xff9b46),load**3);
    ring.scale.setScalar(1+.38*load**3);pond.visible=f>0;pond.scale.set(2+3*f,2+5*f,1);
   });

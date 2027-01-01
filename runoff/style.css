@@ -51,3 +51,59 @@ aside{padding:12px}
 #peaks .line{padding:3px 0;font-size:13px}
 #summary{margin:8px 0;font-size:13px}
 }
+[hidden],body:not(.game) .challenge,.game .sandbox{display:none!important}
+.game .layout{grid-template-columns:minmax(0,1fr) minmax(365px,34%)}
+.game #stage{min-height:380px}
+.game #graph{height:156px}
+.game .top{margin:14px 0}
+.game #summary{margin-bottom:0}
+.game h2{margin:12px 0 2px;font-size:23px}
+#forecast{margin:4px 0 14px;padding-bottom:16px;border-bottom:1px solid #344a59}
+#rank,#budget{color:#ffcd83;font-weight:600}
+#levels button{padding:7px 12px}
+#pins button{position:absolute;transform:translate(10px,-50%);padding:5px 9px;color:#adfff0;background:#0c2235ee;border-color:#7ee6dc;font-size:13px;box-shadow:0 2px 8px #0006}
+#pins .spill{color:#ffbb98;border-color:currentColor}
+#pins button:disabled{opacity:1;cursor:default}
+.board{padding:12px 0 0}
+#stations{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:9px 0}
+.station{padding:10px;border:1px solid #304b5f;background:#102131;border-radius:12px}
+.station button{padding:6px 10px;font-size:16px}
+.station small{display:block;font-size:12px;color:#b7cad9}
+.station b{font-size:14px}
+.station meter{width:100%;height:12px;accent-color:#80dfce}
+.station.hot{border-color:#f89972}
+.hot small{color:#ffba94}
+#test,#next,#skip{background:#8ce6d7;color:#0b2636;flex:1}
+#report{margin:7px 0;color:#c9DFEA}
+#report.win{color:#8ce6d7}
+#report.loss{color:#ffba94}
+@media(max-width:820px){
+.game #stage{min-height:clamp(235px,34svh,370px)}
+.game #graph{height:112px}
+.game .layout{display:flex}
+.game .board{font-size:13px;padding:7px 0}
+.game #stations{gap:5px;margin:6px 0}
+.station{padding:5px}
+.station .line{gap:2px}
+.station button{padding:6px;width:30px}
+.station small,.station b{font-size:11px}
+.game h2{font-size:18px;margin:5px 0}
+#forecast{font-size:12px;margin:3px 0 6px;padding-bottom:6px}
+#report{font-size:12px}
+#pins button{font-size:11px;padding:4px 7px}
+.game #levels button{padding:5px 10px}
+.game #summary{font-size:12px}
+}
+@media(max-width:820px){
+ .game #mission{display:none}
+ .game aside{display:flex;flex-direction:column}
+ .game aside>.challenge{order:2;margin-top:8px}
+ .game #summary{order:3}
+ .game aside>.line:not(.sandbox){position:absolute;left:12px;right:12px}
+ .game .read{margin:0 0 0 auto;width:61%;text-align:center;padding-right:40px}
+ .game #state{display:none}
+ .game #stage{min-height:clamp(215px,31svh,335px)}
+ .game .top{margin:7px 0}
+ .game #graph{height:clamp(90px,13svh,130px)}
+ .game #report{min-height:35px}
+}
