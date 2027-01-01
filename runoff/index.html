@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storm runoff lab · Field &amp; Signal</title>
+<link rel="stylesheet" href="./style.css">
+<header><a href="/">Field <i>&amp;</i> Signal</a><span>WATER RESOURCES &nbsp; / &nbsp; 10 ACRES</span></header>
+<main>
+<div class="top"><h1>Storm runoff lab</h1><div class="seg"><button id="Pasture">Pasture</button><button id="Developed" aria-pressed="true">Developed</button></div></div>
+<div class="layout">
+<section>
+<div id="stage">
+<canvas id="map" aria-label="Synthetic neighborhood. Tap to make rain or drag a storm across the site."></canvas>
+<div class="tools"><button id="orbit" aria-pressed="false">↻ Orbit</button><button id="reset">Reset</button></div>
+<div id="key"><span>● Inlet</span><span>● Near capacity</span><span>● Ponding</span></div>
+</div>
+<p id="tip">Tap to rain · Hold for a larger cell · Swipe to move the storm</p>
+</section>
+<aside>
+<div class="line"><strong>Outfall flow</strong><time>00:00</time></div>
+<div class="read"><b id="flow">0.00</b> cfs <span id="state">Ready</span></div>
+<svg id="graph" role="img" aria-label="Outfall hydrographs, flow in cubic feet per second over time"></svg>
+<div id="peaks"></div>
+<p id="summary"></p>
+<div class="line"><select aria-label="Storm preset"><option>Uniform · 4 in/hr</option><option>Downstream sweep</option><option>Upstream sweep</option><option>Inlet overload</option></select><button id="run">Run storm</button><button id="pause" aria-label="Pause playback" disabled>Ⅱ</button></div>
+<p id="event"></p>
+</aside>
+</div>
+<footer>Educational demo, not for design. <a href="./checks.html">Engine checks ↗</a></footer>
+</main>
+<script type="module" src="./app.js"></script>
+</html>

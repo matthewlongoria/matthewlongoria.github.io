@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Runoff verification · Field &amp; Signal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101d29;color:#f0f5f7;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1020px;margin:auto;padding:24px clamp(16px,4vw,44px)}
+header,.row,.check,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #354857;padding-bottom:18px}
+.brand{font:600 21px Georgia,serif}
+em{color:#73d9cb;font-style:normal}
+small,label,h2{font:600 11px/1.5 system-ui;letter-spacing:.13em;text-transform:uppercase;color:#a6bfce}
+h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em;margin:22px 0 0}
+p{color:#b4c8d5;margin:4px 0 16px}
+section{background:#172938;border:1px solid #314858;border-radius:12px;padding:clamp(14px,3vw,24px);margin:20px 0}
+select,button{background:#203747;color:#f0f5f7;font:inherit;border:1px solid #486577;padding:8px 12px;border-radius:6px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#73d9cb}
+.legend{justify-content:flex-start;gap:8px 32px;margin:16px 0 0;font-size:14px}
+svg{display:block;width:100%;height:clamp(225px,32vw,320px);font:12px system-ui}
+#event{font-size:14px;margin:4px 0 0}
+.check{border-top:1px solid #354857;padding:13px 0;flex-wrap:nowrap;align-items:baseline;justify-content:flex-start}
+.check span{color:#b4c8d5}
+.check strong{font:600 12px monospace;letter-spacing:.08em}
+footer{border-top:1px solid #354857;padding:16px 0;color:#b4c8d5;font-size:13px}
+</style>
+<main>
+<header><div class="brand">Field <em>&amp;</em> Signal</div><small>Drainage / 01</small></header>
+<h1>Storm runoff verification</h1>
+<p>10 acres · 128 × 128 cells · 3 inlets · 1 outfall</p>
+<section>
+<div class="row"><label for="view">Outfall hydrograph</label>
+<select id="view" disabled><option>Land cover</option><option>Storm direction</option><option>Steady flow</option><option>Inlet overload</option></select></div>
+<div class="legend" id="legend"></div>
+<svg role="img" aria-label="Outfall flow in cfs by elapsed storm minute"></svg>
+<p id="event"></p>
+</section>
+<div class="row"><h2 id="status" aria-live="polite">Running checks…</h2><button disabled>Run again</button></div>
+<div id="results"></div>
+<footer>Educational demo, not for design. All terrain and storms are synthetic. Times mark the end of the first 5-second interval at peak flow.</footer>
+</main>
+<script type="module">
+const $=s=>document.querySelector(s), view=$('select'), svg=$('svg');
+const colors=['#84dfc9','#ffb682'], labels=[['Pasture','Developed'],['Downstream','Upstream'],['Uniform C'],['Developed']];
+const notes=['4 in/hr for 5 min across the site. Both covers use the same terrain and inlet network.',
+'Identical 5 min storm tracks in reverse. Intensity tapers from 8 in/hr at the center to zero at 0.52 site widths.',
+'4 in/hr for 60 min with C = 0.60 and unlimited inlet capture.',
+'12 in/hr for 10 min. Each inlet stores up to 240 ft³ and captures up to 6 cfs. Excess bypasses downstream.'];
+const fmt=q=>q.toFixed(2), clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+let data,engine;
+function plot(){
+ if(!data)return;
+ const i=view.selectedIndex, runs=data.groups[i], dt=engine.dt;
+ const w=svg.clientWidth,h=svg.clientHeight;
+ const end=Math.max(...runs.map(r=>r.flow.findLastIndex(q=>q>0)+2))*dt/60;
+ const xmax=Math.ceil(end/5)*5, ymax=Math.ceil(Math.max(...runs.map(r=>r.peak))/4)*4;
+ const x=t=>39+(w-53)*t/xmax, y=q=>h-35-(h-68)*q/ymax;
+ const txt=(a,b,str,anchor='middle')=>'<text fill="#b4c8d5" x="'+a+'" y="'+b+'" text-anchor="'+anchor+'">'+str+'</text>';
+ let html=txt(39,18,'Flow (cfs)','start')+txt(w-14,18,'Time (min)','end');
+ for(let j=0;j<=4;j++){
+   const q=j*ymax/4;
+   html+='<path stroke="#395060" d="M39 '+y(q)+' H'+x(xmax)+'"/>'+txt(28,y(q)+4,q,'end');
+ }
+ const step=5*Math.ceil(xmax/(5*(w<500?5:10)));
+ for(let j=0;j<=xmax;j+=step)html+=txt(x(j),h-12,j);
+ $('#legend').innerHTML=runs.map((r,k)=>{
+   let path='M39 '+y(0);
+   for(let j=0;j<r.flow.length && (j+1)*dt<=xmax*60;j++)path+=' L'+x((j+1)*dt/60)+' '+y(r.flow[j]);
+   html+='<path fill="none" stroke-width="2.5" stroke="'+colors[k]+'" d="'+path+'"/>'+
+     '<circle cx="'+x(r.time/60)+'" cy="'+y(r.peak)+'" r="4.5" fill="'+colors[k]+'" stroke="#172938"/>';
+   return '<div style="color:'+colors[k]+'">'+labels[i][k]+' <b>'+fmt(r.peak)+' cfs</b> at '+clock(r.time)+'</div>';
+ }).join('');
+ svg.innerHTML=html;
+ $('#event').textContent=notes[i];
+}
+async function run(){
+ $('button').disabled=true;
+ $('#status').textContent='Running checks…';
+ try{
+   engine=await import('./engine.js');
+   await new Promise(resolve=>setTimeout(resolve,35));
+   data=engine.checks();
+   const {groups:[[p,d],[a,b],[r],[s]],error,expected,plateau,pass}=data;
+   const details=[
+    ['Steady flow',fmt(Math.min(...plateau))+'–'+fmt(Math.max(...plateau))+' cfs during minutes 50–60. Target '+fmt(expected)+' cfs from CiA, within 0.1%.'],
+    ['Water balance','Maximum error '+(100*error).toExponential(2)+'% across six runs. Limit 1%. '+s.nodes.filter(n=>n.bypass.some(q=>q>0)).length+' of 3 inlets bypassed under overload.'],
+    ['Land cover', 'Developed '+fmt(d.peak)+' cfs at '+clock(d.time)+' · Pasture '+fmt(p.peak)+' cfs at '+clock(p.time)+'.'],
+    ['Storm direction','Downstream '+fmt(a.peak)+' cfs · Upstream '+fmt(b.peak)+' cfs. '+(a.peak>b.peak?'Downstream motion brings arrivals closer together.':'Inspect the inlet timing and capacity limits for this track.')]
+   ];
+   $('#results').innerHTML=details.map(([title,detail],k)=>'<div class="check"><strong style="color:'+(pass[k]?colors[0]:'#ff9887')+'">'+(pass[k]?'PASS':'FAIL')+'</strong><div><b>'+title+'</b><br><span>'+detail+'</span></div></div>').join('');
+   $('#status').textContent=pass.filter(Boolean).length+' / 4 checks passed';
+   view.disabled=false;
+   plot();
+ }catch(e){$('#status').textContent='Run failed · '+(location.protocol==='file:'?'Use a local HTTP server to load modules.':e.message);console.error(e);}
+ finally{$('button').disabled=false;}
+}
+view.onchange=plot;
+$('button').onclick=run;
+new ResizeObserver(plot).observe(svg);
+run();
+</script>
+</html>

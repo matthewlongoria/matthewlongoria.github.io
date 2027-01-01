@@ -1,0 +1,53 @@
+*{box-sizing:border-box}
+body{margin:0;background:#0a1621;color:#f1f6f7;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,main{width:min(94%,1380px);margin:auto}
+header,.line,.top,footer,.tools,#key,.seg{display:flex;align-items:center;justify-content:space-between;gap:7px}
+header{border-bottom:1px solid #273949;padding:18px 0}
+a{color:#86e0d2;text-decoration:none}
+header a{font:600 23px Georgia;color:white}
+i{color:#7ee6dc}
+header span{font-size:11px;letter-spacing:.14em;color:#aac1cf}
+.top{margin:22px 0;flex-wrap:wrap}
+h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.04em;margin:0}
+.layout{display:grid;grid-template-columns:1fr minmax(375px,33%);gap:16px}
+section{display:flex;flex-direction:column;min-width:0}
+#stage,aside{border:1px solid #2c4253;border-radius:18px;background:#102131;overflow:hidden;position:relative}
+#stage{flex:1;min-height:480px;background:radial-gradient(ellipse at 50% 55%,#435d6f,#20394d 56%,#152535)}
+#map{width:100%;height:100%;position:absolute;touch-action:none;cursor:crosshair}
+.tools,#key{position:absolute;left:14px;top:14px}
+#key{top:auto;bottom:10px;font-size:12px;color:#7de3d8;background:#0a1621cc;border-radius:8px;padding:5px 9px;gap:13px;pointer-events:none}
+#key span:nth-child(2){color:#ffc489}#key span:last-child{color:#77caff}
+#tip{text-align:center}
+aside{padding:clamp(14px,1.7vw,26px)}
+button,select{background:#142b3c;color:#d5e6ef;border:1px solid #395467;border-radius:9px;font:600 14px system-ui;padding:11px 14px;cursor:pointer}
+button:hover,select:hover{border-color:#83e4da}
+select{min-width:0;flex:1;padding:11px 6px}
+button[aria-pressed=true],#run{background:#8ce6d7;color:#08242c;border-color:transparent}
+button:disabled{opacity:.5}
+strong{font-size:18px}
+.read{color:#99b3c5;margin-top:8px}
+b{font-weight:600}
+.read b{font-size:36px;color:#fff;letter-spacing:-.04em}
+#state{float:right;margin-top:16px;font-size:13px}
+#graph{width:100%;height:195px;display:block;margin:6px 0;font:11px system-ui}
+#peaks .line{padding:7px 0;border-bottom:1px solid #2e4352;font-size:14px}
+#summary{color:#f2f6f8}
+p,footer{font-size:14px;color:#adbfcd;margin:12px 0}
+#event{margin-bottom:0;font-size:13px}
+footer{border-top:1px solid #273949;padding:14px 0;flex-wrap:wrap}
+@media(max-width:820px){
+.layout{display:flex;flex-direction:column;gap:0}
+header{padding:10px 0}header span{font-size:9px;letter-spacing:.04em}
+header a{font-size:18px}
+.top{margin:10px 0}h1{font-size:20px}
+button,select{font-size:12px;padding:9px}
+#stage{min-height:clamp(260px,41svh,430px)}
+#tip{font-size:12px;margin:6px 0}
+#key{font-size:10px;bottom:5px;left:6px}
+.tools{left:6px;top:6px}
+#graph{height:clamp(96px,17svh,160px);margin:0}
+aside{padding:12px}
+.read b{font-size:22px}.read{margin:0}#state{margin:4px}
+#peaks .line{padding:3px 0;font-size:13px}
+#summary{margin:8px 0;font-size:13px}
+}
